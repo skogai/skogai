@@ -1,2 +1,3 @@
 [env]
 SKOGAI_REPO_NAME = "skogai"
+MISE_DEFAULT_CONFIG_FILENAME = ".skogai/config/mise.toml"
