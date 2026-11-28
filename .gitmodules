@@ -1,6 +1,6 @@
 [submodule "mise"]
 	path = .skogai/src/mise
-	url = git@github.com:skogai/mise.git
+	url = https://github.com/skogai/mise.git
 	branch = main
 [submodule ".skogai/src/cli"]
 	path = .skogai/src/cli
@@ -8,5 +8,5 @@
 	branch = master
 [submodule ".skogai/src/cloudflare"]
 	path = .skogai/src/cloudflare
-	url = git@github.com:skogai/cloudflare.git
+	url = https://github.com/skogai/cloudflare.git
 	branch = master
