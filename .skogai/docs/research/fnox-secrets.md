@@ -19,6 +19,15 @@ Sources: `mise docs` in mise docs checkout (`~/.local/src/mise/docs`) (`environm
 | A secret rendered into a template | `[bootstrap.secrets]` + `{{ secret(name=...) }}`; value comes from an env var (e.g. `fnox exec -- mise dot apply`) |
 | Currently excluded credential files (`anthropic/credentials`, `gh/hosts.yml`, `sunshine/credentials`, `gptme/oauth`, ...) | candidates for `mode = "fnox"`: backed up and portable without plaintext in history |
 
+## Bitwarden (main password store)
+Source: fnox docs `providers/bitwarden.md` (fetched from the fnox repo, Nov 2026).
+- Provider `bitwarden` is defined in the global `~/.config/fnox/config.toml` (backend `bw`, `bitwarden-cli` is installed; vault status was `locked`).
+- Read-only: create items in Bitwarden, reference them: `X = { provider = "bitwarden", value = "Item" }` (password), `"Item/username"`, `"Item/<custom field>"`, `"Item/totp"`. Scope with `folder = "..."` per provider.
+- Needs `BW_SESSION` (or `FNOX_BW_SESSION`) in the calling environment: `export BW_SESSION="$(bw unlock --raw)"`. Without it the provider errors before running `bw`.
+- `fnox provider test bitwarden` reported success while the vault was locked and no session was set, so it does not prove an item resolves. Test with a real reference.
+- Unattended use: store the session with age (`bw unlock --raw | fnox set BW_SESSION --provider age`), at the cost of an age-encrypted session token on disk. `rbw` (experimental backend, own agent, not installed here) avoids `BW_SESSION`.
+- Split: Bitwarden for passwords and tokens a human also uses; age for machine-only secrets and the Bitwarden session.
+
 ## Ansible Vault
 Not a fnox provider. The `fnox provider add` type list is: 1password, age, aws, aws-kms, aws-ps, azure-ac,
 azure-kms, azure-sm, gcp, gcp-kms, fido2, bitwarden, doppler, enpass, foks, gopass, bitwarden-sm, infisical,
@@ -34,5 +43,6 @@ Ansible read values via `fnox exec`. The old vault password files are not needed
 - Untracked `mise.local.toml` / `.env`: simplest, no encryption, no sync.
 
 ## Open
+- Pick the first real secret to reference from Bitwarden and verify it resolves with `fnox check`.
 - Back up `age.txt` and add a recovery recipient (an independent second age key) to the provider.
 - Decide whether mise history encryption reuses the fnox key or gets its own.
