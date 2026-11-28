@@ -1,4 +1,4 @@
-[submodule "mise"]
+[submodule ".skogai/src/mise"]
 	path = .skogai/src/mise
 	url = https://github.com/skogai/mise.git
 	branch = main
