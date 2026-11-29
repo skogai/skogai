@@ -1,7 +1,7 @@
-min_version = "2026.10.4"   # older mise rejects `secrets` on a task
+min_version = "2026.10.4" # older mise rejects `secrets` on a task
 
 [settings]
-experimental = true         # mise secrets is experimental
+experimental = true # mise secrets is experimental
 
 [tools]
 "packslip:github.com/skogai/cli" = "latest"
