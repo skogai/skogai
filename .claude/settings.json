@@ -1,5 +1,16 @@
 {
   "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "hk agent stop-hook --target claude-code --timeout 570",
+            "timeout": 600
+          }
+        ]
+      }
+    ],
     "SessionStart": [
       {
         "hooks": [
@@ -12,6 +23,7 @@
     ]
   },
   "enabledPlugins": {
-    "skogai-events@skogai-marketplace": true
+    "skogai-events@skogai-marketplace": true,
+    "claude-mem@thedotmack": true
   }
 }
