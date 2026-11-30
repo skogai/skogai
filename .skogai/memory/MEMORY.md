@@ -7,3 +7,4 @@
 - [hc facts](hc-facts.md) — run grammar, JSON shapes, templates, why agents start in ~/Work
 - [gc bd vs mise shims](gc-bd-mise-shims.md) — gc refuses shimmed bd; bd 1.3.4 + dolt 2.7.7 pinned globally, gascity dir still pins latest
 - [gc decisions on PRs](gc-decisions-via-mail.md) — no upfront owner questions; crews pick defaults and flag choices as PR comments
+- [Spirit, not template](skogai-spirit-not-template.md) — old routing/runner docs give the why; never port their mechanisms
