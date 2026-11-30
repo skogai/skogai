@@ -107,3 +107,43 @@ The open question is which skillshare layer resolves a name clash. If `/skogai` 
 
 - Bash: `ls -la /skogai ~/.skogai 2>&1 | head -30; git -C /skogai remote -v 2>&1 | head -2; git -C ~/.skogai remote -v 2>&1 | hea…`
 
+## 2026-11-30 13:59 · turn 55f4a083
+
+**User**
+
+> i *really* want you to understand this part as we go along: *this is _NOT_ a template for which to build our new system. we changed it up for a reason and new tools makes a good implementation much different*!
+>
+> the reasoning behind both cases can still be the same, and i would argue the "spirit" of the project is still the same and is worth learning from if that makes sense? :)
+>
+> @/tmp/skogai-routing-old/ and @/tmp/skogai-runner-old/ is a quick and dirty tldr :)
+
+**Assistant**
+
+Understood: the old docs explain why things were done. They are not a design to copy. I saved that as a memory (`.skogai/memory/skogai-spirit-not-template.md`) so it carries across sessions.
+
+**What still holds (the spirit):**
+- **Skogfences.** Each agent gets its own unix user and home, and shared space is granted through groups and permissions. Security comes from structure, not from asking the model to behave.
+- **State is a diff on a base.** `/skogai` is the base, `~/.skogai` is a diff on it, and a project's `.skogai` is another diff. You should be able to trace any value back to the layer that set it.
+- **Ownership before writing.** Whatever belongs to another tool is pointed at, never taken over.
+- **Prepare the work, don't instruct the worker.** Use capability, not prose. Rejection is a normal answer, not a failure.
+- **One interface for both humans and agents.** Trust existing systems, start with the simplest mechanism, and never rewrite records.
+
+**What's gone because the tools changed (the mechanisms):**
+
+| Old | Why it existed | Now |
+|---|---|---|
+| `.skogai` as a git submodule added to projects | To get the shared base into each project | skillshare project mode, plus mise config layering |
+| argc registry plus a generated Argcfile | One command surface for humans and agents | A usage spec for the `skogai` CLI: completions for humans, tool definitions for agents |
+| Hand-built settings layering ("demonstrate a gap first") | Each setting needed an owner and an order of precedence | mise `[env]` plus fnox, which layer settings natively |
+| Copying skills and rules to each agent by hand or script | Every agent wanted its own folder layout | skillshare targets |
+| Podman staging in the runner | Enforce the write scope | Still open; unix users may cover most of it |
+
+So the earlier question about which layer wins a name clash is really the "state is a diff on a base" question. The spirit settles it: `/skogai` is the floor and the upper layers override it. What we still need to check is whether skillshare actually supports that kind of layering. I can test it with two dummy sources whenever you want.
+
+**Actions**
+
+- Bash: `cd /tmp/skogai-routing-old && for f in *; do echo "=== routing/$f"; cat "$f"; done; cd /tmp/skogai-runner-old && for f i…`
+- Read `/home/skogix/.claude/projects/-home-skogix-skogai/b83e48d1-1e16-477c-bc3f-ea4b0f4227a4/tool-results/b8j1d3mm5.txt`
+- Write `.skogai/memory/skogai-spirit-not-template.md`
+- Bash: `echo '- [Spirit, not template](skogai-spirit-not-template.md) — old routing/runner docs give the why; never port their m…`
+
