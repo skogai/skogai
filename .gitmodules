@@ -10,3 +10,7 @@
 	path = .skogai/src/cloudflare
 	url = https://github.com/skogai/cloudflare.git
 	branch = master
+[submodule ".skogai/src/agentmail"]
+	path = .skogai/src/agentmail
+	url = https://github.com/skogai/agentmail.git
+	branch = master
