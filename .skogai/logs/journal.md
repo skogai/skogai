@@ -181,3 +181,42 @@ Two things are still yours to check, because I didn't change them:
 - Edit `CLAUDE.md`
 - Edit `CLAUDE.md`
 
+## 2026-11-30 13:11 · turn d091faf1
+
+**User**
+
+> im planning a bit ahead and trying to match ".skogai like .claude or .copilot", .skogai/src/cli or "skogai"-executable to gather everything in a single place" and lastly mise and "that environment to build our environment" from scratch. now lastly im thinking if !`skillshare` works as a base to build "what all agents need in normal setups" if that makes sense?
+
+**Assistant**
+
+Yes, skillshare fits, but only as the **distribution layer**. It shouldn't be the base itself. I read your current install (v0.35.0, `~/.config/skillshare/config.yaml`), and the split I'd suggest is:
+
+| Layer | Owns | Tool |
+|---|---|---|
+| `.skogai/` | The one agent-neutral source of truth: skills, agents, rules, memory, MCP and hooks definitions | plain files in git |
+| skillshare | Copies that source out to every agent's own folder (`~/.claude/skills`, `~/.gemini/...`, `~/.kiro`, `~/.omp`, devin) | `skillshare sync` |
+| mise + fnox | Tools, env and secrets: the runtime that skillshare doesn't touch | `.skogai/config/mise.toml` |
+| `skogai` CLI | One entry point that calls the other three, not a reimplementation of them | `.skogai/src/cli` |
+
+**Why it fits:**
+- It already handles skills, agents, extras (rules, memory), MCP, hooks and plugins for 6 targets on this machine.
+- `skillshare init -p` gives a per-repo config, which matches the `.skogai/`-like-`.claude` idea.
+- It's installed through mise (aqua).
+
+**What it won't do:** it doesn't define what a normal setup needs. It only moves files. Deciding the minimal set is still our job in `.skogai/`. Hooks and MCP formats also differ between agents, so we should test how well it translates those before relying on it.
+
+**Problems with the current setup:**
+- Your source has `.trash/` folders and a nested `_skogai-skillshare/skills/.trash/` that got synced as live skills. That's why this session lists computer-use, docs, pdf and others 3–4 times each, under `.trash__…` names, in `~/.claude/skills`.
+- `aube` and the three `omarchy-*` skill entries are 0-byte files, so they're broken.
+- `doctor` shows 3 warnings, and the built-in skill is behind (0.34.1, current is 0.35.0).
+
+Since you prefer clean resets, I'd rebuild the source from scratch rather than patch this one.
+
+One decision first: should the canonical source live in this repo, as `.skogai/` with skillshare project mode pointing at it, or stay global in `~/.config/skillshare/` (its own git repo) with `.skogai/` only for repo-specific extras? I'd go with the repo, since it matches "gather everything in a single place".
+
+**Actions**
+
+- Bash: `which skillshare; skillshare --version 2>&1 | head -3; ls -la ~/.config/skillshare 2>/dev/null; ls /home/skogix/skogai/.…`
+- Bash: `ls -la ~/.config/skillshare/skills ~/.config/skillshare/extras ~/.config/skillshare/agents | head -40; ls -la ~/.claude/…`
+- Bash: `skillshare project --help 2>&1 | head -30; skillshare init --help 2>&1 | grep -iE 'project|-p' | head; skillshare doctor…`
+
