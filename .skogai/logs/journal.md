@@ -220,3 +220,38 @@ One decision first: should the canonical source live in this repo, as `.skogai/`
 - Bash: `ls -la ~/.config/skillshare/skills ~/.config/skillshare/extras ~/.config/skillshare/agents | head -40; ls -la ~/.claude/…`
 - Bash: `skillshare project --help 2>&1 | head -30; skillshare init --help 2>&1 | grep -iE 'project|-p' | head; skillshare doctor…`
 
+## 2026-11-30 13:37 · turn 5ec49ac4
+
+**User**
+
+> now i have essentially done this for so long i have a hard time letting it go:
+>
+> /skogai/ or `skogai/dash-skogai` is meant for "everything which is always shared between agents, meant to be distributed".
+> ~/.skogai/ or `skogai/dot-skogai` is the shared userspace we build projects from. this would be "skillshare as base with 500 different ways of building from a stable base" pretty much?
+>
+> and the skogai app is hopefully helping with bridging the gap :)
+
+**Assistant**
+
+The model holds together and maps onto skillshare's own layers with nothing extra needed. Neither `/skogai` nor `~/.skogai` exists on this machine yet, so this is all still ahead of you.
+
+| Layer | Repo | Role | skillshare mapping |
+|---|---|---|---|
+| `/skogai` | `dash-skogai` | System layer: always shared by every agent and user, distributed, read-only for agents | A source you link or install into each user's source (`skillshare link` / `install`), updated with `skillshare update` |
+| `~/.skogai` | `dot-skogai` | Each user's stable base: the shared layer plus their own additions | That user's skillshare **source**: point `sources:` here instead of `~/.config/skillshare` |
+| `<repo>/.skogai` | each project | The "500 ways": per-project variants built from the base | Project mode (`skillshare init -p`, `project add`) |
+| `skogai` app | `.skogai/src/cli` | The bridge between the layers | Calls skillshare, mise and fnox; doesn't replace them |
+
+This also fits your own-unix-user idea: each agent user gets its own `~/.skogai`, and they all read the same `/skogai`.
+
+What the app would actually do is small:
+- `skogai init`: create `~/.skogai` from `dot-skogai`, link `/skogai`, register targets, run `mise trust`.
+- `skogai new <project>`: create a project `.skogai/` from the base.
+- `skogai sync`: run skillshare sync plus mise.
+
+The open question is which skillshare layer resolves a name clash. If `/skogai` and `~/.skogai` both define a skill with the same name, which wins? That decides whether the system layer is a floor users can override or a fixed rule. I'd make it a floor, so users can override, and test that skillshare actually behaves that way before building on it.
+
+**Actions**
+
+- Bash: `ls -la /skogai ~/.skogai 2>&1 | head -30; git -C /skogai remote -v 2>&1 | head -2; git -C ~/.skogai remote -v 2>&1 | hea…`
+
