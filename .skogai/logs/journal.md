@@ -99,3 +99,51 @@ result: Built and pushed `agent+repo@skogai.se` mail for agents: Worker repo sko
 - Bash: `git add CLAUDE.md .gitmodules .skogai/src/agentmail && git -c core.editor=true cherry-pick --continue 2>&1 | grep -v "^ …`
 - mcp__plugin_claude-mem_mcp-search__work_state_write: agent-mail
 
+## 2026-12-01 01:18 · turn 93de1de1
+
+**User**
+
+> hi claude. been wondering a bit more about the skogai-executable and how it works together with mise->usage->modular commands. not sure if that is explained in the context yet?
+
+**Assistant**
+
+No. The hub context doesn't explain the end-to-end flow. Pieces of it are spread across `PROJECT.md` (installing through mise) and `.skogai/src/cli/AGENTS.md:24-29` (adding commands), but nothing ties mise, usage and the modular commands together. Here is how it actually works, from the code:
+
+**1. mise installs `skogai` and its completions**
+- The hub pins `"packslip:github.com/skogai/cli"` in `.skogai/config/mise.toml` (`PROJECT.md:26-36`). It's installed now as `skogai 0.1.1`.
+- packslip is the only mise backend that also installs completions and man pages. It builds completions from the usage spec the release declares (`cli-spec/usage=exec:skogai usage`, `PROJECT.md:46-47`), so `usage` itself doesn't need to be installed.
+
+**2. One usage spec for the built-in commands**
+- Five commands are compiled in: `usage`, `env`, `doctor`, `commands` and `log` (`src/ext.rs:13-28`). `build_usage_spec()` in `src/cli/mod.rs:58` produces their spec.
+- That spec is what `--help`, the man page, completions and agents all read (`skogai usage`).
+
+**3. The modular part: a mount point, not a fixed list**
+- The spec has a root `mount run="skogai commands --usage"` (`src/cli/mod.rs:96-99`, `src/extspec.rs:23`). The signed release spec never lists extensions. Completion asks `skogai` for them when you press TAB.
+- **Discovery** (`src/ext.rs:71`): it looks for executables named `skogai-<name>`, nearest first.
+  1. Directories in `$SKOGAI_COMMANDS`.
+  2. `<repo>/.skogai/commands`.
+  3. `~/.config/skogai/commands`.
+  4. `/etc/skogai/commands` (`src/context.rs:144-163`).
+  5. Then `$PATH`.
+  - A built-in or reserved name can never be shadowed.
+- **How each extension describes itself** (`src/extspec.rs:6-9`), first match wins:
+  1. A sidecar file `skogai-<name>.usage.kdl` next to it.
+  2. `#USAGE` comment lines inside the script. These are read without executing anything.
+  3. Running `skogai-<name> --usage`, with a 2-second timeout.
+  4. Otherwise it falls back to a pass-through spec that accepts any arguments.
+- **Running one** (`src/ext.rs:158-196`): `skogai foo args…` runs `skogai-foo args…`. It injects `SKOGAI`, `SKOGAI_LOCAL_DIR`, `SKOGAI_CONFIG_DIR`, `SKOGAI_STATE_DIR` and `SKOGAI_SYSTEM_DIR` only when they're unset, and passes the extension's exit code through.
+
+**How this connects to mise tasks:** a mise file task and a `skogai-*` script use the same `#USAGE` comment format (`src/extspec.rs:99-120`). For example, the agentmail tasks (`inbox`, `send`, …) could be copied or symlinked into `.skogai/commands/` as `skogai-mail-inbox` and similar names. They would then show up in `skogai commands` with full TAB completion, without rebuilding or re-releasing `skogai`.
+
+**Current state:** the hub has no `.skogai/commands/` directory, so `skogai commands` lists only the five built-ins. Working examples are in `.skogai/src/cli/examples/commands/`: `skogai-greet` with a sidecar spec, plus `skogai-hello` and `skogai-ping`.
+
+result: The flow from mise to usage to modular commands isn't explained end-to-end anywhere in the hub context; the explanation above traces it from the cli source with file:line refs. Should I add it as a short doc under `.skogai/docs/` and link it from `CLAUDE.md`?
+
+**Actions**
+
+- Bash: `cd ~/skogai && cat -n PROJECT.md 2>/dev/null | head -80; echo ===; ls .skogai/src/cli; cat -n .skogai/src/cli/AGENTS.md …`
+- Bash: `cd ~/skogai/.skogai/src/cli && wc -l src/*.rs src/cli/*.rs | tail -1; cat -n src/extspec.rs | head -120; echo ===; grep …`
+- Bash: `cd ~/skogai/.skogai/src/cli && sed -n 13,30p src/ext.rs; sed -n 71,112p src/ext.rs; sed -n 158,200p src/ext.rs; grep -n …`
+- Bash: `cd ~/skogai/.skogai/src/cli && grep -rn "SKOGAI_COMMANDS\|commands_dirs" src/*.rs src/cli/*.rs | grep -v "^src/ext.rs" |…`
+- Bash: `cd ~/skogai/.skogai/src/cli && sed -n 136,166p src/context.rs; sed -n 240,256p src/context.rs`
+
