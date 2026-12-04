@@ -133,7 +133,7 @@ run with an empty value).
 
 ```sh
 stat -c %a ~/.config/fnox/age.txt   # 600
-mise secrets ls                     # exits 0, lists the hub's secret names
+mise exec -- fnox check            # exits 0 when every required secret decrypts
 ```
 
 ## 8. Activate mise in the shell
