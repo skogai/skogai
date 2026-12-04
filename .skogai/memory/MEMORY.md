@@ -1,0 +1,10 @@
+- [Home folder bootstrap](home-folder-bootstrap.md) — home being redefined for tens of homes; repo stripped to intents + memory, hc addresses each home
+- [Own user config freedom](own-user-config-freedom.md) — free to change claude user configs without asking
+- [Skogfences](skogfences.md) — own-unix-user philosophy, structural security, /skogai shared layout
+- [Skogix introduction](skogix-introduction.md) — who Skogix is and how he communicates and codes, in his words
+- [Fleet vision](fleet-vision.md) — why hc/herdr: I run a persona crew from /home/claude; skogfleet shows live state; Codecraft mod is the reference
+- [Event store](event-store.md) — skogai-core jsonl per git root, row shape, subagent fields
+- [hc facts](hc-facts.md) — run grammar, JSON shapes, templates, why agents start in ~/Work
+- [gc bd vs mise shims](gc-bd-mise-shims.md) — gc refuses shimmed bd; bd 1.3.4 + dolt 2.7.7 pinned globally, gascity dir still pins latest
+- [gc decisions on PRs](gc-decisions-via-mail.md) — no upfront owner questions; crews pick defaults and flag choices as PR comments
+- [Spirit, not template](skogai-spirit-not-template.md) — old routing/runner docs give the why; never port their mechanisms

@@ -59,7 +59,7 @@ Guide: https://packslip.dev/docs/publishing/
 ## Out of scope (for now)
 
 - what the subcommands actually do: decided one at a time later
-- which secrets exist and which age recipients encrypt them (fnox is wired into mise, but `fnox.toml` has no providers yet)
+- which secrets exist and which age recipients encrypt them (fnox is wired into mise with `age` and `bitwarden` providers; see `.skogai/docs/research/fnox-secrets.md`)
 - security hardening (comes after it works)
 
 ## Resolved decisions
