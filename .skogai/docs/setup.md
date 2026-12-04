@@ -11,6 +11,7 @@ Steps marked **(guess)** have not been run on a fresh machine yet; issue #13
 
 ```sh
 curl https://mise.run | sh
+export PATH="$HOME/.local/bin:$PATH"   # where mise.run puts mise; step 8 makes it permanent
 ```
 
 **Why:** mise installs every other tool, runs the tasks and injects secrets. The
