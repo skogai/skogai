@@ -2,6 +2,8 @@
 # Secrets for the hub, encrypted with age. Private key: ~/.config/fnox/age.txt
 # (not in git, not tracked by dotfiles). Without a provider, `fnox set` writes plaintext.
 default_provider = "age"
+# Fail closed: without this a locked vault only warns and the command runs with an empty value.
+if_missing = "error"
 
 [proxy]
 rules = [  ]
@@ -9,6 +11,12 @@ rules = [  ]
 [providers.age]
 type = "age"
 recipients = ["age100lv8zupx50vwz08lykuctwgp9w3ze0veus5kzu00j5yhezc8ceqr4dx50"]
+
+# Passwords stay in Bitwarden; this file only holds item names (read-only).
+# Needs `export BW_SESSION="$(bw unlock --raw)"` in the shell that runs mise.
+# Add one with: fnox set NAME "Item name" --provider bitwarden
+[providers.bitwarden]
+type = "bitwarden"
 
 [secrets]
 MY_TEST_SECRET= { provider = "age", value = "fnox-age-batch-v1:YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA1eE9XRnZMaW9FY3ZOcXdQMEpyQ2tHR2NDRFg2cGRmNXUxNEliM0FzTlQ4CjVvUXFZdThNc3o4aTVlU2NIOCtjcjlZUi95aXRVSnkxYVFwSlZGUjVsRmMKLT4gUS1ncmVhc2UKOWlzMXNaWU9vWVlOeUxEU3B4KzFoTENva0Y1TlZQbW1ZZVJoMGwzSWxqeWpYd20rdVRNSlhNYmRQM2VkU3Jvago1STRSOGRhOU1lTVNBeWxyZzZRTnZybGRwT2tJRG9nMHYxQkhOM3l6MHBjcXRnCi0tLSA2Q1I4T3hYN0NqYlBWTjVvV2JaUUpLYjZJNktNRTBjV0owZy9kTm1pMzR3Ci2LTewDAASa85RE8sNVjwGBRNiODGWC/qNyMNr3BC86tintbEWJ8NFChQ0hrbKrrdPV/4THft3a7XNg847k4BN7g3Tu4ehReBzyktQ=:jwM4AuOpbJRW2D1uFJ4iCu6uloVCHmW545KICz8BkAA2R6tfiTKy" }
