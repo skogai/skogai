@@ -17,6 +17,10 @@ Guidance for coding agents (Claude Code, Codex) working in this repository. `CLA
 - `.claude/settings.json` has a `SessionStart` hook that writes `eval "$(mise hook-env -s zsh)"` to `$CLAUDE_ENV_FILE`, so Claude Code's Bash commands get the project's mise tools and `[env]`.
 - Secrets: fnox is the source (`[secrets.fnox]` in `.skogai/config/mise.toml`, definitions in the root `fnox.toml`). A task receives a secret only by listing it in `secrets = [...]`, and `mise x --secrets KEY -- cmd` grants one key to one command. Secrets are age-encrypted in `fnox.toml`; the private key `~/.config/fnox/age.txt` must exist on any machine that decrypts them and is not in git or dotfiles tracking. Never commit plaintext secrets. See `.skogai/docs/research/fnox-secrets.md` for providers and dotfiles integration. `mise secrets ls` shows what is injectable. The old `config/config.json` was removed from the repo because it held credentials.
 
+## Running, delegating and waiting
+
+Use `hc` (herdr-core) for slow commands, sub-agents and waiting, never `sleep` or one-shot `-p` agents. See `.skogai/docs/hc.md`.
+
 ## Commands
 
 ```sh
