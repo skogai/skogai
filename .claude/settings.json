@@ -23,7 +23,6 @@
     ]
   },
   "enabledPlugins": {
-    "skogai-events@skogai-marketplace": true,
-    "claude-mem@thedotmack": true
+    "skogai-events@skogai-marketplace": true
   }
 }
