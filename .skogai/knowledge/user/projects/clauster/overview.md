@@ -1,0 +1,41 @@
+---
+name: "overview"
+description: "New project — the first network + Docker + Podman + Kubernetes cluster Skogix is building for agents to work in; scope and current state"
+---
+
+- Building the first network + Docker + Podman + Kubernetes cluster, intended as an environment for Claude/agents to work in
+- As of Sep 2026 the cluster setup is in its final stages
+- Opening this as a new project on the back of that setup
+- Workload is a medium-size self-hosted dev and services farm — "what we need to run is what we run"
+- Standard split: Podman for workstations / anything shared with users, Docker for everything else
+- The cluster serves scheduled jobs, long-lived agent pods, and ephemeral exec alike
+- Basic "@name" wake-on-LAN-on-mention setup is in place
+- Conceptual planning and tests are done
+- Next up: Cloudflare into pfSense, Proxmox, DNS, networking, and mapping out identity provision for users, services, agents, and "spawn on use" containers
+- Identity today: Zitadel + Pangolin, mostly docker compose plus a hand-rolled OIDC layer against Zitadel, with handmade virtual networks — everything under a single org/domain
+- The move toward user-created / dynamically created domains is what forces the rework, which has been pending for a while
+- Tenancy unit is all three (user, project, service) — e.g. a home setup wanting to mirror and use things; adding a server means spinning up containers, essentially the whole setup again
+- Each site should carry whatever is needed to auth you / your container on that separate domain
+- Cross-site trust today: carried credential + CA from Cloudflare, probably more to come
+- End-of-testing setup ran @skogai.se and @aldervall.se with direct WireGuard between them for building and testing inside
+- Focus so far has been only "user from outside to service"; the new problem is workers/contractors doing real work inside many domains
+- Delegation model is still open ("up to us"); likely a "tunnel + container with basic protocols open and secured" template, with the real design weight on what and how a worker requests what it needs
+- Worked example in play: spin up a simple todo app — worker gets a workspace/container and identity, exposes 443, then needs a DB for tasks, a front-end dashboard, a summary page — leaving open who owns the tables and who decides
+- Grant model leans pre-granted: a worker gets "here's a basic setup" — basic workspaces for front, back, code and so on — templated partly on the specs/containers Claude currently runs in, plus variations
+- Cross-workspace access (exposed interface vs shared store) is left up for debate along the way
+- Topology: pfSense runs inside the Proxmox cluster; the Proxmox cluster is the instance / local domain and is where "spawn new" happens
+- The Zitadel instance has two domains, localhost and foo.se
+- foo.se points at the Proxmox host, which passes everything through to pfSense
+- How it has been done so far: a new domain is created as a Zitadel org with the domain set to e.g. bar.se; Zitadel's default would be bar.foo.se
+- Vocabulary comes from Pangolin: each org defines its own sites (making a local network discoverable — usually the Proxmox host), and resources sit behind "auth" and "access"
+- In this model tenant and org are the same thing; a site is not an org
+- Orgs are addressable as @name (@skogai, @foo); asking an org returns its domains — e.g. @foo answers "*.localhost and *.foo.se"
+- Namespace split: *.foo.se is owned externally (1.1.1.1 / public side), *.localhost is owned locally
+- Intended resolution rule: ask the local instance about myorg first — it is either a local tenant (myorg@foo.localhost) or forced out the foo.se route (myorg@foo.se); myorg.localhost is the shareable virtual network, the foo.se path forces auth
+- Correction to the model: an org always belongs to a domain, it is never a domain itself — it states that it belongs to either the current instance/localhost or to foo.se
+- Split of meaning: .localhost is for devices (the Proxmox host and its containers — everything claimed as owned), foo.se is for other IdPs
+- Hard constraint: a container knows nothing except the local environment of the Proxmox host
+- Naming rule: for org foo, from inside you are foo.localhost; saying "foo" from the outside means going via the outside foo.se — the firewall is what enforces the split
+- Exploring a simplification where top-level domains and the internet are assumed not to exist, to see which identity providers work on networking alone
+- pfSense already runs FreeRADIUS — that is the "devices" layer in the model
+- Assumption in play: the Cloudflare CA is the next piece needed for externally linking other IdPs under a top domain
