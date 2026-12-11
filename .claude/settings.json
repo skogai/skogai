@@ -1,4 +1,7 @@
 {
+  "env":{
+    "SKOGAI_AGENT": "claude"
+  },
   "hooks": {
     "Stop": [
       {
