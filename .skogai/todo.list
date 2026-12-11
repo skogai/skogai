@@ -1,6 +1,16 @@
 - [ ] add forgejo git setup
-
 - [ ] implement basic atuin threads support
 - [ ] look over how much skillshare can be used
 - [ ] add lms server as a autostart
 - [ ] add lms server start to a autostart somewhere
+- [ ] mise; revisit decisions, one issue at a time (milestone "mise: revisit decisions (2026-12)", skogai2/config #2-#13; #2 upgrade first)
+- [~] mise; go over and make sure this is setup (plan: PROJECT.md):
+  - [~] mise; bootstrap (full fresh-machine run still untested)
+  - [~] test environment: `bin/testbox` (mise/testbox.md); adopt + dotfiles tested, packages/tools/services still need a podman run on a real machine
+  - [ ] mise; config
+  - [ ] mise; daemons
+  - [x] mise; dotfiles with origin and deeper knowledge of how it works (mise/dotfiles.md, mise/dotfiles-upstream.md)
+  - [x] mise; bundled into mise/ (2026-10-31)
+  - [ ] mise; env
+- [x] coverage; every `~/.config` entry decided, 2026-11-09 (mise/coverage.md)
+- [ ] mise; prune borderline tracked dotfiles — review whether needed or bloat (`mise/dotfiles-prune.md`)
