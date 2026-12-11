@@ -295,3 +295,16 @@ So the earlier question about which layer wins a name clash is really the "state
 - Write `.skogai/memory/skogai-spirit-not-template.md`
 - Bash: `echo '- [Spirit, not template](skogai-spirit-not-template.md) — old routing/runner docs give the why; never port their m…`
 
+## 2026-12-11 18:15 · turn 19f79df5
+
+**User**
+
+> /insights
+
+**Assistant**
+
+Your shareable insights report is ready:
+file:///home/skogix/.claude/usage-data/report-2026-12-11-181517.html
+
+Want to dig into any section or try one of the suggestions?
+
