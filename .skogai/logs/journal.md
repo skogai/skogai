@@ -160,3 +160,56 @@ file:///home/skogix/.claude/usage-data/report-2026-12-11-181517.html
 
 Want to dig into any section or try one of the suggestions?
 
+## 2026-12-11 23:16 · turn a8946834
+
+**User**
+
+> hi claude,tell me about the tx command
+
+**Assistant**
+
+`tx` searches your Claude Code session transcripts, the logs in `~/.claude/projects`. You installed it today at 23:14 through mise, as the cargo crate `tx-rs`. Your shell history shows only `tx` and `tx -h` so far, so this comes from its help text; I haven't tried the searches myself.
+
+**Search** (each takes a regex, and `''` matches everything)
+
+| Command | What it searches |
+|---|---|
+| `tx heard` | what you told the agent |
+| `tx said` | the agent's replies and thinking |
+| `tx ran` | shell commands it ran |
+| `tx called` | any tool call, by its input |
+| `tx when` | a histogram of matches by date |
+
+**Read**
+- `tx span LO-HI` prints a stretch of conversation in order, including tool calls and results.
+- `tx cite FILE:LINE` prints one record in full.
+- `tx files` lists the transcripts a search would scan.
+- `tx records` shows what the searches skip, such as hooks and reminders.
+
+**Count**
+- `tx stats` shows calls, errors, time and tokens per transcript.
+- `tx reads` shows which files were read.
+- `tx errors` shows failed tool calls.
+
+**Narrow it down** with `--cwd .`, `--since 2d`, `--this-session`, `-s <session>`, `--tool 'mcp__*'` or `--subagents`.
+
+Some useful ones to start with:
+
+```sh
+tx heard '' --cwd . --since 1d -n 30                         # what you asked for here today
+tx said '(?i)todo|still open|next step' --cwd . --since 2d   # what was left unfinished
+tx ran 'git .*commit' --cwd . --since 3d                     # what got committed
+tx errors --cwd . --since 1d                                 # what failed
+```
+
+- **Case:** searches are case-sensitive unless you start the regex with `(?i)`.
+- **Row limit:** output stops at 40 rows and cuts from the middle. Use `-n 0` to see everything.
+- **For agents:** `-on` gives the most compact output for a model, and `-oj` gives JSON.
+
+It overlaps with two tools you already have. Atuin covers your own shell history and also records agent threads, while claude-mem stores summarized memories. `tx` reads the raw Claude Code transcripts, so it's the one to use for the exact wording or the exact command.
+
+**Actions**
+
+- Bash: `type -a tx; zsh -ic 'whence -va tx' 2>/dev/null; p=$(command -v tx); ls -l "$p"; file -L "$p"; mise which tx 2>/dev/null…`
+- mcp__atuin__atuin_history: ^tx
+
