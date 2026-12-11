@@ -147,3 +147,16 @@ result: The flow from mise to usage to modular commands isn't explained end-to-e
 - Bash: `cd ~/skogai/.skogai/src/cli && grep -rn "SKOGAI_COMMANDS\|commands_dirs" src/*.rs src/cli/*.rs | grep -v "^src/ext.rs" |…`
 - Bash: `cd ~/skogai/.skogai/src/cli && sed -n 136,166p src/context.rs; sed -n 240,256p src/context.rs`
 
+## 2026-12-11 18:15 · turn 19f79df5
+
+**User**
+
+> /insights
+
+**Assistant**
+
+Your shareable insights report is ready:
+file:///home/skogix/.claude/usage-data/report-2026-12-11-181517.html
+
+Want to dig into any section or try one of the suggestions?
+
