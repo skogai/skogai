@@ -213,3 +213,50 @@ It overlaps with two tools you already have. Atuin covers your own shell history
 - Bash: `type -a tx; zsh -ic 'whence -va tx' 2>/dev/null; p=$(command -v tx); ls -l "$p"; file -L "$p"; mise which tx 2>/dev/null…`
 - mcp__atuin__atuin_history: ^tx
 
+## 2026-12-11 23:20 · turn 328a137d
+
+**User**
+
+> please try it out and stress test it a bit
+
+**Assistant**
+
+`tx` held up well: search results were accurate and nothing crashed. I did find one real bug: **`tx stats` counts some tool calls twice**.
+
+### The bug
+Claude Code writes some tool calls to the transcript a second time, in `api-request-blob` records. `tx stats` counts both copies, while `tx ran` correctly ignores the extras. All 646 extra copies in your main transcripts had the same ID as a call already logged.
+
+| Tool | `tx stats` | Actual calls | Overcount |
+|---|---|---|---|
+| Bash | 4,893 | ~4,583 | 7% |
+| Edit | 396 | 293 | 35% |
+| Read | 150 | 114 | 32% |
+| Write | 147 | 121 | 21% |
+
+Treat the call counts in `stats` as too high for now. I didn't check its token or time figures.
+
+### What held up
+- **Accuracy:** `said worktree` matched my independent count, 180 of 180. `ran 'git commit'` matched 219 of 220, and the missing one was my own running command, which it skips by design.
+- **Errors:** it found 294 of 296 failed calls. The other two were calls you had rejected, so leaving them out seems deliberate.
+- **Speed:** most searches of your 360 files (236 MB) took 0.01–0.15 s, and the slowest command took 0.4 s.
+- **Large input:** a 248 MB set with a million-line file and a 50 MB single line took 0.2 s to search. Printing every row took 3 s and about 490 MB of memory.
+- **Broken input:** it handled cut-off JSON, binary junk, empty files and bad timestamps, and still found every complete record.
+- **Parallel use:** 40 searches at once gave identical output.
+- **Bad arguments:** nearly all gave a clear one-line error.
+
+### Minor quirks
+- **Blank rows:** `tx said ''` is about two-thirds blank rows (8,042 of 11,835), because turns with no readable text still count. Use `tx said '\S'` instead; I haven't tested that pattern.
+- **Escape codes:** terminal escape codes in a transcript are printed as they are, so odd content could recolour your terminal or change its title.
+- **Negative limit:** `-n -1` shows everything instead of giving an error.
+- **No version flag:** `tx --version` doesn't work.
+
+I removed all the test files. The double counting is worth reporting to the `tx-rs` author; want me to draft the issue for you to review?
+
+**Actions**
+
+- Bash: `cd /home/skogix/skogai; R=~/.claude/projects`
+- Bash: `S=/tmp/claude-1000/-home-skogix-skogai/db31de15-f6d9-45c6-aeaa-912e0d322fe5/scratchpad; R=~/.claude/projects; cd $S`
+- Bash: `S=/tmp/claude-1000/-home-skogix-skogai/db31de15-f6d9-45c6-aeaa-912e0d322fe5/scratchpad; cd $S; mkdir -p fake/-proj`
+- Bash: `cat > /tmp/claude-1000/-home-skogix-skogai/db31de15-f6d9-45c6-aeaa-912e0d322fe5/scratchpad/c2.py <<'E'`
+- Bash: `python3 -I - <<'E'`
+
