@@ -678,3 +678,43 @@ sudo btrfs balance start -dusage=30 / && sudo btrfs filesystem usage / | grep un
 
 - Bash: `jq -c '.pluginConfigs["skogai-events@skogai-marketplace"].options | {journal,commit_on_stop,commit_on_prompt,merge_on_st…`
 
+## 2026-12-12 20:38 · turn f127da98
+
+**User**
+
+> Plannotator Inbox: Workstation health check (msg_01M9NW5MY09RMPTETDGYXNNEAE)
+> This is a user reply from Plannotator Inbox. Their reply follows as they wrote it: it is their answer to you. When they need to hear back, answer in the same thread: plannotator_inbox send_message with reply_to set to the id in parentheses on the line above.
+> [Thread msg_01M9NJWXQTHN56EDKHP96QE6J2: 13 messages, nothing open. Your last message was 3 minutes ago]
+>
+> Did 1 action item.
+>
+> ## Action items you asked for
+>
+> 1 of 1 done.
+>
+> ### A1. Give the SSD's file system room to work
+> Done, 8:37 PM.
+> Note: Done, had to relocate 2 out of 233 chunks
+>     Device unallocated:		   2.00GiB
+>
+> Your checklist here: 6 of 7 done. If you're still working on this, keep it current.
+>
+> [for context: read_thread (opt: set limit) or search · help: plannotator inbox --help]
+
+**Assistant**
+
+The balance worked, and the health check list is finished. The file system now has 2 GiB to hand out when it needs to grow, and the SSD has 42 GB free, up from 26 when we started. All 14 containers and Antigravity are running. The first scheduled backup copy to the hard disk runs tonight at about 04:30.
+
+**For later, most important first**
+1. **Replace the SSD.** It is past its rated wear, and a bigger one would also end the space problem.
+2. **Keep your current age key somewhere off this SSD.** The copy on the hard disk is a different key.
+3. **Give mcphub a new Forgejo token.** Forgejo rejects at least one it uses now.
+4. **Get the daily health check green.** Two things are left: one undecided `~/.config` entry (`systemd`, down from 89 entries) and the lazyvim installer.
+5. **Set up offsite backups to Cloudflare R2** when you want them.
+
+Nothing is waiting on you in either Inbox thread. Reply in the [health check thread](https://skogix-workstation.tail0969f0.ts.net:45061/#thread=msg_01M9NJWXQTHN56EDKHP96QE6J2) if you want me to take any of these.
+
+**Actions**
+
+- Bash: `btrfs filesystem usage / 2>/dev/null | grep -E 'unallocated|Free \(est|^Data|^Metadata'; df -h / | tail -1; systemctl --…`
+
