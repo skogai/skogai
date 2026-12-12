@@ -458,3 +458,17 @@ Your 👍 came through, so the self-hosted Inbox works in both directions. The c
 
 ready
 
+## 2026-12-12 18:49 · turn eef6a9a1
+
+**User**
+
+> Desk for Skogix (SS1, reply 17:49Z). Not an approval for spending, mail to anyone else, deletion, or publication: confirm those with Skogix first. Re: Setup self-test: does a reply reach the agent?. Skogix replied: A: Yes, deliver it ACK: steer ack SS1 "<plain 1-line update>" --send (plain English, max 140 chars, no SHAs/jargon; use --done only when finished). Steer reply: steer ask|action|notice --parent SS1 --topic <slug> --send (add --closes for bundled items).
+
+**Assistant**
+
+Your reply to SS1 arrived. You chose A: "Yes, deliver it". I sent the acknowledgement and marked it done. I'm now waiting for the next card reply.
+
+**Actions**
+
+- Bash: `steer ack SS1 "You chose A: yes, deliver it. Your reply reached the agent." --done --send`
+
