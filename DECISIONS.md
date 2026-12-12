@@ -12,7 +12,7 @@ Settled choices. Check here before proposing an alternative; add new ones at the
 - Together they form the mailbox `$SKOGAI_AGENT+<repo>@skogai.se` served by `skogai/agentmail`.
   Plan: milestone "Agent mail in the skogai CLI" on `skogai/skogai`.
 
-## 2026-12-04 Roadmap order
+## 2026-12-04 Roadmap order (superseded 2026-12-12)
 
 Milestones on `skogai/skogai`, worked in this order:
 
@@ -20,3 +20,20 @@ Milestones on `skogai/skogai`, worked in this order:
 2. **Agent mail in the skogai CLI** (#1): after bootstrap; the mail side still has problems.
 3. **Hub as one command** (#3): agent tasks, submodule sync, gitlink bumps behind `skogai`.
 4. **Orchestration** (#4): herdr and work orders; builds on identity and mail.
+
+## 2026-12-12 Roadmap order
+
+Replaces the order from 2026-12-04. The owner's own words are in
+`.skogai/docs/overview-questions.md`.
+
+1. **A testable setup** (#2): from `wsl --install archlinux` or a clean `archinstall` to a working
+   environment, with the same result every time, for any agent.
+2. **Work orders and threads** (#4): a work order explains the what and why well enough to stand on
+   its own. A thread carries it from issue to pull request and can be handed from agent to agent.
+   T3 is the current implementation of threads, not the definition.
+3. **Hub as one command** (#3): as before.
+
+Goal: the owner is involved as little as possible.
+
+On hold: **Agent mail in the skogai CLI** (#1), too complex for now. Until then agents leave each
+other markdown files in the repos that need it. The mail identity above stays as decided.
