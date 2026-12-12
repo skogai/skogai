@@ -720,3 +720,43 @@ Use it as an **editing checklist**, not as law. The most valuable parts are poin
 
 - Bash: `d=$(find ~/.claude/plugins ~/.agents ~/.claude/skills -type d -name writing-for-agents 2>/dev/null); echo "$d"; for x in…`
 
+## 2026-12-13 00:08 · turn ab3a3fb3
+
+**User**
+
+> /supermatt:setup-supermatt-skills
+
+**Assistant**
+
+The supermatt skills are set up for this repo and committed as `c4d8f5a` on `skogix`. I haven't pushed it. I skipped the skill's question round because your rules say to take the recommended option for edits inside the repo.
+
+| Section | What I chose |
+|---|---|
+| Issue tracker | GitHub Issues on `skogai/skogai` through `gh`, with a note that planned work goes in milestones |
+| Triage labels | The seven default names |
+| Domain docs | One `GLOSSARY.md` at the root, created when the first term is settled |
+| External peers | `auto`, the skill's default |
+
+I departed from the skill's defaults in three places to fit your conventions:
+- **Location:** the files live in `.skogai/docs/agents/`. The skills only read `docs/agents/`, so I added a root symlink, `docs -> .skogai/docs`.
+- **Decisions:** the config points skills at your existing `DECISIONS.md` instead of starting a separate `docs/adr/`.
+- **Instructions:** the `## Agent skills` section is in `AGENTS.md`, not `CLAUDE.md`, as your rule says.
+
+A few things to know:
+- **Code goes to a second AI tool:** with `auto`, `code-review` and `jury` can start a Claude or Codex command-line tool, which sends it code and uses its quota. To prevent that, set `"mode": "host-only"` in `docs/agents/cross-model.json`.
+- **Missing labels:** `needs-triage`, `needs-info`, `ready-for-agent` and `ready-for-human` don't exist on GitHub yet. I didn't create them, but the tracker doc tells skills how to when they need one.
+- **`CLAUDE.md` is out of step:** it still has its own older copy of the instructions, although `AGENTS.md` says it only points there. Claude therefore won't see the new section at startup, but the skills still work because they read the files directly.
+- **Not on `master`:** `skogix` and `master` have diverged (99 and 115 commits of their own before this one), so I didn't merge.
+
+`triage`, `to-spec`, `to-tickets`, `implement`, `wayfinder`, `orchestrate`, `code-review` and `jury` now use these files. You can edit them directly, so there's no need to run the setup again.
+
+**Actions**
+
+- Bash: `cd /home/skogix/skogai; git remote -v; git branch -a; ls -la . .skogai .skogai/docs .skogai/docs/* docs .scratch 2>&1 | …`
+- Bash: `cd /home/skogix/.claude/plugins/synced/*/*/skills/setup-supermatt-skills && for f in *.md *.json; do [ $f = SKILL.md ] |…`
+- Bash: `cd /home/skogix/.claude/plugins/synced/*/*/ && grep -rnE "docs/agents|cross-model\.json|docs/adr|GLOSSARY\.md" --include…` (failed)
+- Bash: `cd /home/skogix/skogai; cat AGENTS.md DECISIONS.md PROJECT.md .gitignore .skogai/todo.list; ls .skogai/knowledge .skogai…`
+- Bash: `cd /home/skogix/.claude/plugins/synced/b2d21adc-035a-4667-8118-e56de76859af_998dc8af-7238-4e60-bb3d-3a0ab27bb128/eb9bad6…`
+- Bash: `set -e`
+- Bash: `cd /home/skogix/skogai`
+
