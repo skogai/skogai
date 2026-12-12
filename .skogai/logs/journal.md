@@ -441,3 +441,44 @@ Don't fork it. Start with the catch-up task and one line in `AGENTS.md` telling 
 
 Want me to build the catch-up task and add that line?
 
+## 2026-12-12 16:09 · turn 496b8621
+
+**User**
+
+> https://github.com/dmthepm/steer/blob/659a7125b2987ec833b0eee45b2c23ab0dfc064c/skills/steer-setup/SKILL.md
+
+**Assistant**
+
+I read the Steer setup skill and checked this machine against it. Nothing is installed or changed.
+
+**What it is:** Steer is a self-hosted phone app (PWA) where agents send you short cards: decisions, actions, FYIs and alerts. Your taps go back to the asking agent through `hc`. It's plain Python plus SQLite under the MIT license. It's also very new: the repo was created on 6 December, has 4 stars, and is already at v0.10.0.
+
+**This machine is a good fit:**
+
+| Need | Status |
+|---|---|
+| `hc` | 0.1.23, running |
+| Tailscale | up, with Serve already in use |
+| Port 8787 | free |
+| User services without login | linger is on |
+| `cryptography` (phone push) | missing |
+| Named `hc` terminal for replies | none visible in `hc ls`; at least one is needed |
+
+**Issues to handle before installing:**
+1. **It would break your current Tailscale route.** The skill runs `tailscale serve --bg 8787`, which would take over `https://skogix-workstation.tail0969f0.ts.net/`. That address currently points to port 3773, which I believe is T3 Code. Steer should get its own HTTPS port, such as 8443.
+2. **Some optional steps change your agent setup.** `--herdr-recovery` adds start hooks to your Claude, Codex and Gemini settings, and `--herdr-mods` adds files to `~/.config/herdr-app`. I'd leave both out at first.
+3. **The link isn't a release.** It points to a commit that matches none of the 10 newest tags. I'd install v0.10.0 instead.
+4. **It overlaps with Plannotator Inbox**, which already collects questions from agents. Steer adds phone push and replies through `hc`, but you'd want to pick one as the place agents ask.
+
+If you install it, I'd use the single-machine setup over Tailscale on its own port, with one `skogai` workspace. I'd skip the laptop, which `hc` can't reach right now, and the Cloudflare watchdog.
+
+**Should I start with the demo or go straight to the install?** I recommend the demo: it uses sample cards and a throwaway database, only on this machine, so you can see whether you like it before any services or phone pairing.
+
+**Actions**
+
+- Bash: `R=repos/dmthepm/steer; S=659a7125b2987ec833b0eee45b2c23ab0dfc064c; gh api "$R/contents/skills/steer-setup/SKILL.md?ref=$…`
+- Bash: `gh api "repos/dmthepm/steer/readme?ref=659a7125b2987ec833b0eee45b2c23ab0dfc064c" -H 'Accept: application/vnd.github.raw'…` (failed)
+- Bash: `cd ~/skogai; echo "host $(uname -n)"; cat /sys/class/dmi/id/chassis_type; echo "--hc"; command -v hc && hc --version; ti…`
+- Bash: `S=659a7125b2987ec833b0eee45b2c23ab0dfc064c; for f in topology expose herdr; do echo "##### $f"; gh api "repos/dmthepm/st…`
+- mcp__atuin__atuin_history: steer
+
