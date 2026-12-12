@@ -525,3 +525,19 @@ hc rm steer-demo; curl -s -m 2 http://127.0.0.1:8787 >/dev/null && echo "still r
 - ToolSearch: select:SendUserFile
 - SendUserFile: Steer demo at phone size: the card deck (first three), then System's Activity, Live and Playbooks tabs
 
+## 2026-12-12 17:29 · turn cc549aa5
+
+**User**
+
+> Send me a test message in my Plannotator Inbox.
+
+**Assistant**
+
+I sent the test message to your Inbox: [open the thread](http://localhost:45061/#thread=msg_01M9NHDG59MC95JENSCH23AFZM).
+
+To test replies too, answer it there and your reply should show up in this session.
+
+**Actions**
+
+- ToolSearch: select:mcp__plannotator__plannotator_inbox
+
