@@ -260,3 +260,265 @@ I removed all the test files. The double counting is worth reporting to the `tx-
 - Bash: `cat > /tmp/claude-1000/-home-skogix-skogai/db31de15-f6d9-45c6-aeaa-912e0d322fe5/scratchpad/c2.py <<'E'`
 - Bash: `python3 -I - <<'E'`
 
+## 2026-12-12 05:50 · turn b46bd3e8
+
+**User**
+
+> now the important part, if modified to your liking - could it be useful for you or us in general?
+
+**Assistant**
+
+Yes, and mostly as it is. I'd use it regularly, because it gives me something I otherwise lack: **the exact record of what earlier sessions said and did**.
+
+### Where it helps
+- **Picking up old work:** I can read what you asked for and what was left open, rather than relying on a summary or asking you again.
+- **Checking a finished agent:** you expect me to read finished threads myself. `tx said` shows what an agent claimed, while `tx ran` and `tx errors` show what it did.
+- **After my context is compacted:** `--this-session` lets me look up your exact words.
+- **Improving the setup:** `tx errors` across all sessions shows which failures keep coming back. That tells us which `AGENTS.md` lines or mise tasks are worth adding.
+
+claude-mem is still better for "what did we decide and why?", and atuin for your own shell history. I'd use `tx` when the exact wording or command matters.
+
+### What I'd change
+1. **Fix the double counting in `stats`**, ideally upstream.
+2. **Add a short "catch me up" command** that shows recent requests, last replies, commits and errors for the current directory. This can be a mise task around `tx`, with no fork needed.
+3. **Group repeated errors**, so it says "this failed 14 times in 6 sessions" instead of listing each one.
+4. **Hide secrets in the output.** Transcripts can contain credentials that were once printed, and `tx` could bring them into a new session.
+5. **Support Codex transcripts**, since you use both. This is the biggest job, and I'd wait until we miss it.
+
+### Limits
+It only sees Claude Code sessions on this machine. Claude Code also deletes old transcripts, after 30 days by default, and your oldest match is from 9 November. If you want a longer history, we should check that setting first.
+
+### My recommendation
+Don't fork it. Start with the catch-up task and one line in `AGENTS.md` telling agents when to use `tx`, then report the `stats` bug upstream. If agents aren't using it after a week or two, remove both.
+
+Want me to build the catch-up task and add that line?
+
+## 2026-12-12 16:09 · turn 496b8621
+
+**User**
+
+> https://github.com/dmthepm/steer/blob/659a7125b2987ec833b0eee45b2c23ab0dfc064c/skills/steer-setup/SKILL.md
+
+**Assistant**
+
+I read the Steer setup skill and checked this machine against it. Nothing is installed or changed.
+
+**What it is:** Steer is a self-hosted phone app (PWA) where agents send you short cards: decisions, actions, FYIs and alerts. Your taps go back to the asking agent through `hc`. It's plain Python plus SQLite under the MIT license. It's also very new: the repo was created on 6 December, has 4 stars, and is already at v0.10.0.
+
+**This machine is a good fit:**
+
+| Need | Status |
+|---|---|
+| `hc` | 0.1.23, running |
+| Tailscale | up, with Serve already in use |
+| Port 8787 | free |
+| User services without login | linger is on |
+| `cryptography` (phone push) | missing |
+| Named `hc` terminal for replies | none visible in `hc ls`; at least one is needed |
+
+**Issues to handle before installing:**
+1. **It would break your current Tailscale route.** The skill runs `tailscale serve --bg 8787`, which would take over `https://skogix-workstation.tail0969f0.ts.net/`. That address currently points to port 3773, which I believe is T3 Code. Steer should get its own HTTPS port, such as 8443.
+2. **Some optional steps change your agent setup.** `--herdr-recovery` adds start hooks to your Claude, Codex and Gemini settings, and `--herdr-mods` adds files to `~/.config/herdr-app`. I'd leave both out at first.
+3. **The link isn't a release.** It points to a commit that matches none of the 10 newest tags. I'd install v0.10.0 instead.
+4. **It overlaps with Plannotator Inbox**, which already collects questions from agents. Steer adds phone push and replies through `hc`, but you'd want to pick one as the place agents ask.
+
+If you install it, I'd use the single-machine setup over Tailscale on its own port, with one `skogai` workspace. I'd skip the laptop, which `hc` can't reach right now, and the Cloudflare watchdog.
+
+**Should I start with the demo or go straight to the install?** I recommend the demo: it uses sample cards and a throwaway database, only on this machine, so you can see whether you like it before any services or phone pairing.
+
+**Actions**
+
+- Bash: `R=repos/dmthepm/steer; S=659a7125b2987ec833b0eee45b2c23ab0dfc064c; gh api "$R/contents/skills/steer-setup/SKILL.md?ref=$…`
+- Bash: `gh api "repos/dmthepm/steer/readme?ref=659a7125b2987ec833b0eee45b2c23ab0dfc064c" -H 'Accept: application/vnd.github.raw'…` (failed)
+- Bash: `cd ~/skogai; echo "host $(uname -n)"; cat /sys/class/dmi/id/chassis_type; echo "--hc"; command -v hc && hc --version; ti…`
+- Bash: `S=659a7125b2987ec833b0eee45b2c23ab0dfc064c; for f in topology expose herdr; do echo "##### $f"; gh api "repos/dmthepm/st…`
+- mcp__atuin__atuin_history: steer
+
+## 2026-12-12 17:20 · turn e61691cf
+
+**User**
+
+> try the demo out
+
+**Assistant**
+
+The Steer demo is running: open **http://127.0.0.1:8787** on this computer and click around. It only listens on this machine, so your phone can't reach it. I also sent you a strip of screenshots at phone size.
+
+**What I tried** (v0.10.0, in headless Chromium because the Chrome extension isn't connected):
+- **Answering a card:** I tapped option A on "Approve teammate replies + sprint split". It left the deck with a "Replied A" message and an Undo button, and its status became `delivered`. The demo fakes that delivery, so this doesn't prove replies work through `hc`.
+- **Looking around:** the "3 working" button opens System, which has three tabs:
+  - **Activity:** what agents are doing with your answers, with a Nudge button.
+  - **Live:** quota, host load and progress per team.
+  - **Playbooks:** scheduled routines you can switch on or off.
+- **Errors:** I saw no page exceptions. The only server warning was that push is off because `cryptography` isn't installed.
+
+**My take:** the cards are quick to answer, and seeing what happens after you reply is the best part. It's also more than a question inbox: quota, host stats, routines and a reading feed overlap with things you already run.
+
+The demo can't show phone notifications or real replies through `hc`, and those are the main reasons to choose it over Plannotator Inbox.
+
+**To stop it:** this ends the demo and confirms it's gone. Its sample data is temporary.
+```sh
+hc rm steer-demo; curl -s -m 2 http://127.0.0.1:8787 >/dev/null && echo "still running" || echo stopped
+```
+
+**Do you want to go on to a small real install after you've tried it?** I'd set up one `skogai` workspace on its own Tailscale port, leaving your existing route, agent hooks and Herdr Desktop alone. We'd then test one real card from your phone to an agent and back.
+
+**Actions**
+
+- Bash: `D=/tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad/steer-demo; git clone -q --depth …`
+- Bash: `D=/tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad/steer-demo; ss -ltn | grep -q ':8…`
+- ToolSearch: select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__computer,mcp__clau…
+- Skill: claude-in-chrome
+- mcp__claude-in-chrome__tabs_context_mcp
+- Bash: `S=/tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad; B=$(command -v chromium || comma…`
+- Bash: `S=/tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad; mkdir -p $S/drv; cat > $S/drv/d.…`
+- Bash: `S=/tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad; cd $S; python3 -I - <<E`
+- Read `/tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad/shots/all.png`
+- ToolSearch: select:SendUserFile
+- SendUserFile: Steer demo at phone size: the card deck (first three), then System's Activity, Live and Playbooks tabs
+
+## 2026-12-12 17:29 · turn cc549aa5
+
+**User**
+
+> Send me a test message in my Plannotator Inbox.
+
+**Assistant**
+
+I sent the test message to your Inbox: [open the thread](http://localhost:45061/#thread=msg_01M9NHDG59MC95JENSCH23AFZM).
+
+To test replies too, answer it there and your reply should show up in this session.
+
+**Actions**
+
+- ToolSearch: select:mcp__plannotator__plannotator_inbox
+
+## 2026-12-12 17:30 · turn 77e1a314
+
+**User**
+
+> Plannotator Inbox: Test message (msg_01M9NHE0S49DH24CHP0ATWJFXD)
+> The person reacted 👍 Looks good to your message (msg_01M9NHDG59MC95JENSCH23AFZM). Take it as a go.
+>
+> [thread msg_01M9NHDG59MC95JENSCH23AFZM]
+
+**Assistant**
+
+Your 👍 reached this session, so the Inbox works in both directions. The test is done and nothing else is waiting on you there.
+
+## 2026-12-12 17:51 · turn 3de5d15c
+
+**User**
+
+> Plannotator Inbox: Plannotator self hosted (msg_01M9NJMM0FKQ4Q74JEBM4ZDQFZ)
+> The person started a new thread with you in the Plannotator Inbox: an idea or a request of their own, not an answer to something you asked. Their message follows as they wrote it. It may be unrelated to what you were doing; say how you will handle it before you start. When they need to hear back, answer in the same thread: plannotator_inbox send_message with reply_to set to the id in parentheses on the line above.
+> Name this thread in your reply: pass `thread` with a few words saying what it is about. The first name you give sets it, once.
+> [Thread msg_01M9NJMM0FKQ4Q74JEBM4ZDQFZ]
+>
+> testing from plannotator self hosted
+>
+> <plannotator-board-request>
+> The person turned on Board tracking for this thread (thread_id msg_01M9NJMM0FKQ4Q74JEBM4ZDQFZ). If no Board card links it yet (card op list, asked_by anyone, shows them), create card(s) for the work they asked for and link each to it; if one does, keep that one current instead of making another. Not all cards need an initiative: put a card in one only when it is part of an extensive effort that spans several cards or PRs, and reuse an initiative that fits (list shows them) instead of making a near-duplicate. Use good judgement; don't overthink it. How: your Inbox card tool, or `plannotator card --help`.
+> </plannotator-board-request>
+>
+> [for context: read_thread (opt: set limit) or search · help: plannotator inbox --help]
+
+**Assistant**
+
+Your message from the self-hosted Plannotator reached this session, and I [replied in the same thread](https://skogix-workstation.tail0969f0.ts.net:45061/#thread=msg_01M9NJMM0FKQ4Q74JEBM4ZDQFZ). Check that you can see the reply there, since I can only confirm it was sent.
+
+The Board works too. It was empty, so I added one card, "Self-hosted Inbox test", linked it to the thread and put it under Done.
+
+**Actions**
+
+- Bash: `plannotator card --help; echo ----; plannotator card list --help 2>&1 | head -40`
+- Bash: `plannotator card list --anyone --all`
+- Bash: `plannotator card create "Self-hosted Inbox test" --column done --thread msg_01M9NJMM0FKQ4Q74JEBM4ZDQFZ --say "Message fr…`
+
+## 2026-12-12 17:51 · turn 4a361947
+
+**User**
+
+> Plannotator Inbox: Self-hosted Inbox test (msg_01M9NJNMY05WJW2EKC821CMWY4)
+> The person reacted 👍 Looks good to your message (msg_01M9NJN2H1M05HGB6MGE1E94PA). Take it as a go.
+>
+> [thread msg_01M9NJMM0FKQ4Q74JEBM4ZDQFZ]
+
+**Assistant**
+
+Your 👍 came through, so the self-hosted Inbox works in both directions. The card is already under Done, and nothing is waiting on you.
+
+## 2026-12-12 18:48 · turn 5114fb0a
+
+**User**
+
+> You are skogai-orchestrator, a test agent for the Steer phone app (CLI: steer, card rules: ~/.local/src/steer/skills/steer-card/SKILL.md). Replies the person taps on their phone arrive here as messages. For now, do not edit files, commit, or start other work. When a reply to a card arrives, acknowledge it with: steer ack <CODE> "<one short plain sentence saying which option was chosen>" --done --send. Then wait. For this first message just answer: ready.
+
+**Assistant**
+
+ready
+
+## 2026-12-12 18:49 · turn eef6a9a1
+
+**User**
+
+> Desk for Skogix (SS1, reply 17:49Z). Not an approval for spending, mail to anyone else, deletion, or publication: confirm those with Skogix first. Re: Setup self-test: does a reply reach the agent?. Skogix replied: A: Yes, deliver it ACK: steer ack SS1 "<plain 1-line update>" --send (plain English, max 140 chars, no SHAs/jargon; use --done only when finished). Steer reply: steer ask|action|notice --parent SS1 --topic <slug> --send (add --closes for bundled items).
+
+**Assistant**
+
+Your reply to SS1 arrived. You chose A: "Yes, deliver it". I sent the acknowledgement and marked it done. I'm now waiting for the next card reply.
+
+**Actions**
+
+- Bash: `steer ack SS1 "You chose A: yes, deliver it. Your reply reached the agent." --done --send`
+
+## 2026-12-12 18:49 · turn e12a84ae
+
+**User**
+
+> absolutely, please set up the basics so we can try it out
+
+**Assistant**
+
+Steer v0.10.0 is installed and running, and a test reply made it all the way to a live agent and back. I answered that test from this computer, so your phone and its notifications are the part left to try.
+
+**Your part, on the phone** (`skogix-mobile` is already on your tailnet):
+1. In a terminal on this computer, send the sign-in token to the phone: `tailscale file cp --name steer-token.txt ~/.local/state/desk/token skogix-mobile: && echo sent`
+2. On the phone, open the file and copy the token. It's effectively the password to Steer, so delete the file once you're signed in.
+3. In Chrome, open **https://skogix-workstation.tail0969f0.ts.net:8443** and paste the token.
+4. Choose Add to Home screen from the Chrome menu, open Steer from the new icon, then tap **Enable notifications**.
+5. Answer the waiting card, **"First real card: how does Steer feel?"** The agent should confirm within about 30 seconds.
+
+Tell me when you're done and I'll send a test notification, since the waiting card was sent before your phone could get one.
+
+**What's on your system now**
+- **Program:** `~/.local/src/steer`, with its own Python environment in `~/.local/share/steer`. Its data is in `~/.local/state/desk`.
+- **Services:** `steer.service` and `steer-sync.timer` start automatically.
+- **Tailscale:** port 8443 is new, and only your tailnet can reach it. The existing web routes on 443 and 7337 still respond.
+- **Agent:** a Claude session named `skogai-orchestrator` is running in `hc`, told only to confirm replies. It won't come back by itself after a reboot; replies wait until it's restarted.
+
+**Changes from the standard setup**
+- **Claude's location:** I added `/usr/lib/claude-code` to Steer's settings, otherwise it would have held your replies.
+- **The `steer` command:** it's now a small launcher, because the standard link would have skipped phone notifications.
+- **Push contact:** it's set to the placeholder `https://example.com`, so your email isn't shared with the push service.
+
+I left out the agent hooks, Herdr Desktop changes, alerts, quota bars, laptop and Cloudflare watchdog. Other agents don't have Steer's card instructions yet either, so they won't start sending you cards on their own.
+
+**Actions**
+
+- Bash: `S=/tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad/steer-demo; hc rm steer-demo; cd …`
+- Bash: `cd /tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad/steer-demo; cat skills/steer-set…`
+- Bash: `ss -ltnp | grep 8787 || echo "8787 free"; cd /tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/s…`
+- Bash: `cd /tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad/steer-demo; grep -nE 'serve|funn…` (failed)
+- Bash: `cd /tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad/steer-demo; cat ~/.local/state/o…`
+- Bash: `set -e; D=~/.local/src/steer; git clone -q --branch v0.10.0 -c advice.detachedHead=false https://github.com/dmthepm/stee…`
+- Bash: `cd /tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad/steer-demo; sed -n 100,175p desk…`
+- Bash: `V=~/.local/share/steer/venv/bin/python; cd ~/.local/src/steer; $V ./steer init --vapid-contact https://example.com </dev…` (failed)
+- Bash: `cd ~/skogai; hc run --bg --no-notify --outlive-parent --name skogai-orchestrator --cwd /home/skogix/skogai claude "You a…`
+- Bash: `ls -ld /usr/lib/claude-code /usr/lib/claude-code/claude; C=~/.local/state/desk/steer.config.json; T=$(mktemp -p ~/.local…`
+- Bash: `cd ~/.local/src/steer; steer ask --owner skogai --target-agent skogai-orchestrator --topic setup:selftest --subject "Set…`
+- Bash: `cd ~/.local/src/steer; V=~/.local/share/steer/venv/bin/python; grep -nE 'push' inbox_sync.py | head -40; grep -nE -B3 -A…`
+- Bash: `L=~/.local/bin/steer; [ -L $L ] && [ "$(readlink $L)" = "$HOME/.local/src/steer/steer" ] && rm $L && printf '#!/bin/sh\n…`
+- Bash: `cd ~/.local/src/steer; ~/.local/share/steer/venv/bin/python - <<'E'`
+- Bash: `steer ask --owner skogai --target-agent skogai-orchestrator --topic setup:first-phone-card --subject "First real card: h…`
+
