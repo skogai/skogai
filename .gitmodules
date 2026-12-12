@@ -18,3 +18,6 @@
 	path = .skogai/src/dashboard
 	url = https://github.com/skogai/dashboard.git
 	branch = master
+[submodule "tmp/t3code-docker"]
+	path = tmp/t3code-docker
+	url = https://github.com/dizys/t3code-docker.git
