@@ -541,3 +541,16 @@ To test replies too, answer it there and your reply should show up in this sessi
 
 - ToolSearch: select:mcp__plannotator__plannotator_inbox
 
+## 2026-12-12 17:30 · turn 77e1a314
+
+**User**
+
+> Plannotator Inbox: Test message (msg_01M9NHE0S49DH24CHP0ATWJFXD)
+> The person reacted 👍 Looks good to your message (msg_01M9NHDG59MC95JENSCH23AFZM). Take it as a go.
+>
+> [thread msg_01M9NHDG59MC95JENSCH23AFZM]
+
+**Assistant**
+
+Your 👍 reached this session, so the Inbox works in both directions. The test is done and nothing else is waiting on you there.
+
