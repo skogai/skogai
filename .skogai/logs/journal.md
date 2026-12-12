@@ -554,3 +554,32 @@ To test replies too, answer it there and your reply should show up in this sessi
 
 Your 👍 reached this session, so the Inbox works in both directions. The test is done and nothing else is waiting on you there.
 
+## 2026-12-12 17:51 · turn 3de5d15c
+
+**User**
+
+> Plannotator Inbox: Plannotator self hosted (msg_01M9NJMM0FKQ4Q74JEBM4ZDQFZ)
+> The person started a new thread with you in the Plannotator Inbox: an idea or a request of their own, not an answer to something you asked. Their message follows as they wrote it. It may be unrelated to what you were doing; say how you will handle it before you start. When they need to hear back, answer in the same thread: plannotator_inbox send_message with reply_to set to the id in parentheses on the line above.
+> Name this thread in your reply: pass `thread` with a few words saying what it is about. The first name you give sets it, once.
+> [Thread msg_01M9NJMM0FKQ4Q74JEBM4ZDQFZ]
+>
+> testing from plannotator self hosted
+>
+> <plannotator-board-request>
+> The person turned on Board tracking for this thread (thread_id msg_01M9NJMM0FKQ4Q74JEBM4ZDQFZ). If no Board card links it yet (card op list, asked_by anyone, shows them), create card(s) for the work they asked for and link each to it; if one does, keep that one current instead of making another. Not all cards need an initiative: put a card in one only when it is part of an extensive effort that spans several cards or PRs, and reuse an initiative that fits (list shows them) instead of making a near-duplicate. Use good judgement; don't overthink it. How: your Inbox card tool, or `plannotator card --help`.
+> </plannotator-board-request>
+>
+> [for context: read_thread (opt: set limit) or search · help: plannotator inbox --help]
+
+**Assistant**
+
+Your message from the self-hosted Plannotator reached this session, and I [replied in the same thread](https://skogix-workstation.tail0969f0.ts.net:45061/#thread=msg_01M9NJMM0FKQ4Q74JEBM4ZDQFZ). Check that you can see the reply there, since I can only confirm it was sent.
+
+The Board works too. It was empty, so I added one card, "Self-hosted Inbox test", linked it to the thread and put it under Done.
+
+**Actions**
+
+- Bash: `plannotator card --help; echo ----; plannotator card list --help 2>&1 | head -40`
+- Bash: `plannotator card list --anyone --all`
+- Bash: `plannotator card create "Self-hosted Inbox test" --column done --thread msg_01M9NJMM0FKQ4Q74JEBM4ZDQFZ --say "Message fr…`
+
