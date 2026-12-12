@@ -1,0 +1,28 @@
+cmd decisions help="Manage decision records (ADRs) in a repo's .skogai/knowledge/decisions" effect=read {
+    flag "--json" help="Structured output (also when SKOGAI_JSON is set)"
+    cmd ls help="List decisions from their frontmatter" effect=read {
+        flag "--status <status>" help="Only this status"
+        flag "--concern <concern>" help="Only decisions with this concern"
+    }
+    cmd show help="Print one decision" effect=read {
+        arg "<name>" help="File name without .md"
+    }
+    cmd check help="Check frontmatter, statuses and supersede links (exit 0 with the verdict; --strict exits 3 on failures)" effect=read {
+        flag "--strict" help="Exit 3 when a check fails"
+    }
+    cmd config help="Print the merged settings and which layers they came from" effect=read
+    cmd new help="Create a decision from the template" effect=write {
+        arg "<name>" help="kebab-case imperative phrase, e.g. install-mise-from-pacman"
+        flag "--title <title>" help="Heading (default: from the name)"
+        flag "--status <status>" help="Initial status (default from config)"
+        flag "--decider <decider>" var=#true help="Who decided (repeatable; default $SKOGAI_AGENT or $USER)"
+        flag "--concern <concern>" var=#true help="Concern it belongs to (repeatable)"
+        flag "--date <date>" help="YYYY-MM-DD (default: today)"
+        flag "--dry-run" help="Print the record instead of writing it"
+    }
+    cmd supersede help="Mark <old> superseded by <new>, links on both sides" effect=write {
+        arg "<old>" help="The decision being replaced"
+        arg "<new>" help="The decision replacing it"
+        flag "--dry-run" help="Print the changes instead of writing them"
+    }
+}
