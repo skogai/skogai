@@ -760,3 +760,23 @@ A few things to know:
 - Bash: `set -e`
 - Bash: `cd /home/skogix/skogai`
 
+## 2026-12-13 00:25 · turn 7579165f
+
+**User**
+
+> Commit and push these changes.
+
+**Assistant**
+
+The setup is now on GitHub: I pushed `skogix`, and `origin/skogix` matches your local branch at `cd2b6e1`. The setup was already committed as `c4d8f5a`, so I didn't need a new commit.
+
+**Your session journal is public:** two automatic `skogai-events` journal commits went out in the same push. `skogai/skogai` is a public repo, and `.skogai/logs/journal.md` records your prompts, my replies and shortened versions of the commands I run. I found no secrets in the new entries, and earlier journal entries were already on GitHub. If you don't want that to be public, stop tracking the file or make the repo private. Entries already pushed would stay in the git history unless you rewrite it.
+
+I haven't merged this to `master`, because the two branches have diverged by about 100 commits each.
+
+**Actions**
+
+- Bash: `cd /home/skogix/skogai; git status --short; git fetch -q origin; git log --oneline origin/skogix..HEAD; git diff --stat …`
+- Bash: `cd /home/skogix/skogai; gh repo view --json visibility -q .visibility; git diff origin/skogix..HEAD -- .skogai/logs/jour…`
+- Bash: `cd /home/skogix/skogai; git push origin skogix 2>&1 | tail -15; git fetch -q origin; git status -sb | head; git rev-pars…`
+
