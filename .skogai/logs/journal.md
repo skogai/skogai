@@ -472,3 +472,53 @@ Your reply to SS1 arrived. You chose A: "Yes, deliver it". I sent the acknowledg
 
 - Bash: `steer ack SS1 "You chose A: yes, deliver it. Your reply reached the agent." --done --send`
 
+## 2026-12-12 18:49 · turn e12a84ae
+
+**User**
+
+> absolutely, please set up the basics so we can try it out
+
+**Assistant**
+
+Steer v0.10.0 is installed and running, and a test reply made it all the way to a live agent and back. I answered that test from this computer, so your phone and its notifications are the part left to try.
+
+**Your part, on the phone** (`skogix-mobile` is already on your tailnet):
+1. In a terminal on this computer, send the sign-in token to the phone: `tailscale file cp --name steer-token.txt ~/.local/state/desk/token skogix-mobile: && echo sent`
+2. On the phone, open the file and copy the token. It's effectively the password to Steer, so delete the file once you're signed in.
+3. In Chrome, open **https://skogix-workstation.tail0969f0.ts.net:8443** and paste the token.
+4. Choose Add to Home screen from the Chrome menu, open Steer from the new icon, then tap **Enable notifications**.
+5. Answer the waiting card, **"First real card: how does Steer feel?"** The agent should confirm within about 30 seconds.
+
+Tell me when you're done and I'll send a test notification, since the waiting card was sent before your phone could get one.
+
+**What's on your system now**
+- **Program:** `~/.local/src/steer`, with its own Python environment in `~/.local/share/steer`. Its data is in `~/.local/state/desk`.
+- **Services:** `steer.service` and `steer-sync.timer` start automatically.
+- **Tailscale:** port 8443 is new, and only your tailnet can reach it. The existing web routes on 443 and 7337 still respond.
+- **Agent:** a Claude session named `skogai-orchestrator` is running in `hc`, told only to confirm replies. It won't come back by itself after a reboot; replies wait until it's restarted.
+
+**Changes from the standard setup**
+- **Claude's location:** I added `/usr/lib/claude-code` to Steer's settings, otherwise it would have held your replies.
+- **The `steer` command:** it's now a small launcher, because the standard link would have skipped phone notifications.
+- **Push contact:** it's set to the placeholder `https://example.com`, so your email isn't shared with the push service.
+
+I left out the agent hooks, Herdr Desktop changes, alerts, quota bars, laptop and Cloudflare watchdog. Other agents don't have Steer's card instructions yet either, so they won't start sending you cards on their own.
+
+**Actions**
+
+- Bash: `S=/tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad/steer-demo; hc rm steer-demo; cd …`
+- Bash: `cd /tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad/steer-demo; cat skills/steer-set…`
+- Bash: `ss -ltnp | grep 8787 || echo "8787 free"; cd /tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/s…`
+- Bash: `cd /tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad/steer-demo; grep -nE 'serve|funn…` (failed)
+- Bash: `cd /tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad/steer-demo; cat ~/.local/state/o…`
+- Bash: `set -e; D=~/.local/src/steer; git clone -q --branch v0.10.0 -c advice.detachedHead=false https://github.com/dmthepm/stee…`
+- Bash: `cd /tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad/steer-demo; sed -n 100,175p desk…`
+- Bash: `V=~/.local/share/steer/venv/bin/python; cd ~/.local/src/steer; $V ./steer init --vapid-contact https://example.com </dev…` (failed)
+- Bash: `cd ~/skogai; hc run --bg --no-notify --outlive-parent --name skogai-orchestrator --cwd /home/skogix/skogai claude "You a…`
+- Bash: `ls -ld /usr/lib/claude-code /usr/lib/claude-code/claude; C=~/.local/state/desk/steer.config.json; T=$(mktemp -p ~/.local…`
+- Bash: `cd ~/.local/src/steer; steer ask --owner skogai --target-agent skogai-orchestrator --topic setup:selftest --subject "Set…`
+- Bash: `cd ~/.local/src/steer; V=~/.local/share/steer/venv/bin/python; grep -nE 'push' inbox_sync.py | head -40; grep -nE -B3 -A…`
+- Bash: `L=~/.local/bin/steer; [ -L $L ] && [ "$(readlink $L)" = "$HOME/.local/src/steer/steer" ] && rm $L && printf '#!/bin/sh\n…`
+- Bash: `cd ~/.local/src/steer; ~/.local/share/steer/venv/bin/python - <<'E'`
+- Bash: `steer ask --owner skogai --target-agent skogai-orchestrator --topic setup:first-phone-card --subject "First real card: h…`
+
