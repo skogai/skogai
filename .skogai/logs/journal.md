@@ -640,3 +640,41 @@ Both commands are also in your Inbox: the first in the [review thread](https://s
 - Bash: `env -u GITHUB_TOKEN git fetch -q origin; git log --format='%h %ad %s' --date=iso -4 origin/master -- AGENTS.md CLAUDE.md…`
 - Bash: `git show master:AGENTS.md > $CLAUDE_JOB_DIR/tmp/a.md; echo "CLAUDE.md on master:"; git show master:CLAUDE.md; diff $CLAU…`
 
+## 2026-12-12 20:37 · turn 14df1da3
+
+**User**
+
+> Plannotator Inbox: Review: orchestration overview branch (msg_01M9NW4670DTFGH4J72KH29DNQ)
+> This is a user reply from Plannotator Inbox. Their reply follows as they wrote it: it is their answer to you. When they need to hear back, answer in the same thread: plannotator_inbox send_message with reply_to set to the id in parentheses on the line above.
+> [Thread msg_01M9NJY9KQ4ZWNP6MXBEWTRTPY: 13 messages, nothing open. Your last message was 2 minutes ago]
+>
+> Did 1 action item.
+>
+> ## Action items you asked for
+>
+> 1 of 1 done.
+>
+> ### A1. Turn off the automatic merge
+> Done, 8:36 PM.
+> Note: sed -i -E 's/("merge_on_(stop|prompt)": *)true/\1false/' ~/.claude/settings.json && jq '.pluginConfigs["skogai-events@skogai-marketplace"].options | .merge_on_stop, .merge_on_prompt' ~/.claude/settings.json
+> false
+> false
+>
+> [for context: read_thread (opt: set limit) or search · help: plannotator inbox --help]
+
+**Assistant**
+
+The automatic merge is off, and the journal and commits are still on. Run `/reload-plugins` in any Claude sessions that were already open so they pick it up.
+
+The private version of the overview pages never reached your local master or GitHub. It exists only in two local branches, `t3/orchestration-overview-issue-threads` and `orchestration-overview-answers`. I'm keeping them because they hold your Cloudflare and mail answers, which the public page leaves out. Don't push either one.
+
+Nothing is left for you in the review thread. In the [health check thread](https://skogix-workstation.tail0969f0.ts.net:45061/#thread=msg_01M9NJWXQTHN56EDKHP96QE6J2), one command still needs your password:
+
+```
+sudo btrfs balance start -dusage=30 / && sudo btrfs filesystem usage / | grep unallocated
+```
+
+**Actions**
+
+- Bash: `jq -c '.pluginConfigs["skogai-events@skogai-marketplace"].options | {journal,commit_on_stop,commit_on_prompt,merge_on_st…`
+
