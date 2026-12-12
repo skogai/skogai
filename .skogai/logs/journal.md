@@ -670,3 +670,53 @@ I left out the agent hooks, Herdr Desktop changes, alerts, quota bars, laptop an
 - Bash: `cd ~/.local/src/steer; ~/.local/share/steer/venv/bin/python - <<'E'`
 - Bash: `steer ask --owner skogai --target-agent skogai-orchestrator --topic setup:first-phone-card --subject "First real card: h…`
 
+## 2026-12-12 22:48 · turn 9823ae58
+
+**User**
+
+> could you help me better understand what /supermatt:writing-for-agents is all about? pros, cons and reasoning behind it?
+
+**Assistant**
+
+`writing-for-agents` is a style guide for anything an agent reads: skills, `CLAUDE.md`, `AGENTS.md` and linked docs. It has no scripts or workflow. Its main claim is that **these documents should make the agent follow the same process every run**, so it judges each line by whether it changes behaviour.
+
+## The reasoning
+
+Attention is limited, and everything always loaded competes for it. Most of the advice follows from that:
+
+| Idea | Meaning | Why |
+|---|---|---|
+| **Two loads** | Always-loaded text costs the agent context. Text with no pointer costs *you*, because you must remember it exists. | You're choosing who pays. |
+| **Context pointers** | A line saying what a doc is and when to read it. | The pointer's wording decides whether the doc gets opened. |
+| **Hierarchy** | Steps first, then inline reference, then separate files. | Keep what every run needs inline, and move what only some runs need behind a pointer. |
+| **Completion criteria** | "Every modified model accounted for", not "produce a change list". | Vague endings let the agent stop early. |
+| **Leading words** | Use terms the model already knows, such as "tracer bullets". | One word brings in a lot of behaviour. |
+| **Positive phrasing** | Say what to do, not what to avoid. | Naming the banned thing draws attention to it. |
+| **Pruning** | Cut duplicates, stale lines, defaults and anything easily looked up. | Docs otherwise only grow. |
+
+## Pros
+- **It gives you tests:** "Does this line change behaviour?" is more useful than "keep it short".
+- **It explains common failures:** these include skills that don't trigger, agents that stop early and rules that get ignored.
+- **It covers maintenance:** copied facts go stale, so it says to record only what the agent can't easily find.
+
+## Cons
+- **It cites no evidence:** the claims about negation and leading words are plausible, but they are presented as fact. How much they matter probably varies by model.
+- **Its main test is expensive:** finding lines that do nothing means running the document with and without them, and it gives no method for that.
+- **It's dense:** it has a lot of its own vocabulary (sediment, sprawl, legwork), despite advising against coined words.
+- **It can lead to overcutting:** a terse rule may lose the reason behind it, which agents need for edge cases. Hard safety limits are often clearest as "never", which it allows only as an exception.
+
+## In your setup
+- **Already aligned:** this repo's `CLAUDE.md` says to keep only "facts an agent can't work out itself", which is the same pruning principle.
+- **Duplication:** `MY-RULES.md` says "merge finished work to master" in three separate rules.
+- **Weak triggers:** several rules there start with "When När" or "When When", which blurs when they apply.
+- **Repeated load:** the Plannotator Inbox instructions reach me from your rules file, a prompt hook and the MCP server.
+
+## My take
+Use it as an **editing checklist**, not as law. The most valuable parts are pointer wording, checkable completion criteria and pruning. Treat leading words and the negation rule as things to try.
+
+`MY-RULES.md` would be a good first test, since it loads in every project. I can draft a pruned version for you to compare, without changing the original.
+
+**Actions**
+
+- Bash: `d=$(find ~/.claude/plugins ~/.agents ~/.claude/skills -type d -name writing-for-agents 2>/dev/null); echo "$d"; for x in…`
+
