@@ -50,7 +50,7 @@ signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.ym
 repository_ids = { repository = "1078762196" }
 
 [[tools."packslip:github.com/skogai/cli"]]
-version = "0.3.1"
+version = "0.3.2"
 backend = "packslip:github.com/skogai/cli"
 specifiers = ["latest"]
 unsupported_platforms = [
@@ -59,31 +59,31 @@ unsupported_platforms = [
 ]
 
 [tools."packslip:github.com/skogai/cli"."platforms.linux-arm64"]
-checksum = "sha256:1cdee96eed403e661616e03d5e495852c1e53b24bc27c79749b5b51bbccbb62f"
-url = "https://github.com/skogai/cli/releases/download/v0.3.1/skogai-aarch64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:18b5d609a72776e75e0043722a2b47d7c4e46d9d6b009cef5389e954211f7dcf"
+url = "https://github.com/skogai/cli/releases/download/v0.3.2/skogai-aarch64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/skogai/cli/.github/workflows/release.yml"
 repository_ids = { repository = "1474588847" }
 
 [tools."packslip:github.com/skogai/cli"."platforms.linux-x64"]
-checksum = "sha256:3fb1736fe957b52f30cb27e3b15d0a657495b0b9f4f36a1c832ee3a98d33722c"
-url = "https://github.com/skogai/cli/releases/download/v0.3.1/skogai-x86_64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:7364facd7b067e99ec1b4bd4985343071a50f53fedb15598e2cf983c73b451e5"
+url = "https://github.com/skogai/cli/releases/download/v0.3.2/skogai-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/skogai/cli/.github/workflows/release.yml"
 repository_ids = { repository = "1474588847" }
 
 [tools."packslip:github.com/skogai/cli"."platforms.macos-arm64"]
-checksum = "sha256:7820bdd1c13eafae5c12db7748052ffbf91e3a8d6a1a5959e30654df6b2f1078"
-url = "https://github.com/skogai/cli/releases/download/v0.3.1/skogai-universal-apple-darwin.tar.gz"
+checksum = "sha256:1e8ba5edd946ceaea75a636aaa3fceabaa15d34cbd2a0f0a43d46ba076be49da"
+url = "https://github.com/skogai/cli/releases/download/v0.3.2/skogai-universal-apple-darwin.tar.gz"
 signer = "sigstore-oidc:https://github.com/skogai/cli/.github/workflows/release.yml"
 repository_ids = { repository = "1474588847" }
 
 [tools."packslip:github.com/skogai/cli"."platforms.macos-x64"]
-checksum = "sha256:7820bdd1c13eafae5c12db7748052ffbf91e3a8d6a1a5959e30654df6b2f1078"
-url = "https://github.com/skogai/cli/releases/download/v0.3.1/skogai-universal-apple-darwin.tar.gz"
+checksum = "sha256:1e8ba5edd946ceaea75a636aaa3fceabaa15d34cbd2a0f0a43d46ba076be49da"
+url = "https://github.com/skogai/cli/releases/download/v0.3.2/skogai-universal-apple-darwin.tar.gz"
 signer = "sigstore-oidc:https://github.com/skogai/cli/.github/workflows/release.yml"
 repository_ids = { repository = "1474588847" }
 
 [tools."packslip:github.com/skogai/cli"."platforms.windows-x64"]
-checksum = "sha256:d16e6676bbe55c8323d474042c0004ebd2f11f640e04f4c9b31fb35d4672702f"
-url = "https://github.com/skogai/cli/releases/download/v0.3.1/skogai-x86_64-pc-windows-msvc.zip"
+checksum = "sha256:861ea062c8c521fe95dc0d85f71204caeb8108ad5beed9f814410da3bf608c54"
+url = "https://github.com/skogai/cli/releases/download/v0.3.2/skogai-x86_64-pc-windows-msvc.zip"
 signer = "sigstore-oidc:https://github.com/skogai/cli/.github/workflows/release.yml"
 repository_ids = { repository = "1474588847" }
