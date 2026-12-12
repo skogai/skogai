@@ -408,3 +408,36 @@ I removed all the test files. The double counting is worth reporting to the `tx-
 - Bash: `cat > /tmp/claude-1000/-home-skogix-skogai/db31de15-f6d9-45c6-aeaa-912e0d322fe5/scratchpad/c2.py <<'E'`
 - Bash: `python3 -I - <<'E'`
 
+## 2026-12-12 05:50 · turn b46bd3e8
+
+**User**
+
+> now the important part, if modified to your liking - could it be useful for you or us in general?
+
+**Assistant**
+
+Yes, and mostly as it is. I'd use it regularly, because it gives me something I otherwise lack: **the exact record of what earlier sessions said and did**.
+
+### Where it helps
+- **Picking up old work:** I can read what you asked for and what was left open, rather than relying on a summary or asking you again.
+- **Checking a finished agent:** you expect me to read finished threads myself. `tx said` shows what an agent claimed, while `tx ran` and `tx errors` show what it did.
+- **After my context is compacted:** `--this-session` lets me look up your exact words.
+- **Improving the setup:** `tx errors` across all sessions shows which failures keep coming back. That tells us which `AGENTS.md` lines or mise tasks are worth adding.
+
+claude-mem is still better for "what did we decide and why?", and atuin for your own shell history. I'd use `tx` when the exact wording or command matters.
+
+### What I'd change
+1. **Fix the double counting in `stats`**, ideally upstream.
+2. **Add a short "catch me up" command** that shows recent requests, last replies, commits and errors for the current directory. This can be a mise task around `tx`, with no fork needed.
+3. **Group repeated errors**, so it says "this failed 14 times in 6 sessions" instead of listing each one.
+4. **Hide secrets in the output.** Transcripts can contain credentials that were once printed, and `tx` could bring them into a new session.
+5. **Support Codex transcripts**, since you use both. This is the biggest job, and I'd wait until we miss it.
+
+### Limits
+It only sees Claude Code sessions on this machine. Claude Code also deletes old transcripts, after 30 days by default, and your oldest match is from 9 November. If you want a longer history, we should check that setting first.
+
+### My recommendation
+Don't fork it. Start with the catch-up task and one line in `AGENTS.md` telling agents when to use `tx`, then report the `stats` bug upstream. If agents aren't using it after a week or two, remove both.
+
+Want me to build the catch-up task and add that line?
+
