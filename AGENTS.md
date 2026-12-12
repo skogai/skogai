@@ -39,3 +39,23 @@ There is no build, lint, or test setup in this repo. `.skogai/src/mise` is a ful
 ## Direction
 
 The goal is a `skogai` program installed through mise's `packslip:` backend, with completions from its usage spec; see `PROJECT.md`. Context and docs for agents follow the plan in `.skogai/docs/research/lod.md`: keep context files short and hand-written with only facts an agent can't work out itself, route at most one level deep, and generate symbol outlines instead of writing them by hand.
+
+## Agent skills
+
+The skills read fixed `docs/agents/` paths, so the root `docs` is a symlink to `.skogai/docs`.
+
+### Issue tracker
+
+GitHub Issues on `skogai/skogai`, through `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The seven default labels, each named after its role. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: root `GLOSSARY.md`, with decisions in `DECISIONS.md` instead of ADRs. See `docs/agents/domain.md`.
+
+### External peers
+
+`auto`: a Claude or Codex peer chosen from the host family. See `docs/agents/cross-model.json`.
