@@ -573,3 +573,70 @@ git -C ~/skogai pull --ff-only && git -C ~/skogai submodule status
 - Bash: `export GITHUB_TOKEN=; unset GITHUB_TOKEN`
 - Bash: `git log -p origin/master..HEAD | grep '^+' | grep -ciE 'AGE-SECRET|PRIVATE KEY-|gh[pousr]_[A-Za-z0-9]{20}|github_pat_|hy…`
 
+## 2026-12-12 20:34 · turn 242b4641
+
+**User**
+
+> Plannotator Inbox: Workstation health check (msg_01M9NVX4C3Z6EG1R9TYMXV9M60)
+> This is a user reply from Plannotator Inbox. Their reply follows as they wrote it: it is their answer to you. When they need to hear back, answer in the same thread: plannotator_inbox send_message with reply_to set to the id in parentheses on the line above.
+> [Thread msg_01M9NJWXQTHN56EDKHP96QE6J2: 11 messages, 1 action item open. Your last message was an hour ago]
+> [Replying to your message from 2 hours ago (msg_01M9NKD8TNPD174WZ1H8H28E4A): "The machine runs fine today, but the system SSD needs…"]
+>
+> Answered 1 question.
+>
+> ## Answers to your questions
+>
+> 3 of 3 questions answered.
+>
+> ### Q2. What may I delete to free space on the SSD? (line 30)
+> Answer:
+> - Old tool versions mise no longer needs: about 5 GB, listed in the attached file
+> - The uv download cache: about 4 GB
+> - Other:
+>   > `which cleanup` is the alias for `cleanup: aliased to sudo paccache -rk1 && sudo paccache -ruk0 && uv cache clean && rm -rf ~/.cache/yay ~/.cache/go-build && npm cache clean --force && pnpm store prune && podman image prune -f && df -h /`
+>   > 
+>   > otherwise everything which is considered "cached" is okay for cleanup and/or removal
+>
+> ### Q3. Should the nightly backups also go to the hard disk automatically? (line 43)
+> Answer: Yes, copy them there every night (your recommendation)
+> Note: /mnt/{sda1,sda2} are available as well
+>
+> ### Q4. What should happen to the Antigravity remote-control service? (line 54)
+> Answer: Fix it, so it follows the latest version
+>
+> An answer that asks something back or thinks out loud is not a pick: read it back and wait for a yes. A yes covers that question only.
+>
+> Your checklist here: 5 of 7 done. If you're still working on this, keep it current.
+>
+> [for context: read_thread (opt: set limit) or search · help: plannotator inbox --help]
+
+**Assistant**
+
+Antigravity is fixed, but **the automatic merge is still on**. Claude Code's permission check blocked me from editing your Claude settings, so that one needs you.
+
+**Antigravity:** the service now follows the latest installed version. It is running, signed in, and hasn't restarted since the fix. It uses about 800 MB of memory, so turn it off if you don't end up using it.
+
+**Space:** 42 GB is free, up from 26 when we started.
+
+**Two commands for you**
+
+1. Turn off the automatic merge. It should print `false` twice; then run `/reload-plugins` in any open Claude sessions.
+   ```
+   sed -i -E 's/("merge_on_(stop|prompt)": *)true/\1false/' ~/.claude/settings.json && jq '.pluginConfigs["skogai-events@skogai-marketplace"].options | .merge_on_stop, .merge_on_prompt' ~/.claude/settings.json
+   ```
+2. Give the SSD's file system room to work. It has only 1 MiB left to hand out for new needs, which can cause "disk full" errors even with space free. The result should be well above 1 MiB.
+   ```
+   sudo btrfs balance start -dusage=30 / && sudo btrfs filesystem usage / | grep unallocated
+   ```
+
+**Check in the hub:** `AGENTS.md` and `CLAUDE.md` in `~/skogai` were overwritten at about 20:17 and no longer match master. `AGENTS.md` has several instructions twice, partly rewritten for Codex. `CLAUDE.md` is an older full copy instead of a pointer to `AGENTS.md`. It looks like a tool did it, and I left both alone in case you're working on them.
+
+Both commands are also in your Inbox: the first in the [review thread](https://skogix-workstation.tail0969f0.ts.net:45061/#thread=msg_01M9NJY9KQ4ZWNP6MXBEWTRTPY), the second in the [health check thread](https://skogix-workstation.tail0969f0.ts.net:45061/#thread=msg_01M9NJWXQTHN56EDKHP96QE6J2).
+
+**Actions**
+
+- Bash: `U=~/.config/systemd/user/antigravity-cli-daemon.service; cp -p $U $CLAUDE_JOB_DIR/tmp/agy.service.bak`
+- Bash: `systemctl --user list-timers backup-mirror.timer --no-pager | sed -n 2p; df -h / | tail -1; btrfs filesystem usage / 2>/…`
+- Bash: `env -u GITHUB_TOKEN git fetch -q origin; git log --format='%h %ad %s' --date=iso -4 origin/master -- AGENTS.md CLAUDE.md…`
+- Bash: `git show master:AGENTS.md > $CLAUDE_JOB_DIR/tmp/a.md; echo "CLAUDE.md on master:"; git show master:CLAUDE.md; diff $CLAU…`
+
