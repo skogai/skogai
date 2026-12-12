@@ -435,3 +435,16 @@ The Board works too. It was empty, so I added one card, "Self-hosted Inbox test"
 - Bash: `plannotator card list --anyone --all`
 - Bash: `plannotator card create "Self-hosted Inbox test" --column done --thread msg_01M9NJMM0FKQ4Q74JEBM4ZDQFZ --say "Message fr…`
 
+## 2026-12-12 17:51 · turn 4a361947
+
+**User**
+
+> Plannotator Inbox: Self-hosted Inbox test (msg_01M9NJNMY05WJW2EKC821CMWY4)
+> The person reacted 👍 Looks good to your message (msg_01M9NJN2H1M05HGB6MGE1E94PA). Take it as a go.
+>
+> [thread msg_01M9NJMM0FKQ4Q74JEBM4ZDQFZ]
+
+**Assistant**
+
+Your 👍 came through, so the self-hosted Inbox works in both directions. The card is already under Done, and nothing is waiting on you.
+
