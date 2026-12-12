@@ -1,5 +1,5 @@
 {
-  "env":{
+  "env": {
     "SKOGAI_AGENT": "claude"
   },
   "hooks": {
@@ -26,6 +26,15 @@
     ]
   },
   "enabledPlugins": {
-    "skogai-events@skogai-marketplace": true
+    "skogai-events@skogai-marketplace": true,
+    "supermatt@supermatt": true
+  },
+  "extraKnownMarketplaces": {
+    "supermatt": {
+      "source": {
+        "source": "github",
+        "repo": "svyatov/supermatt"
+      }
+    }
   }
 }

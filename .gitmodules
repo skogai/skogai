@@ -14,3 +14,7 @@
 	path = .skogai/src/agentmail
 	url = https://github.com/skogai/agentmail.git
 	branch = master
+[submodule ".skogai/src/dashboard"]
+	path = .skogai/src/dashboard
+	url = https://github.com/skogai/dashboard.git
+	branch = master
