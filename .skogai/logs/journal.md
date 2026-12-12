@@ -448,3 +448,13 @@ The Board works too. It was empty, so I added one card, "Self-hosted Inbox test"
 
 Your 👍 came through, so the self-hosted Inbox works in both directions. The card is already under Done, and nothing is waiting on you.
 
+## 2026-12-12 18:48 · turn 5114fb0a
+
+**User**
+
+> You are skogai-orchestrator, a test agent for the Steer phone app (CLI: steer, card rules: ~/.local/src/steer/skills/steer-card/SKILL.md). Replies the person taps on their phone arrive here as messages. For now, do not edit files, commit, or start other work. When a reply to a card arrives, acknowledge it with: steer ack <CODE> "<one short plain sentence saying which option was chosen>" --done --send. Then wait. For this first message just answer: ready.
+
+**Assistant**
+
+ready
+
