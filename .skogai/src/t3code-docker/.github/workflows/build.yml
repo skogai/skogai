@@ -1,0 +1,511 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+  # A pinned image goes stale the moment upstream ships. Monday morning is soon
+  # enough to catch it, and the job only reports - it never rebuilds on its own.
+  schedule:
+    - cron: "0 6 * * 1"
+
+# A newer PR head replaces its old verification. Main and release runs have
+# distinct groups, so publishing and verification of tags are never cancelled.
+concurrency:
+  group: build-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE: ${{ github.repository }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
+    # Two minutes of work. A test file that never exits would otherwise hold up every job for six hours.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Classify the complete change range
+        id: scope
+        run: node scripts/ci-scope.mjs
+      - name: Shell scripts parse and pass shellcheck
+        run: |
+          sudo apt-get update && sudo apt-get install -y shellcheck zip unzip
+          for f in docker/entrypoint.sh docker/run-t3.sh docker/bin/* scripts/*.sh scripts/lib/*.sh tests/*.test.sh; do
+            bash -n "$f"
+            shellcheck -S warning "$f"
+          done
+          # Sourced by /etc/profile, so plain sh rather than bash.
+          sh -n docker/user-env.sh
+          shellcheck -s sh -S warning docker/user-env.sh
+          bash tests/image-profile.test.sh
+          bash tests/user-env.test.sh
+          bash tests/run-t3.test.sh
+          bash tests/persist-credentials.test.sh
+          bash tests/setup-key-exposure.test.sh
+          bash tests/t3-pair.test.sh
+          sh -n docker/setup/credentials/askpass.sh
+          shellcheck -s sh -S warning docker/setup/credentials/askpass.sh
+          for f in docker/setup/app.js docker/setup/client/*.js docker/setup/credentials.mjs docker/setup/credentials/*.mjs docker/setup/plugins.mjs docker/setup/plugins/*.mjs docker/setup/design/ui.js docker/router/*.mjs docker/runtime/*.mjs; do
+            node --check "$f"
+          done
+          node --test tests/*.test.mjs
+          node scripts/harness-ui-audit.js
+          scripts/generate-mise-idiomatic.sh --check
+      - name: Compose file is valid
+        run: |
+          docker compose config >/dev/null
+          docker compose -f compose.yaml -f compose.tailscale.yaml config >/dev/null
+      - name: Services and Access browser regression
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/services-ui" --no-package-lock --no-save playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/services-ui/node_modules"
+          node scripts/services-ui-audit.mjs
+          node scripts/access-fixture-audit.mjs
+      - name: Retain Services browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: managed-services-console
+          path: |
+            /tmp/t3-pr119-evidence/ui
+            /tmp/t3-access-ui-audit
+          if-no-files-found: ignore
+
+  native-runtime:
+    needs: lint
+    # Keep the workflow and lint check present on every PR. A skipped whole
+    # workflow can leave required checks pending indefinitely.
+    if: needs.lint.outputs.full == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/native-runtime.yml
+    with:
+      bundled: true
+      publish: ${{ github.event_name == 'push' && github.repository == 'dizys/t3code-docker' }}
+
+  # Reports drift rather than failing the build: a pin that is one patch behind
+  # should not block a merge, but it should be visible in the run.
+  versions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned versions are current
+        id: check
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          ./scripts/bump-versions.sh --check | tee /tmp/versions.txt
+      - name: Summarise
+        run: |
+          {
+            echo "### Pinned tool versions"
+            echo
+            echo '```'
+            cat /tmp/versions.txt
+            echo '```'
+            if [ "${{ steps.check.outcome }}" = failure ]; then
+              echo
+              echo "Run \`./scripts/bump-versions.sh\` to refresh them."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Every target builds and smoke-tests on its own native runner, so a change
+  # that only works on amd64 is caught before it ships. The slower E2E runs on
+  # amd64 for every build, so a release is never its first run; the size
+  # measurement runs on release only. On a release tag both targets push by
+  # digest and `merge` stitches the tested digests into the release tags, so
+  # nothing is rebuilt between test and publish.
+  build:
+    name: ${{ matrix.target }} (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    needs: [lint, native-runtime]
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [core, browser]
+        platform: [amd64, arm64]
+        include:
+          - platform: amd64
+            runner: ubuntu-latest
+          - platform: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      # Docker builds and agent lifecycle installs need the same runner disk.
+      # These host SDKs are unused: all product tools run inside the image.
+      - name: Free unused hosted-runner SDKs
+        if: runner.environment == 'github-hosted' && runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          df -h /
+          df -i /
+          sudo du -sh /usr/local/lib/android /usr/share/dotnet 2>/dev/null || true
+          sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet
+          df -h /
+          df -i /
+
+      - name: Lowercase the image path
+        id: image
+        run: echo "slug=$(printf '%s' '${{ env.IMAGE }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-${{ needs.native-runtime.outputs.bundled }}-${{ matrix.platform }}
+          path: native-bundled
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-${{ needs.native-runtime.outputs.nightly }}-${{ matrix.platform }}
+          path: native-nightly
+      - name: Prepare the tested native runtime context
+        env:
+          NATIVE_VERSION: ${{ needs.native-runtime.outputs.bundled }}
+          NATIVE_ARCH: ${{ matrix.platform == 'amd64' && 'x64' || 'arm64' }}
+        run: |
+          set -euo pipefail
+          cd native-bundled
+          sha256sum -c SHA256SUMS
+          cd ../native-nightly
+          sha256sum -c SHA256SUMS
+          cd ..
+          mkdir -p native-context/out/runtime
+          tar -xzf "native-bundled/t3-${NATIVE_VERSION}-linux-${NATIVE_ARCH}.tar.gz" --strip-components=1 -C native-context/out/runtime
+
+      - name: Log in to the registry
+        if: github.ref_type == 'tag'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ steps.image.outputs.slug }}
+
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          build-contexts: t3-native-build=./native-context
+          target: ${{ matrix.target }}
+          platforms: linux/${{ matrix.platform }}
+          # Tag pushes go to the registry by digest so the checks below pull the
+          # exact artifact that would be released; everything else stays local.
+          load: ${{ github.ref_type != 'tag' }}
+          outputs: ${{ github.ref_type == 'tag' && format('type=image,name={0}/{1},push-by-digest=true,name-canonical=true,push=true', env.REGISTRY, steps.image.outputs.slug) || '' }}
+          tags: ${{ github.ref_type != 'tag' && format('t3code:{0}', matrix.target) || '' }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # The setup page shows this, so a pull can be confirmed at a glance.
+          build-args: |
+            IMAGE_VERSION=${{ github.ref_type == 'tag' && github.ref_name || format('{0}@{1}', github.ref_name, github.sha) }}
+            IMAGE_VARIANT=${{ matrix.target }}
+          cache-from: type=gha,scope=${{ matrix.target }}-${{ matrix.platform }}
+          cache-to: type=gha,mode=min,scope=${{ matrix.target }}-${{ matrix.platform }}
+
+      # buildx pushes an index when it attaches provenance, so the digest above
+      # refers to that index. Its platform member is the artifact the checks and
+      # the promoted manifest must agree on.
+      - name: Resolve the platform digest
+        id: platform
+        if: github.ref_type == 'tag'
+        env:
+          INDEX_DIGEST: ${{ steps.build.outputs.digest }}
+          ARCH: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          raw="$(docker buildx imagetools inspect --raw \
+            "${REGISTRY}/${{ steps.image.outputs.slug }}@${INDEX_DIGEST}")"
+          digest="$(printf '%s' "$raw" | jq -r --arg arch "$ARCH" \
+            '.manifests[] | select((.platform.os // "") == "linux" and (.platform.architecture // "") == $arch) | .digest' | head -1)"
+          [ -n "$digest" ] && [ "$digest" != "null" ] \
+            || { echo "no linux/$ARCH member in $INDEX_DIGEST" >&2; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test
+        env:
+          T3_NATIVE_SMOKE_ARCHIVE: ${{ github.workspace }}/native-nightly/t3-${{ needs.native-runtime.outputs.nightly }}-linux-${{ matrix.platform == 'amd64' && 'x64' || 'arm64' }}.tar.gz
+          T3_NATIVE_SMOKE_VERSION: ${{ needs.native-runtime.outputs.nightly }}
+          GITHUB_TOKEN: ${{ github.token }}
+          VARIANT: ${{ matrix.target }}
+          PLATFORM_DIGEST: ${{ steps.platform.outputs.digest }}
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            scripts/smoke-test.sh --variant "$VARIANT" \
+              "${REGISTRY}/${{ steps.image.outputs.slug }}@${PLATFORM_DIGEST}"
+          else
+            scripts/smoke-test.sh --variant "$VARIANT" "t3code:${VARIANT}"
+          fi
+
+      - name: Managed services E2E (native architecture)
+        env:
+          VARIANT: ${{ matrix.target }}
+          PLATFORM_DIGEST: ${{ steps.platform.outputs.digest }}
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            scripts/test-services-e2e.sh "${REGISTRY}/${{ steps.image.outputs.slug }}@${PLATFORM_DIGEST}"
+          else
+            scripts/test-services-e2e.sh "t3code:${VARIANT}"
+          fi
+
+      - name: Tailscale full networking E2E (native architecture)
+        if: matrix.target == 'core'
+        env:
+          PLATFORM_DIGEST: ${{ steps.platform.outputs.digest }}
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            scripts/test-services-tailscale-e2e.sh "${REGISTRY}/${{ steps.image.outputs.slug }}@${PLATFORM_DIGEST}"
+          else
+            scripts/test-services-tailscale-e2e.sh "t3code:core"
+          fi
+
+      # The assembled product: install and launch all five managed harnesses
+      # through T3, survive recreation (including offline), and on `browser`
+      # drive real pages through the managed MCP registration. It installs
+      # mise's latest of each, so it runs on every build rather than first
+      # meeting a new upstream release on the day of a tag.
+      - name: Harness lifecycle E2E (native amd64)
+        if: matrix.platform == 'amd64'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          VARIANT: ${{ matrix.target }}
+          PLATFORM_DIGEST: ${{ steps.platform.outputs.digest }}
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            scripts/test-toolchain-e2e.sh --variant "$VARIANT" \
+              "${REGISTRY}/${{ steps.image.outputs.slug }}@${PLATFORM_DIGEST}"
+          else
+            scripts/test-toolchain-e2e.sh --variant "$VARIANT" "t3code:${VARIANT}"
+          fi
+
+      - name: Measure the tested artifact (native amd64, release only)
+        if: github.ref_type == 'tag' && matrix.platform == 'amd64'
+        env:
+          VARIANT: ${{ matrix.target }}
+          PLATFORM_DIGEST: ${{ steps.platform.outputs.digest }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/evidence
+          docker pull "${REGISTRY}/${{ steps.image.outputs.slug }}@${PLATFORM_DIGEST}" >/dev/null
+          docker tag "${REGISTRY}/${{ steps.image.outputs.slug }}@${PLATFORM_DIGEST}" "t3code:${VARIANT}"
+          scripts/measure-image.sh --no-build --json "$VARIANT" \
+            > "/tmp/evidence/measure-${VARIANT}.json"
+
+      - name: Report artifact size
+        if: github.ref_type == 'tag' && matrix.platform == 'amd64'
+        env:
+          VARIANT: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          jq -r '
+            .[0] |
+            "### Size: `\(.target)`\n\n" +
+            "| Artifact | Compressed | Unpacked | Startup |\n| --- | ---: | ---: | ---: |\n" +
+            "| `\(.target)` | \(.compressed_bytes) B | \(.unpacked_bytes) B | \(.startup_seconds) s |"' \
+            "/tmp/evidence/measure-${VARIANT}.json" >> "$GITHUB_STEP_SUMMARY"
+
+      # Written only after the checks above passed, so a failed run leaves
+      # nothing for `merge` to promote.
+      - name: Record the tested digest
+        if: github.ref_type == 'tag'
+        env:
+          VARIANT: ${{ matrix.target }}
+          PLATFORM: linux/${{ matrix.platform }}
+          INDEX_DIGEST: ${{ steps.build.outputs.digest }}
+          PLATFORM_DIGEST: ${{ steps.platform.outputs.digest }}
+          # Both architectures are smoke-tested on their own native runner. The
+          # measurement is amd64-only, so only that record carries a size.
+          TESTED: "true"
+          MEASURED: ${{ matrix.platform == 'amd64' }}
+        run: |
+          mkdir -p /tmp/evidence
+          size="$(cat "/tmp/evidence/measure-${VARIANT}.json" 2>/dev/null || echo null)"
+          [ "$MEASURED" = "true" ] && size="$(printf '%s' "$size" | jq -c '.[0] // null' 2>/dev/null || echo null)" || size=null
+          jq -cn \
+            --arg target "$VARIANT" --arg platform "$PLATFORM" \
+            --arg digest "$PLATFORM_DIGEST" --arg indexDigest "$INDEX_DIGEST" \
+            --arg sourceSha "$GITHUB_SHA" \
+            --arg ref "${REGISTRY}/${{ steps.image.outputs.slug }}@${PLATFORM_DIGEST}" \
+            --arg indexRef "${REGISTRY}/${{ steps.image.outputs.slug }}@${INDEX_DIGEST}" \
+            --arg runUrl "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --argjson tested "$TESTED" \
+            --argjson size "$size" \
+            '{target:$target, platform:$platform, digest:$digest, indexDigest:$indexDigest,
+              ref:$ref, indexRef:$indexRef, tested:$tested, size:$size,
+              sourceSha:$sourceSha, runUrl:$runUrl}' \
+            > "/tmp/evidence/build-${VARIANT}-${{ matrix.platform }}.json"
+
+      - uses: actions/upload-artifact@v4
+        if: github.ref_type == 'tag'
+        with:
+          name: build-evidence-${{ matrix.target }}-${{ matrix.platform }}
+          path: /tmp/evidence/build-*.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Disk usage after failure
+        if: failure()
+        run: |
+          df -h /
+          df -i /
+          docker system df || true
+
+  # Promote the tested digests into the release tags. No image is rebuilt: the
+  # manifest list is assembled from the digests the build jobs pushed, and
+  # `verify-promoted-manifest.sh` asserts each release tag maps exactly those.
+  merge:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [core, browser]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lowercase the image path
+        id: image
+        run: echo "slug=$(printf '%s' '${{ env.IMAGE }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/evidence
+          pattern: build-evidence-${{ matrix.target }}-*
+          merge-multiple: true
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ steps.image.outputs.slug }}
+          # `flavor: suffix` would apply to every tag, turning the bare `core`
+          # tag into `core-core`. Spell each one out instead. The retired
+          # `full` and `slim` aliases are no longer published; tags already
+          # pushed under those names stay where they are.
+          #   browser -> :browser :latest :1.2.3 :1.2 :1.2.3-browser :1.2-browser
+          #   core    -> :core :1.2.3-core :1.2-core
+          # A prerelease tag (v1.2.3-rc.1) publishes only its own version tags:
+          # the floating names stay on the last release, and metadata-action
+          # already skips {{major}}.{{minor}} for a prerelease.
+          flavor: latest=false
+          tags: |
+            type=raw,value=${{ matrix.target }},enable=${{ !contains(github.ref_name, '-') }}
+            type=semver,pattern={{version}},suffix=-${{ matrix.target }}
+            type=semver,pattern={{major}}.{{minor}},suffix=-${{ matrix.target }}
+            type=raw,value=latest,enable=${{ matrix.target == 'browser' && !contains(github.ref_name, '-') }}
+            type=semver,pattern={{version}},enable=${{ matrix.target == 'browser' }}
+            type=semver,pattern={{major}}.{{minor}},enable=${{ matrix.target == 'browser' }}
+
+      - name: Promote the tested digests
+        env:
+          SLUG: ${{ steps.image.outputs.slug }}
+        run: |
+          set -euo pipefail
+          refs=(); expects=(); amd64=0; arm64=0
+          for f in /tmp/evidence/build-*.json; do
+            platform="$(jq -r .platform "$f")"
+            digest="$(jq -r .digest "$f")"
+            index="$(jq -r .indexDigest "$f")"
+            case "$platform" in
+              linux/amd64) amd64=$((amd64 + 1)) ;;
+              linux/arm64) arm64=$((arm64 + 1)) ;;
+              *) echo "unexpected platform '$platform' in $f" >&2; exit 1 ;;
+            esac
+            # Every member is smoke-tested on its own native runner, so a digest
+            # that is not marked tested must never reach a release tag.
+            [ "$(jq -r .tested "$f")" = "true" ] \
+              || { echo "the $platform digest is not marked as tested" >&2; exit 1; }
+            # Promote the pushed index so provenance stays attached.
+            refs+=("${REGISTRY}/${SLUG}@${index}")
+            expects+=(--expect "${platform}=${digest}")
+          done
+          [ "${#refs[@]}" -eq 2 ] \
+            || { echo "expected two platform digests, found ${#refs[@]}" >&2; exit 1; }
+          [ "$amd64" -eq 1 ] || { echo "missing the amd64 digest" >&2; exit 1; }
+          [ "$arm64" -eq 1 ] || { echo "missing the arm64 digest" >&2; exit 1; }
+          mapfile -t tags < <(jq -r '.tags[]' <<< "$DOCKER_METADATA_OUTPUT_JSON")
+          args=(); for tag in "${tags[@]}"; do args+=(-t "$tag"); done
+          # Assemble the manifest under a staging tag and verify it there, so
+          # the release tags only move once it maps exactly the tested digests;
+          # then check one of them landed the same.
+          staging="${REGISTRY}/${SLUG}:candidate-${GITHUB_SHA::12}-${{ matrix.target }}"
+          docker buildx imagetools create -t "$staging" "${refs[@]}"
+          scripts/verify-promoted-manifest.sh "${expects[@]}" "$staging"
+          docker buildx imagetools create "${args[@]}" "$staging"
+          scripts/verify-promoted-manifest.sh "${expects[@]}" "${tags[0]}"
+          {
+            echo "### Promoted \`${{ matrix.target }}\`"
+            echo
+            echo '| Platform | Member digest | Tested | Index digest |'
+            echo '| --- | --- | --- | --- |'
+            jq -r '"| \(.platform) | `\(.digest)` | \(.tested) | `\(.indexDigest)` |"' /tmp/evidence/build-*.json
+            echo
+            echo "Tags: $(printf "\`%s\` " "${tags[@]}")"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Check the promoted tags against the tested digests and attach that evidence
+  # to the release, which the Docker Hub mirror requires. Publishing stays a
+  # person's call: the notes are written by hand, and a release published with
+  # this job's token wouldn't start the mirror anyway. If the release was already
+  # published, this job attaches the evidence and starts the mirror itself.
+  release-evidence:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'dizys/t3code-docker'
+    runs-on: ubuntu-latest
+    needs: [lint, versions, native-runtime, build, merge]
+    timeout-minutes: 15
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/evidence
+          pattern: build-evidence-*
+          merge-multiple: true
+
+      - name: Verify the release and attach its evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: node scripts/release-evidence.mjs "$RELEASE_TAG" "$GITHUB_SHA" "$GITHUB_RUN_ID" /tmp/evidence

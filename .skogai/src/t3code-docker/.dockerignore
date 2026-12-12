@@ -1,0 +1,18 @@
+# Build context: ship only what the image needs.
+.git
+.github
+.env
+.env.example
+compose.yaml
+scripts/*
+!scripts/build-t3-runtime.mjs
+!scripts/service-catalogue.mjs
+tests
+docs
+workspace
+README.md
+/native-bundled
+/native-nightly
+/native-context
+/native-output
+/native-artifacts

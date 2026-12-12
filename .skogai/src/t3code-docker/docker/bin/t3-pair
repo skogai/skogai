@@ -1,0 +1,107 @@
+#!/bin/bash
+# Mint a pairing link for this container that points at a reachable address.
+#
+# T3 Code's own startup banner builds its pairing URL from the first
+# non-internal network interface. Inside a container that is the bridge
+# address (172.x / 192.0.2.x), which no phone can reach. This wraps
+# `t3 auth pairing create --base-url` instead, so the link carries the public
+# URL you actually serve on.
+set -euo pipefail
+
+# Shared root step-down (PATH reset + gosu re-exec): docker/lib/step-down.sh.
+step_down_lib=/usr/local/lib/t3code/step-down.sh
+if [ "$EUID" -ne 0 ]; then step_down_lib="${T3_STEP_DOWN_LIB:-/usr/local/lib/t3code}/step-down.sh"; fi
+# shellcheck source=../lib/step-down.sh
+. "$step_down_lib" || exit 1
+t3_reset_root_path
+t3_step_down "$0" "$@"
+
+# T3 runs through the immutable image infrastructure, never a PATH resolution.
+: "${T3_INFRA_LAUNCHER:=/usr/local/bin/t3-admin}"
+
+# Where links point: T3_PUBLIC_URL, else the address saved on the setup page,
+# else the hosting platform's. The setup page decides the same way, through the
+# same module, so a link from either points at the same place.
+: "${T3_INFRA_NODE:=/usr/local/bin/node}"
+: "${T3_PUBLIC_URL_RESOLVER:=/opt/t3-setup/public-url.mjs}"
+base_url="$("$T3_INFRA_NODE" "$T3_PUBLIC_URL_RESOLVER" 2>/dev/null || true)"
+ttl="${T3_PAIR_TTL:-30d}"
+label=""
+show_qr=1
+
+usage() {
+  cat <<'USAGE'
+Usage: t3-pair [--base-url URL] [--ttl DURATION] [--label TEXT] [--no-qr]
+
+  --base-url URL   Public base URL clients will reach, e.g. https://t3.example.com
+                   (default: the public URL: $T3_PUBLIC_URL, else the one set on
+                   the setup page, else the hosting platform's)
+  --ttl DURATION   How long the link stays valid: 5m, 1h, 30d (default: 30d)
+  --label TEXT     Label shown in the server's connections list
+  --no-qr          Print the URL only, no QR code
+
+Revoke links with `t3 auth pairing list` / `t3 auth pairing revoke <id>`.
+USAGE
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --base-url) base_url="${2:?--base-url needs a value}"; shift 2 ;;
+    --ttl)      ttl="${2:?--ttl needs a value}"; shift 2 ;;
+    --label)    label="${2:?--label needs a value}"; shift 2 ;;
+    --no-qr)    show_qr=0; shift ;;
+    -h|--help)  usage; exit 0 ;;
+    *) printf 't3-pair: unknown argument %s\n\n' "$1" >&2; usage >&2; exit 2 ;;
+  esac
+done
+
+if [ -z "$base_url" ]; then
+  container_ip="$(hostname -i 2>/dev/null | awk '{print $1}')"
+  base_url="http://${container_ip:-127.0.0.1}:${T3CODE_PORT:-3773}"
+  cat >&2 <<WARN
+[t3-pair] No public URL set, falling back to the container address:
+[t3-pair]   ${base_url}
+[t3-pair] That address is only reachable from inside this container's network.
+[t3-pair] Set the public URL on the setup page (Environment), set T3_PUBLIC_URL,
+[t3-pair] or pass --base-url: the address your phone or browser can reach.
+WARN
+fi
+
+base_url="${base_url%/}"
+
+args=(auth pairing create --base-url "$base_url" --ttl "$ttl" --json)
+[ -n "$label" ] && args+=(--label "$label")
+
+# `t3 auth` logs migration chatter on stderr; keep stdout clean for the JSON.
+if ! response="$("$T3_INFRA_LAUNCHER" "${args[@]}" 2>/dev/null | sed -n '/^{/,$p')" || [ -z "$response" ]; then
+  echo "t3-pair: failed to mint a pairing token" >&2
+  echo "t3-pair: re-run with: t3 auth pairing create --base-url '$base_url' --json" >&2
+  exit 1
+fi
+
+pair_url="$(printf '%s' "$response" | jq -r '.pairUrl // empty')"
+expires="$(printf '%s' "$response" | jq -r '.expiresAt // empty')"
+pair_id="$(printf '%s' "$response" | jq -r '.id // empty')"
+
+if [ -z "$pair_url" ]; then
+  echo "t3-pair: server did not return a pairing URL:" >&2
+  printf '%s\n' "$response" >&2
+  exit 1
+fi
+
+printf '\n'
+printf 'Pairing URL: %s\n' "$pair_url"
+[ -n "$expires" ] && printf 'Expires:     %s\n' "$expires"
+[ -n "$pair_id" ] && printf 'Revoke with: t3 auth pairing revoke %s\n' "$pair_id"
+printf '\n'
+
+if [ "$show_qr" -eq 1 ] && command -v qrencode >/dev/null 2>&1; then
+  qrencode -t ANSIUTF8 -m 2 "$pair_url"
+  printf '\n'
+fi
+
+case "$pair_url" in
+  https://*) ;;
+  *) echo "Note: this link is plain HTTP. The token in it is a credential -" >&2
+     echo "      put TLS in front of the server before using it off your LAN." >&2 ;;
+esac
