@@ -482,3 +482,46 @@ If you install it, I'd use the single-machine setup over Tailscale on its own po
 - Bash: `S=659a7125b2987ec833b0eee45b2c23ab0dfc064c; for f in topology expose herdr; do echo "##### $f"; gh api "repos/dmthepm/st…`
 - mcp__atuin__atuin_history: steer
 
+## 2026-12-12 17:20 · turn e61691cf
+
+**User**
+
+> try the demo out
+
+**Assistant**
+
+The Steer demo is running: open **http://127.0.0.1:8787** on this computer and click around. It only listens on this machine, so your phone can't reach it. I also sent you a strip of screenshots at phone size.
+
+**What I tried** (v0.10.0, in headless Chromium because the Chrome extension isn't connected):
+- **Answering a card:** I tapped option A on "Approve teammate replies + sprint split". It left the deck with a "Replied A" message and an Undo button, and its status became `delivered`. The demo fakes that delivery, so this doesn't prove replies work through `hc`.
+- **Looking around:** the "3 working" button opens System, which has three tabs:
+  - **Activity:** what agents are doing with your answers, with a Nudge button.
+  - **Live:** quota, host load and progress per team.
+  - **Playbooks:** scheduled routines you can switch on or off.
+- **Errors:** I saw no page exceptions. The only server warning was that push is off because `cryptography` isn't installed.
+
+**My take:** the cards are quick to answer, and seeing what happens after you reply is the best part. It's also more than a question inbox: quota, host stats, routines and a reading feed overlap with things you already run.
+
+The demo can't show phone notifications or real replies through `hc`, and those are the main reasons to choose it over Plannotator Inbox.
+
+**To stop it:** this ends the demo and confirms it's gone. Its sample data is temporary.
+```sh
+hc rm steer-demo; curl -s -m 2 http://127.0.0.1:8787 >/dev/null && echo "still running" || echo stopped
+```
+
+**Do you want to go on to a small real install after you've tried it?** I'd set up one `skogai` workspace on its own Tailscale port, leaving your existing route, agent hooks and Herdr Desktop alone. We'd then test one real card from your phone to an agent and back.
+
+**Actions**
+
+- Bash: `D=/tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad/steer-demo; git clone -q --depth …`
+- Bash: `D=/tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad/steer-demo; ss -ltn | grep -q ':8…`
+- ToolSearch: select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__computer,mcp__clau…
+- Skill: claude-in-chrome
+- mcp__claude-in-chrome__tabs_context_mcp
+- Bash: `S=/tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad; B=$(command -v chromium || comma…`
+- Bash: `S=/tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad; mkdir -p $S/drv; cat > $S/drv/d.…`
+- Bash: `S=/tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad; cd $S; python3 -I - <<E`
+- Read `/tmp/claude-1000/-home-skogix-skogai/4b90e73b-f02a-4c75-8e6a-5a1018c4d30b/scratchpad/shots/all.png`
+- ToolSearch: select:SendUserFile
+- SendUserFile: Steer demo at phone size: the card deck (first three), then System's Activity, Live and Playbooks tabs
+
