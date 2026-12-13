@@ -854,7 +854,7 @@ Agent Hub is live at [hub.skogai.se](https://hub.skogai.se). Plannotator isn't p
 ## Agent Hub
 - **Signing in:** use your Cloudflare login first, then the token from `skogai hub token`.
 - **Checked from outside:** every address I tried goes to the Cloudflare login, including with a forged login. I haven't signed in through Cloudflare myself, so the page after login is untested.
-- **Who can pass the Cloudflare login:** anyone your existing `skogai` policy allows. That includes everyone with a `skogsund.se`, `skogai.se` or `aldervall.se` address and the members of three Cloudflare accounts. They still need the hub token.
+- **Who can pass the Cloudflare login:** anyone your existing `skogai` policy allows. They still need the hub token.
 - **Agents and Tailscale:** nothing changes. The container change is pushed to `master` in `skogai/podman`.
 
 ## Plannotator: your step
@@ -862,7 +862,7 @@ Agent Hub is live at [hub.skogai.se](https://hub.skogai.se). Plannotator isn't p
 2. Run this in a normal terminal, not with `!` here, and paste the token when asked:
 
 ```
-plannotator inbox cloudflare-access setup --email emil@skogsund.se --account ae931e241550e8326149eeda10ada60d --zone skogai.se --hostname inbox.skogai.se --session-hostname inbox-s.skogai.se
+plannotator inbox cloudflare-access setup --email <email> --account <account-id> --zone skogai.se --hostname inbox.skogai.se --session-hostname inbox-s.skogai.se
 ```
 
 3. Check it with `plannotator inbox cloudflare-access status`.
