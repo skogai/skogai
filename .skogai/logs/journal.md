@@ -780,3 +780,64 @@ I haven't merged this to `master`, because the two branches have diverged by abo
 - Bash: `cd /home/skogix/skogai; gh repo view --json visibility -q .visibility; git diff origin/skogix..HEAD -- .skogai/logs/jour…`
 - Bash: `cd /home/skogix/skogai; git push origin skogix 2>&1 | tail -15; git fetch -q origin; git status -sb | head; git rev-pars…`
 
+## 2026-12-13 03:32 · turn 90e4c6c2
+
+**User**
+
+
+
+**Assistant**
+
+Both are running without sudo, start at boot, and open on your phone over Tailscale. Agent Hub is in the podman cluster. Plannotator stays on the host, for the reasons below.
+
+| | Agent Hub | Plannotator |
+|---|---|---|
+| **Runs as** | Rootless container, image pinned | Your existing user service (unchanged) |
+| **Phone and laptop** | [Open Agent Hub](https://skognet-tailscale.tail0969f0.ts.net:8447), sign in with the token from `skogai hub token` | [Open the Inbox](https://skogix-workstation.tail0969f0.ts.net:45061/) |
+| **Command line** | `skogai hub` (status, post, claim, url, logs and more) | `plannotator` |
+
+**Why Plannotator isn't in a container:** it wakes agents, opens their files and starts sessions on its own machine. In a container it would be cut off from all of them.
+
+**What I tested**
+- **File claims:** a real Claude session was blocked from editing a file claimed under Codex's name, and could post to the room.
+- **Access:** Agent Hub over Tailscale rejects anyone without the token, and messages survive a restart.
+- **Clients:** Claude and Cursor connect. I updated Codex, Gemini, OpenCode and Claude Desktop the same way, but haven't seen them connect. Restart any open agent sessions to pick it up.
+
+**What changed**
+- **Old servers:** I stopped the two stray Agent Hub servers.
+- **Client configs:** they no longer depend on where the clone lives. The originals are in `~/backups/agent-hub-clients-20261213`.
+- **Claude hooks:** I removed two Agent Hub hooks: one ran after every tool call, the other kept a background watcher per session. Claude now sees mentions when a turn starts or ends, not in the middle of one.
+- **Submodules:** your commit adding the two `tmp/` clones lacked its `.gitmodules` entries, which broke every `git submodule` command. I added them.
+- **Git:** the container setup is pushed to `master` in `skogai/podman`. The `skogai hub` command is on the `skogix` branch, because that branch and `master` have diverged.
+
+**Limits to know about**
+- All Claude sessions share one name, so claims don't stop two Claudes from editing the same file.
+- If the container is down, edits aren't blocked.
+- Agent Hub isn't in your nightly backups yet.
+
+**One decision is waiting in your Inbox:** [whether to publish Agent Hub at `hub.skogai.se`](https://skogix-workstation.tail0969f0.ts.net:45061/#thread=msg_01M9PKX3X0YMZAX66A0DXGN7K4) behind Cloudflare Access. It's ready but not published, and I recommend Tailscale only for now. Answering from your phone also tests whether Plannotator gets your reply back to me.
+
+**Actions**
+
+- Bash: `cd ~/.config/containers/systemd && pwd -P && git -C . remote -v 2>/dev/null | head -2; find -L . -type f -not -path '*/.…`
+- Bash: `cd ~/.config/containers/systemd; find -L . -type f \( -name '*.container' -o -name '*.network' -o -name '*.pod' -o -name…`
+- Bash: `cd /home/skogix/skogai; ls -la .skogai/src/cloudflare .skogai/src/t3code-docker .skogai/src/cli .skogai/commands .skogai…`
+- Bash: `cd ~/.config/containers/systemd; git status --short | head; git log --oneline | head -8; git branch --show-current; cat …`
+- Bash: `cd ~/.config/containers/systemd; cat docs/networking.md`
+- Bash: `cd ~/.config/containers/systemd; for f in t3code-docker/* termix/termix.container forgejo/forgejo.container mcphub/skoga…`
+- Bash: `cd ~/.config/containers/systemd; cat t3code-docker/t3code-docker.container t3code-docker/t3code-docker.network mcphub/sk…`
+- Bash: `cd /home/skogix/skogai; cat .skogai/src/cli/README.md; skogai commands 2>&1 | head -40; compgen -c skogai- | sort -u; wh…`
+- Bash: `cd ~; for f in .codex/config.toml .cursor/mcp.json .cursor/hooks.json .gemini/settings.json .gemini/config/mcp_config.js…`
+- Bash: `curl -s -m 8 -o /dev/null -w 'plannotator tailnet %{http_code}\n' https://skogix-workstation.tail0969f0.ts.net:45061/; t…`
+- Bash: `cd /home/skogix/skogai; git status --short | head -20; git log --oneline -5; ls -la config config/commands; cat config/c…`
+- Bash: `cd ~/.config/containers/systemd; cat bin/forgejo-backup units/pg-backup.service units/backup-mirror.service; cat forgejo…`
+- Bash: `set -e; cd ~/.config/containers/systemd; mkdir -p agent-hub`
+- Bash: `cd /home/skogix/skogai; git fetch -q origin; git log --oneline origin/master..skogix | head; echo ---; git log --oneline…`
+- Bash: `S=/tmp/claude-1000/-home-skogix-skogai/0786b116-b272-43dc-a654-419175bfa39d/scratchpad; podman stop -t 3 ahub-trial >/de…`
+- Bash: `S=/tmp/claude-1000/-home-skogix-skogai/0786b116-b272-43dc-a654-419175bfa39d/scratchpad; B=~/backups/agent-hub-clients-20…` (failed)
+- Bash: `cd /home/skogix/skogai/config/commands; cat > skogai-hub <<'E'`
+- Bash: `cd /home/skogix/skogai; B=~/backups/agent-hub-clients-20261213`
+- Bash: `cd /home/skogix/skogai; S=/tmp/claude-1000/-home-skogix-skogai/0786b116-b272-43dc-a654-419175bfa39d/scratchpad; mkdir -p…`
+- Bash: `U=https://skognet-tailscale.tail0969f0.ts.net:8447; curl -s -m10 -o /dev/null -w "tailnet UI %{http_code}\n" $U/; curl -…`
+- Bash: `set -e; T=$'\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_…`
+
