@@ -22,3 +22,7 @@
 	path = .skogai/src/t3code-docker
 	url = https://github.com/dizys/t3code-docker.git
 	branch = main
+[submodule ".skogai/src/config"]
+	path = .skogai/src/config
+	url = https://github.com/skogai/config.git
+	branch = main
