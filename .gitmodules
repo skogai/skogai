@@ -22,9 +22,3 @@
 	path = .skogai/src/t3code-docker
 	url = https://github.com/dizys/t3code-docker.git
 	branch = main
-[submodule "tmp/agent-hub"]
-	path = tmp/agent-hub
-	url = https://github.com/ichikuruma22-star/agent-hub.git
-[submodule "tmp/plannotator"]
-	path = tmp/plannotator
-	url = https://github.com/backnotprop/plannotator.git
