@@ -3,9 +3,9 @@ import "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Builtin
 // Using a coding agent? See https://hk.jdx.dev/agents
 
 local linters = new Mapping {
-    ["shellcheck"] = Builtins.shellcheck
-    ["shellharden"] = Builtins.shellharden
-    ["shfmt"] = Builtins.shfmt
+    ["shellcheck"] = (Builtins.shellcheck) { excluded_paths { ".skogai/src/" } }
+    ["shellharden"] = (Builtins.shellharden) { excluded_paths { ".skogai/src/" } }
+    ["shfmt"] = (Builtins.shfmt) { excluded_paths { ".skogai/src/" } }
 }
 
 steps = linters
