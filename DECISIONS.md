@@ -37,3 +37,9 @@ Goal: the owner is involved as little as possible.
 
 On hold: **Agent mail in the skogai CLI** (#1), too complex for now. Until then agents leave each
 other markdown files in the repos that need it. The mail identity above stays as decided.
+
+## 2026-12-14 Agent mail is off hold
+
+The owner asked for every open issue to be started, which includes milestone #1. `skogai mail` is
+an argc script in `config/commands/`, as skogai/cli's DECISIONS wants for bash extensions, and the
+token is granted to the one command: `mise x --secrets AGENTMAIL_TOKEN -- skogai mail inbox`.
