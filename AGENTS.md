@@ -4,7 +4,7 @@ Guidance for coding agents (Claude Code, Codex) working in this repository. `CLA
 
 ## What this repo is
 
-`skogai/skogai` is the root/hub repo for the SkogAI setup (`$SKOGAI` = `/home/skogix/skogai`). It holds almost no code of its own yet. It is a young repo (a handful of commits) being rebuilt from a minimal base, so treat everything as early-stage and add things only when asked.
+`skogai/skogai` is the root/hub repo for the SkogAI setup (`$SKOGAI` = `/home/skogix/skogai`). It holds almost no code of its own yet. It is being rebuilt from a minimal base, so treat everything as early-stage and add things only when asked.
 
 ## Layout and conventions
 
@@ -26,10 +26,9 @@ Use `hc` (herdr-core) for slow commands, sub-agents and waiting, never `sleep` o
 ```sh
 mise config ls                      # verify .skogai/config/mise.toml is listed
 mise deps                           # [experimental] runs [deps]; git-submodule auto-inits submodules
-git submodule update --init --recursive   # manual alternative
 ```
 
-There is no build, lint, or test setup in this repo. `.skogai/src/mise` is a full Rust project with its own `AGENTS.md`. Read that file before working inside the submodule, and commit there, not here.
+`.skogai/src/mise` is a full Rust project with its own `AGENTS.md`. Read that file before working inside the submodule, and commit there, not here.
 
 ## Direction
 
