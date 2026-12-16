@@ -105,7 +105,11 @@ reply() {
 # These die on bad input, and `set -e` only notices in a plain assignment: never call one inside
 # another command's arguments.
 
-json() { [[ -n ${argc_json:-} && $argc_json != 0 && $argc_json != false ]]; }
+# argc 1.25 does not apply a flag's $SKOGAI_JSON binding, so read the variable here too.
+json() {
+    local v=${argc_json:-${SKOGAI_JSON:-}}
+    [[ -n $v && $v != 0 && $v != false ]]
+}
 
 uri() { jq -rn --arg v "$1" '$v | @uri'; }
 
