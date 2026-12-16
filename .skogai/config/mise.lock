@@ -3,87 +3,87 @@
 lockfile_version = 5
 
 [[tools.fnox]]
-version = "1.52.0"
+version = "1.53.0"
 backend = "packslip:github.com/jdx/fnox"
 specifiers = ["latest"]
 
 [tools.fnox."platforms.linux-arm64"]
-checksum = "sha256:e4b48902a3726b0c455a2ea24ad399b5591dbf33fdffef02e6aa1555da32b750"
-url = "https://github.com/jdx/fnox/releases/download/v1.52.0/fnox-aarch64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:b7e45867fd132aa0b9d725a3054da24fb6db748ee53fdc5c773d26f1fa007f46"
+url = "https://github.com/jdx/fnox/releases/download/v1.53.0/fnox-aarch64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 repository_ids = { repository = "1078762196" }
 
 [tools.fnox."platforms.linux-arm64-musl"]
-checksum = "sha256:c5bda471091f56815648dff32d0d709a82e27ca5d6c9f5efa1741fc9c87b6432"
-url = "https://github.com/jdx/fnox/releases/download/v1.52.0/fnox-aarch64-unknown-linux-musl.tar.gz"
+checksum = "sha256:429e4b6f55d987f2c941aa842b823558ca1a36824b387cc4ded1f504b1836bb9"
+url = "https://github.com/jdx/fnox/releases/download/v1.53.0/fnox-aarch64-unknown-linux-musl.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 repository_ids = { repository = "1078762196" }
 
 [tools.fnox."platforms.linux-x64"]
-checksum = "sha256:5263f0ce4cfdebc9f7461baddfd3ff1303f75395ec549f412872aa2d9966ee48"
-url = "https://github.com/jdx/fnox/releases/download/v1.52.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:d5fdcf4c3a99918ae9dbf4fbfae4d3e047826b562fc8aeb06b35169f8bd8efd6"
+url = "https://github.com/jdx/fnox/releases/download/v1.53.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 repository_ids = { repository = "1078762196" }
 
 [tools.fnox."platforms.linux-x64-musl"]
-checksum = "sha256:9112520ca73f3a13edcdfd82f3b13a4b5b3a7a7dae230a293a729fe17662d91c"
-url = "https://github.com/jdx/fnox/releases/download/v1.52.0/fnox-x86_64-unknown-linux-musl.tar.gz"
+checksum = "sha256:c04ca02eb3a4ea0ff017b5ec5af387943be6bd5cbcd8e62345971545cb20581d"
+url = "https://github.com/jdx/fnox/releases/download/v1.53.0/fnox-x86_64-unknown-linux-musl.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 repository_ids = { repository = "1078762196" }
 
 [tools.fnox."platforms.macos-arm64"]
-checksum = "sha256:f8fbacf2a5e932c2844c56144ca21749a15add92d44505cd1bf53ae6e675870f"
-url = "https://github.com/jdx/fnox/releases/download/v1.52.0/fnox-aarch64-apple-darwin.tar.gz"
+checksum = "sha256:84a6f3017d022f9d02b25da63da60e84d77fc0dae4cd737677f055798fe4b01a"
+url = "https://github.com/jdx/fnox/releases/download/v1.53.0/fnox-aarch64-apple-darwin.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 repository_ids = { repository = "1078762196" }
 
 [tools.fnox."platforms.macos-x64"]
-checksum = "sha256:3770da01dc14564fa2b46fd989959873312a5bd1f1130f8708a1896a7e4f2888"
-url = "https://github.com/jdx/fnox/releases/download/v1.52.0/fnox-x86_64-apple-darwin.tar.gz"
+checksum = "sha256:153855e580a9a8fd735fc5090f36cd2ea7b00f48714fdbf8af4eb70a8d0524ac"
+url = "https://github.com/jdx/fnox/releases/download/v1.53.0/fnox-x86_64-apple-darwin.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 repository_ids = { repository = "1078762196" }
 
 [tools.fnox."platforms.windows-x64"]
-checksum = "sha256:3fe6eff8d6dfbd48651a10077b8980fbe312220c7fcd41c3dc64883a1d1ae33f"
-url = "https://github.com/jdx/fnox/releases/download/v1.52.0/fnox-x86_64-pc-windows-msvc.zip"
+checksum = "sha256:e4eb2798d783185e082856f2100db6df102d3f8b6cea00574fc3e305e2f41208"
+url = "https://github.com/jdx/fnox/releases/download/v1.53.0/fnox-x86_64-pc-windows-msvc.zip"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 repository_ids = { repository = "1078762196" }
 
 [[tools."packslip:github.com/skogai/cli"]]
-version = "0.4.1"
+version = "0.6.0"
 backend = "packslip:github.com/skogai/cli"
-specifiers = ["0.4.1"]
+specifiers = ["latest"]
 unsupported_platforms = [
     "linux-arm64-musl",
     "linux-x64-musl",
 ]
 
 [tools."packslip:github.com/skogai/cli"."platforms.linux-arm64"]
-checksum = "sha256:1e3d21580c5debff7b96760e1c8ea9b5e250692f04a5d895210f31c1d311c36e"
-url = "https://github.com/skogai/cli/releases/download/v0.4.1/skogai-aarch64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:e9c34892e549cd6526d2f1c9d94a80e20ba5782e023d2b4a625350c1faf9e30c"
+url = "https://github.com/skogai/cli/releases/download/v0.6.0/skogai-aarch64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/skogai/cli/.github/workflows/release.yml"
 repository_ids = { repository = "1474588847" }
 
 [tools."packslip:github.com/skogai/cli"."platforms.linux-x64"]
-checksum = "sha256:8e39fd5e217b7c615f5bdb35a27e7ac51000c199bc5ddb81ef1103deb7dbebbd"
-url = "https://github.com/skogai/cli/releases/download/v0.4.1/skogai-x86_64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:897c16efa3f7e31517a15962fc0595eadeac8a7dbbfc464c1e7521c56b52da6c"
+url = "https://github.com/skogai/cli/releases/download/v0.6.0/skogai-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/skogai/cli/.github/workflows/release.yml"
 repository_ids = { repository = "1474588847" }
 
 [tools."packslip:github.com/skogai/cli"."platforms.macos-arm64"]
-checksum = "sha256:97ae9a6b98babe8923b46613640a7e02d1805c72fe1065a0ff81a6a34ba27ae5"
-url = "https://github.com/skogai/cli/releases/download/v0.4.1/skogai-universal-apple-darwin.tar.gz"
+checksum = "sha256:5fb025357b25fea14d961dec9bb3f2707a222a6b3c300d31940b12a55107a76d"
+url = "https://github.com/skogai/cli/releases/download/v0.6.0/skogai-universal-apple-darwin.tar.gz"
 signer = "sigstore-oidc:https://github.com/skogai/cli/.github/workflows/release.yml"
 repository_ids = { repository = "1474588847" }
 
 [tools."packslip:github.com/skogai/cli"."platforms.macos-x64"]
-checksum = "sha256:97ae9a6b98babe8923b46613640a7e02d1805c72fe1065a0ff81a6a34ba27ae5"
-url = "https://github.com/skogai/cli/releases/download/v0.4.1/skogai-universal-apple-darwin.tar.gz"
+checksum = "sha256:5fb025357b25fea14d961dec9bb3f2707a222a6b3c300d31940b12a55107a76d"
+url = "https://github.com/skogai/cli/releases/download/v0.6.0/skogai-universal-apple-darwin.tar.gz"
 signer = "sigstore-oidc:https://github.com/skogai/cli/.github/workflows/release.yml"
 repository_ids = { repository = "1474588847" }
 
 [tools."packslip:github.com/skogai/cli"."platforms.windows-x64"]
-checksum = "sha256:1caffedb9f4dc42c47850b0f01452a0607d37a74715bcd5e21575dbaeb67156a"
-url = "https://github.com/skogai/cli/releases/download/v0.4.1/skogai-x86_64-pc-windows-msvc.zip"
+checksum = "sha256:71e7324727a63d8aebb884a70101e240bc5dfed4f5a0973a3f3737244fc24a6f"
+url = "https://github.com/skogai/cli/releases/download/v0.6.0/skogai-x86_64-pc-windows-msvc.zip"
 signer = "sigstore-oidc:https://github.com/skogai/cli/.github/workflows/release.yml"
 repository_ids = { repository = "1474588847" }
