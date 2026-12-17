@@ -27,7 +27,7 @@
   },
   "enabledPlugins": {
     "skogai-events@skogai-marketplace": true,
-    "supermatt@supermatt": true
+    "supermatt@supermatt": false
   },
   "extraKnownMarketplaces": {
     "supermatt": {

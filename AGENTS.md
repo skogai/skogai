@@ -4,7 +4,7 @@ Guidance for coding agents (Claude Code, Codex) working in this repository. `CLA
 
 ## What this repo is
 
-`skogai/skogai` is the root/hub repo for the SkogAI setup (`$SKOGAI` = `/home/skogix/skogai`). It holds almost no code of its own yet. It is a young repo (a handful of commits) being rebuilt from a minimal base, so treat everything as early-stage and add things only when asked.
+`skogai/skogai` is the root/hub repo for the SkogAI setup (`$SKOGAI` = `/home/skogix/skogai`). It holds almost no code of its own yet. It is being rebuilt from a minimal base, so treat everything as early-stage and add things only when asked.
 
 ## Layout and conventions
 
@@ -26,11 +26,30 @@ Use `hc` (herdr-core) for slow commands, sub-agents and waiting, never `sleep` o
 ```sh
 mise config ls                      # verify .skogai/config/mise.toml is listed
 mise deps                           # [experimental] runs [deps]; git-submodule auto-inits submodules
-git submodule update --init --recursive   # manual alternative
 ```
 
-There is no build, lint, or test setup in this repo. `.skogai/src/mise` is a full Rust project with its own `AGENTS.md`. Read that file before working inside the submodule, and commit there, not here.
+`.skogai/src/mise` is a full Rust project with its own `AGENTS.md`. Read that file before working inside the submodule, and commit there, not here.
 
 ## Direction
 
 The goal is a `skogai` program installed through mise's `packslip:` backend, with completions from its usage spec; see `PROJECT.md`. Context and docs for agents follow the plan in `.skogai/docs/research/lod.md`: keep context files short and hand-written with only facts an agent can't work out itself, route at most one level deep, and generate symbol outlines instead of writing them by hand.
+
+## Agent skills
+
+The skills read fixed `docs/agents/` paths, so the root `docs` is a symlink to `.skogai/docs`.
+
+### Issue tracker
+
+GitHub Issues on `skogai/skogai`, through `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The seven default labels, each named after its role. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: root `GLOSSARY.md`, with decisions in `DECISIONS.md` instead of ADRs. See `docs/agents/domain.md`.
+
+### External peers
+
+`auto`: a Claude or Codex peer chosen from the host family. See `docs/agents/cross-model.json`.

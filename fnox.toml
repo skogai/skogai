@@ -5,6 +5,9 @@ default_provider = "age"
 # Fail closed: without this a locked vault only warns and the command runs with an empty value.
 if_missing = "error"
 
+[proxy]
+rules = [  ]
+
 [providers.age]
 type = "age"
 recipients = [

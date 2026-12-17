@@ -1,0 +1,33 @@
+cmd hub help="Agent Hub: the shared room and file claims for coding agents (podman container agent-hub)" {
+    cmd status help="Is the room up (default)" effect=read
+    cmd url help="Print a signed-in link to the web UI on this machine" effect=read
+    cmd token help="Print the login token, for a phone or another machine" effect=read
+    cmd overview help="Agents, channels, claims and recent chat" effect=read
+    cmd read help="Read a channel" effect=read {
+        arg "[ARGS]..." var=#true
+    }
+    cmd post help="Post a message: <channel> [body] --from <agent> --to <a,b>" effect=write {
+        arg "[ARGS]..." var=#true
+    }
+    cmd claim help="Claim files: <target> --owner <agent> --paths <globs>" effect=write {
+        arg "[ARGS]..." var=#true
+    }
+    cmd claims help="List claims" effect=read {
+        arg "[ARGS]..." var=#true
+    }
+    cmd release help="Release a claim: <scope_key>" effect=write {
+        arg "[ARGS]..." var=#true
+    }
+    cmd backup help="Snapshot the room's database: --out /data/backups/<name>" effect=write {
+        arg "[ARGS]..." var=#true
+    }
+    cmd mcp help="The stdio MCP server: --agent <name>" effect=write {
+        arg "[ARGS]..." var=#true
+    }
+    cmd start help="Start the container" effect=write
+    cmd stop help="Stop the container until the next boot" effect=write
+    cmd restart help="Restart the container; MCP clients must reconnect" effect=write
+    cmd logs help="The container's journal" effect=read {
+        arg "[ARGS]..." var=#true
+    }
+}

@@ -18,6 +18,18 @@
 	path = .skogai/src/dashboard
 	url = https://github.com/skogai/dashboard.git
 	branch = master
-[submodule "tmp/t3code-docker"]
-	path = tmp/t3code-docker
+[submodule ".skogai/src/t3code-docker"]
+	path = .skogai/src/t3code-docker
 	url = https://github.com/dizys/t3code-docker.git
+	branch = main
+[submodule ".skogai/src/config"]
+	path = .skogai/src/config
+	url = https://github.com/skogai/config.git
+	branch = master
+[submodule ".skogai/src/claude-home"]
+	path = .skogai/src/claude-home
+	url = https://github.com/skogai/claude-home.git
+[submodule ".skogai/src/herdr"]
+	path = .skogai/src/herdr
+	url = https://github.com/skogai/herdr.git
+	branch = main

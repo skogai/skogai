@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Check the herdr prefix mod with herdr-app
+# effect: read
+set -euo pipefail
+src=$(git -C "$SKOGAI_MODULE_DIR" rev-parse --show-toplevel)/.skogai/src/herdr
+exec mise -C "$src" run check "$@"

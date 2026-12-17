@@ -88,6 +88,7 @@ mise install
 ```sh
 mise ls --current --json   # every [tools] entry has "installed": true
 mise exec -- skogai --help # not on PATH until step 8 activates mise
+skogai --help
 ```
 
 ## 6. Initialise the submodules

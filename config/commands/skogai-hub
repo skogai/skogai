@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# skogai hub: the Agent Hub CLI inside its podman container (unit agent-hub,
+# skogai/podman agent-hub/). Arguments pass through to `cli.mjs`.
+set -euo pipefail
+
+c=agent-hub
+die() {
+    echo "skogai hub: $2" >&2
+    exit "$1"
+}
+hub() { exec podman exec -i "$c" node --no-warnings cli.mjs "$@"; }
+
+case ${1:-status} in
+start | stop | restart)
+    # systemd owns the container; cli.mjs would only touch the process inside it.
+    exec systemctl --user "$1" "$c.service"
+    ;;
+logs)
+    exec journalctl --user -u "$c.service" "${@:2}"
+    ;;
+setup | install-hooks | install-git-guard | init | init-rules)
+    die 3 "$1 would change files inside the container, not yours; see skogai/podman agent-hub/README.md"
+    ;;
+esac
+
+[[ $(podman inspect -f '{{.State.Running}}' "$c" 2>/dev/null) == true ]] ||
+    die 1 "container $c is not running (skogai hub start)"
+
+case ${1:-status} in
+token) exec podman exec "$c" cat /data/secret.token ;;
+mcp) exec podman exec -i "$c" node --no-warnings mcp-stdio.mjs "${@:2}" ;;
+*) hub "${@:-status}" ;;
+esac

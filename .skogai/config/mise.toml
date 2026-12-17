@@ -2,9 +2,12 @@ min_version = "2026.10.4" # older mise rejects `secrets` on a task
 
 [settings]
 experimental = true # mise secrets is experimental
+# Our own signed releases: the 24h default minimum_release_age (mise 2026.12)
+# held `mise up` back a release, and skogai/cli releases several times a day.
+# minimum_release_age_excludes = ["packslip:github.com/skogai/cli"]
 
 [tools]
-"packslip:github.com/skogai/cli" = "latest"
+# "packslip:github.com/skogai/cli" = "latest"
 fnox = "latest"
 
 # fnox is the secrets source. A task gets a secret only by listing it in
