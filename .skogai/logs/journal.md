@@ -1150,3 +1150,40 @@ The smaller open items, including two rejected keys in mcphub, are listed in the
 - Bash: `cat /etc/mise/miserc.toml; I=~/.config/skogai/mise/homes/install; sed -n 1,40p $I; $I --check omarchy laptop 2>&1 | tail…`
 - Bash: `MISE_ENV=omarchy,workstation /usr/bin/mise dot status 2>&1 | grep -E '⚠|✗|entries' | cut -c1-260; MISE_ENV=omarchy,works…`
 
+## 2026-12-18 00:26 · turn 948baec8
+
+**User**
+
+> /doctor
+
+**Assistant**
+
+## ✓ Cleanup Applied
+
+**What changed:**
+
+| File | Change |
+|------|--------|
+| `.claude/settings.local.json` | Added 19 `enabledPlugins` disables for zero-usage plugins |
+
+**Disables applied (19 plugins):**
+- cowork-plugin-management@inline, code-docs-lookup@inline, skogai-council@inline, context7@inline, claude-context-optimizer@inline, caveman@inline, superpowers@inline, claude-md-composer@inline, claude-code-setup@inline, github@inline, claude-tag-troubleshoot@inline, vv-harness@inline, plugin-dev@inline, Notion@inline, cloudflare@inline, productivity@inline, cowork-plugin-management@synced, meta-dev@synced, supermatt@inline
+
+**How to undo:** Any of these can be re-enabled with `/plugin enable <name>`, or you can remove the `enabledPlugins` block from `.claude/settings.local.json` entirely to restore all plugins.
+
+**Result:** Saves ~300 est. tokens of context every session. Next session picks up the disables automatically.
+
+**Actions**
+
+- Bash: `set -e`
+- Bash: `set -e`
+- Read `/home/skogix/.claude/projects/-home-skogix-skogai/3193a301-82d0-46e4-a834-9bfb4e6a2ca0/tool-results/b6qkwy9fp.txt`
+- Read `CLAUDE.md`
+- Bash: `set -e`
+- Bash: `set -e`
+- Bash: `set -e`
+- AskUserQuestion
+- Bash: `set -e`
+- Bash: `set -e`
+- Read `.claude/settings.local.json`
+
