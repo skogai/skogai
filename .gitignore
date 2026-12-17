@@ -1,3 +1,4 @@
 /.code-review-graph/write.lock
 /.claude/worktrees
 /.skogai/logs/log.jsonl
+/.skogai/logs/event.jsonl
