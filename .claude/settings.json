@@ -27,14 +27,7 @@
   },
   "enabledPlugins": {
     "skogai-events@skogai-marketplace": true,
-    "supermatt@supermatt": false
+    "skogai-events@skogai": true
   },
-  "extraKnownMarketplaces": {
-    "supermatt": {
-      "source": {
-        "source": "github",
-        "repo": "svyatov/supermatt"
-      }
-    }
-  }
+  "extraKnownMarketplaces": {}
 }
