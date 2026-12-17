@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the herdr mod package from .skogai/src/herdr into the Herdr App home
+# Install Herdr App if missing, then the Skogix layouts into the Herdr App home
 # effect: write
 set -euo pipefail
 src=$(git -C "$SKOGAI_MODULE_DIR" rev-parse --show-toplevel)/.skogai/src/herdr

@@ -9,6 +9,7 @@ experimental = true # mise secrets is experimental
 [tools]
 # "packslip:github.com/skogai/cli" = "latest"
 fnox = "latest"
+hk = "latest"
 
 # fnox is the secrets source. A task gets a secret only by listing it in
 # `secrets = [...]`; the shell, `mise env` and other tasks never see it.
