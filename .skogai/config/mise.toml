@@ -25,3 +25,14 @@ description = "Show repo and submodule state"
 tags = ["agent", "check"]
 dir = "{{cwd}}"
 run = ["git status --short --branch", "git submodule status"]
+
+# code-review-graph embeddings through the LiteLLM gateway (ollama/nomic-embed-text,
+# defined in skogai/podman litellm/config.yaml). The key is the LiteLLM virtual
+# key alias "code-review-graph", limited to that one model.
+[tasks."crg:embed"]
+description = "Embed the code-review-graph of the current repo through ai.skogai.se"
+tags = ["agent"]
+dir = "{{cwd}}"
+secrets = ["CRG_OPENAI_API_KEY"]
+env = { CRG_OPENAI_BASE_URL = "https://ai.skogai.se/v1", CRG_OPENAI_MODEL = "ollama/nomic-embed-text", CRG_ACCEPT_CLOUD_EMBEDDINGS = "1" }
+run = "code-review-graph embed --provider openai"
