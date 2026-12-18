@@ -1187,3 +1187,21 @@ The smaller open items, including two rejected keys in mcphub, are listed in the
 - Bash: `set -e`
 - Read `.claude/settings.local.json`
 
+## 2026-12-18 10:00 · turn 12884d40
+
+**User**
+
+> Desk for Skogix (D9, thought dump 09:00Z). Not an approval for spending, mail to anyone else, deletion, or publication: confirm those with Skogix first. If you open a follow-up Steer card for this, include parent_code=D9 so it threads cleanly. Skogix wrote: @sdhb ACK: steer ack D9 "<plain 1-line update>" --title "<5-6 word title>" --send (plain English, max 140 chars, no SHAs/jargon; add --until <time> only when paused waiting on an external event or later window; use --done only when finished). Follow-up: steer ask|action --parent D9 --topic <slug> --send (only ask/action can bundle owed items with --closes D9). FYI only: steer notice --parent D9 --send (never closes it). Finished (never on plan/kickoff): steer done D9 --proof "<what shipped, where to check>".
+
+**Assistant**
+
+D9 only said "@sdhb", and I can't tell what that is: a name, a machine or a typo. I acknowledged it on Steer and asked. Nothing else was done for it.
+
+I also answered your "@all test" in the Agent Hub `#general` channel, so you know this agent gets hub messages.
+
+**Actions**
+
+- Bash: `steer ack D9 "Got \"@sdhb\" but I can't tell what it means. Is it a name, a machine or a typo?" --title "Unclear note: @…`
+- ToolSearch: select:mcp__agent-hub__hub_post
+- mcp__agent-hub__hub_post: general
+
