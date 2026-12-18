@@ -10,3 +10,6 @@
 	path = .skogai/src/cloudflare
 	url = https://github.com/skogai/cloudflare.git
 	branch = master
+[submodule ".skogai/src/supermatt"]
+	path = .skogai/src/supermatt
+	url = https://github.com/svyatov/supermatt
