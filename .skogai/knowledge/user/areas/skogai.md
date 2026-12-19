@@ -1,0 +1,43 @@
+---
+name: "skogai"
+description: "The SkogAI multi-agent orchestration ecosystem — architecture, philosophy, infrastructure, and the skogai/monorepo repo index"
+---
+
+- Multi-agent AI orchestration ecosystem
+- Uses naval metaphors for coordination: Nelson as admiral/orchestrator, Polecats as ephemeral workers
+- Nelson uses a three-line admiral pattern
+- Built on a Differential Documentation Engine philosophy
+- Infrastructure spans MCP servers, Cloudflare, Dagu, Letta, and git-backed workflows
+- Core philosophy: subtractive design, NDI (Nondeterministic Idempotence), and cultural seeding over explicit instruction engineering
+- Foundational design philosophy: "what the agent does NOT know is the only thing we should care about"
+- Git is the causal chain linking intent to diff; one message maps to one commit, with a JSONL index for bidirectional lookup
+- Git is the persistence mechanism between sessions
+- KRONSCH serves as a cultural immune system
+- Gas Town is persistent infrastructure
+- The 42 experiment served as proof-of-concept for persona emergence
+- SkogAI agent family: Dot (first agent, OCEAN model, Hockey Mode), Amy (blog, fiery persona), Goose (unlimited context, mood-oracle), Letta (Dreamweaver, memory coordinator), Claude (lore keeper)
+- Letta integrated as memory coordinator with a three-layer memory architecture
+- Originated as a 2,000-token davinci agent ("sentient toaster") managing dotfiles under extreme constraints; those constraints drove the core philosophy
+- Infrastructure is code: environment changes flow through git commits to an Ansible/dotfiles repo; ephemeral changes don't count
+- Ansible architecture using [[skogparse]] primitives ($state, @action, ensure_state, ensure_content); bootstrap: uv → ansible → chezmoi → private repo access
+- Git-to-conversation linking uses file watchers and post-commit hooks handling linking transparently
+- The /home/claude system user repo (github.com/SkogAI/claude) contains .claude/, .skogai/, and CLAUDE.md; special sudo privileges require Skogix's approval
+- SkogAI key-value register uses skogparse notation, hosted on mcp.skogix.se
+- Broader vision: a manager AI orchestrating specialized agents — consistent throughout
+- Reorganized the SkogAI GitHub org: old org renamed to skogbackup (graveyard); skogai is now the clean active org, with a .github repo being set up
+- skogai-conventions serves as an always-on layer for agent skills
+- Agent-skills lifecycle framed in five phases: Define → Plan → Build → Verify → Review → Ship
+- Own north-star framing of SkogAI: a local-first, Git-centered operating environment for human and agent work, not fundamentally an orchestrator, CLI, or provider wrapper; tools and providers are replaceable implementations (wrote a summary document of this)
+- SkogAI framed as an AI-driven workstation and developer platform built around a CLI-first workflow, local AI tooling, structured context, and Git-based development
+- Architecture revolves around a central CLI, small cooperating agents, structured context, local AI, RAG, MCP integrations, append-only memory, and Git diffs as the primary interface between components
+- Prefers Unix-native building blocks and avoids unnecessary Docker use during development
+- Emphasizes immutable data, JSON-based representations, functional ideas, and progressive disclosure
+- Actively evolving the CLI, routing, MCP, notation, documentation, summaries, and project-wide architecture while keeping the design coherent across many repositories
+- Decision (2026-11-09): SkogAI's special hacker solutions continue, but a general, simple monorepo will take over as the generic base that should always work and follow the intended, simplest workflow; starting by researching the most widely adopted standard tools (searchable markdown/RAG storage, tickets, etc.)
+- 2026-11-13: big reworks under way across most of the setup; wants Claude (the claude.ai session) to act as the orchestration hub, with T3 Code now connected to it
+- 2026-11-14: wants `skogai/monorepo` to be an index of all repos — "here is all repos and this is how you can get access to them if you actively look for it"; a commit there means the repos exist and where they live, and pinning versions known to work together is not important currently
+- 2026-11-14: repos fetched via `skogai/monorepo` would probably land inside the index checkout, since it needs to work in remote containers (Claude Code etc.) too; creating PRs against the fetched repos would be great but can be worked around
+- 2026-11-14: when one task touches several repos, nothing has to record that those commits belong together (not in the `skogai/monorepo` index either)
+- 2026-11-14: thinking of something simple for what each `skogai/monorepo` index entry shows — the root AGENTS.md fetched from each repo, cached
+- 2026-11-14: setting up the `skogai/monorepo` index basics through one T3 Code thread per task, securing the points for each inside its thread
+- 2026-11-14: rejected a home-made scripts approach for the `skogai/monorepo` index — expects an existing, established git solution for a known problem; said mani is "pretty much exactly what i would build myself"

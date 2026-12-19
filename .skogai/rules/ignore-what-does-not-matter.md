@@ -1,0 +1,1 @@
+/home/skogix/.config/skillshare/extras/rules/ignore-what-does-not-matter.md

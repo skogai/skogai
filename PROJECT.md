@@ -59,12 +59,13 @@ Guide: https://packslip.dev/docs/publishing/
 ## Out of scope (for now)
 
 - what the subcommands actually do: decided one at a time later
-- which secrets exist and which age recipients encrypt them (fnox is wired into mise, but `fnox.toml` has no providers yet)
+- which secrets exist and which age recipients encrypt them (fnox is wired into mise with `age` and `bitwarden` providers; see `.skogai/docs/research/fnox-secrets.md`)
 - security hardening (comes after it works)
 
-## Open decisions
+## Resolved decisions
 
-- the implementation language of `skogai`, and the name of its repo
+- Implementation language: Rust (`clap` + `usage-lib`, edition 2024)
+- Repository: `skogai/cli`, vendored as a submodule at `.skogai/src/cli/` and installed via `"packslip:github.com/skogai/cli"` in `.skogai/config/mise.toml`
 
 ## Done when
 

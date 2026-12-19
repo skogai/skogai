@@ -1,0 +1,333 @@
+#!/usr/bin/env bash
+# skogai decisions: decision records (ADRs) managed through their frontmatter.
+# Spec: skogai-decisions.usage.kdl. Settings and template are looked up per
+# layer in <layer>/decisions/, nearest wins: $SKOGAI_LOCAL_DIR,
+# $SKOGAI_CONFIG_DIR, $SKOGAI_SYSTEM_DIR, then the base beside this script.
+# Exit: 0 ok (check verdicts included), 1 tool error, 2 usage, 3 --strict
+# check failure, 4 write failure.
+set -euo pipefail
+
+die() {
+    local code=$1; shift
+    echo "skogai decisions: $*" >&2; exit "$code"
+}
+for t in yq jq; do command -v "$t" >/dev/null || die 1 "$t not found on PATH (install it with mise)"; done
+
+script_dir=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)
+
+if [ "${SKOGAI_LOCAL_DIR:-}" = "" ]; then
+    root=$(git rev-parse --show-toplevel 2>/dev/null) || root=$PWD
+    SKOGAI_LOCAL_DIR=$root/.skogai
+fi
+: "${SKOGAI_CONFIG_DIR:=${SKOGAI:-$HOME/skogai}/config}"
+: "${SKOGAI_SYSTEM_DIR:=/etc/skogai}"
+
+# Layer dirs, nearest first, without duplicates.
+layers=()
+for d in "$SKOGAI_LOCAL_DIR/decisions" "$SKOGAI_CONFIG_DIR/decisions" \
+    "$SKOGAI_SYSTEM_DIR/decisions" "$script_dir/../decisions"; do
+    [ -d "$d" ] || continue
+    d=$(cd "$d" && pwd)
+    for seen in "${layers[@]:-}"; do [ "$seen" = "$d" ] && continue 2; done
+    layers+=("$d")
+done
+
+json=false
+case "${SKOGAI_JSON:-}" in 1 | true | yes) json=true ;; esac
+
+# Merged config as JSON: farthest layer first, nearer keys override.
+config_json() {
+    local files=() i
+    for ((i = ${#layers[@]} - 1; i >= 0; i--)); do
+        [ -f "${layers[i]}/config.toml" ] && files+=("${layers[i]}/config.toml")
+    done
+    [ ${#files[@]} -gt 0 ] || die 1 "no decisions/config.toml in any layer"
+    yq -p toml -o json eval-all '. as $l ireduce ({}; . * $l)' "${files[@]}"
+}
+cfg=$(config_json)
+# One JSON object from --arg key value pairs.
+emit() { jq -cn '$ARGS.named' "$@"; }
+
+# Replace {{key}} in $tpl. The placeholder sits in a variable because
+# shellharden's parser loses track of {{ }} written inside ${var//...}.
+fill() {
+    local k="{{$1}}"
+    tpl=${tpl//"$k"/"$2"}
+}
+
+cfg_get() { jq -r "$1" <<<"$cfg"; }
+
+# yq suffix: every frontmatter list as a plain flow list, `[a, b]`.
+FLOW='| (.[] | select(tag == "!!seq")) style="flow" | (.[] | select(tag == "!!seq") | .[]) style=""'
+
+dir=$SKOGAI_LOCAL_DIR/$(cfg_get .dir)
+
+find_layer_file() {
+    local l
+    for l in "${layers[@]}"; do [ -f "$l/$1" ] && {
+        echo "$l/$1"; return
+    }; done
+    die 1 "no decisions/$1 in any layer"
+}
+
+# All records as a JSON array: {name, file, frontmatter|null, title, error}.
+records() {
+    local f name fm title err out="[]"
+    [ -d "$dir" ] || {
+        echo "[]"; return
+    }
+    shopt -s nullglob
+    for f in "$dir"/*.md; do
+        name=$(basename "$f" .md)
+        case "$name" in SKOGAI | README | index) continue ;; esac
+        fm=null
+        err=""
+        if [ "$(head -n1 "$f")" = "---" ]; then
+            fm=$(yq --front-matter=extract -o json '.' "$f" 2>/dev/null) || {
+                fm=null
+                err="frontmatter does not parse"
+            }
+            [ "$fm" != "" ] || fm=null
+        else
+            err="no frontmatter"
+        fi
+        title=$(awk 'NR==1 && /^---$/ {fm=1; next} fm && /^---$/ {fm=0; next} !fm && /^# / {sub(/^# /, ""); print; exit}' "$f")
+        out=$(jq -c --arg n "$name" --arg f "$f" --argjson fm "$fm" --arg t "$title" --arg e "$err" \
+            '. + [{name: $n, file: $f, frontmatter: $fm, title: $t, error: (if $e == "" then null else $e end)}]' <<<"$out")
+    done
+    echo "$out"
+}
+
+cmd_ls() {
+    local status="" concern=""
+    while [ $# -gt 0 ]; do
+        case "$1" in
+        --status)
+            status=${2:?--status needs a value}; shift 2
+            ;;
+        --concern)
+            concern=${2:?--concern needs a value}; shift 2
+            ;;
+        --json)
+            json=true; shift
+            ;;
+        *) die 2 "ls: unknown argument $1" ;;
+        esac
+    done
+    local list
+    list=$(records | jq -c --arg s "$status" --arg c "$concern" '
+    map({name, title, date: (.frontmatter.date // null), status: (.frontmatter.status // null),
+         concerns: (.frontmatter.concerns // []), deciders: (.frontmatter.deciders // []),
+         supersedes: (.frontmatter.supersedes // []), superseded_by: (.frontmatter.superseded_by // [])})
+    | map(select(($s == "" or .status == $s) and ($c == "" or (.concerns | index($c)))))
+    | sort_by(.date // "", .name)')
+    if "$json"; then jq -c '.[]' <<<"$list"; else
+        jq -r '.[] | [(.date // "-"), (.status // "-"), .name, (.concerns | join(","))] | @tsv' <<<"$list" | column -t -s $'\t'
+    fi
+}
+
+cmd_show() {
+    [ $# -eq 1 ] || die 2 "show: needs <name>"
+    local f=$dir/${1%.md}.md
+    [ -f "$f" ] || die 2 "show: no decision $1 in $dir"
+    cat "$f"
+}
+
+cmd_check() {
+    local strict=false
+    while [ $# -gt 0 ]; do
+        case "$1" in
+        --strict)
+            strict=true; shift
+            ;;
+        --json)
+            json=true; shift
+            ;;
+        *) die 2 "check: unknown argument $1" ;;
+        esac
+    done
+    local results
+    results=$(records | jq -c --argjson cfg "$cfg" '
+    . as $all
+    | ($all | map({key: .name, value: (.frontmatter // {})}) | from_entries) as $by
+    | def arr(x): if x == null then [] elif (x | type) == "array" then x else [x] end;
+      $all | map(
+        .name as $n | .frontmatter as $fm |
+        {name: $n, problems: (
+          if .error then [.error] else
+            ([$cfg.required[] | select($fm[.] == null) | "missing \(.)"])
+            + (if $fm.type != null and $fm.type != "decision" then ["type is \($fm.type), not decision"] else [] end)
+            + (if $fm.status != null and ($cfg.statuses | index($fm.status) | not) then ["status \($fm.status) not in \($cfg.statuses | join("|"))"] else [] end)
+            + (if $fm.date != null and (($fm.date | tostring) | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$") | not) then ["date \($fm.date) is not YYYY-MM-DD"] else [] end)
+            + [arr($fm.supersedes)[] | . as $o
+                | if $by[$o] == null then "supersedes \($o), which does not exist"
+                  elif (arr($by[$o].superseded_by) | index($n) | not) then "supersedes \($o), but \($o) is not superseded_by \($n)"
+                  else empty end]
+            + [arr($fm.superseded_by)[] | . as $s
+                | if $by[$s] == null then "superseded_by \($s), which does not exist"
+                  elif (arr($by[$s].supersedes) | index($n) | not) then "superseded_by \($s), but \($s) does not supersede \($n)"
+                  else empty end]
+            + (if $fm.status == "superseded" and (arr($fm.superseded_by) | length) == 0 then ["status superseded without superseded_by"] else [] end)
+            + (if $fm.status != null and $fm.status != "superseded" and (arr($fm.superseded_by) | length) > 0 then ["superseded_by set but status is \($fm.status)"] else [] end)
+          end)})')
+    if "$json"; then
+        jq -c '.[] | {name, ok: (.problems | length == 0), problems}' <<<"$results"
+    else
+        jq -r '.[] | if (.problems | length) == 0 then "ok   \(.name)" else .name as $n | .problems[] | "FAIL \($n): \(.)" end' <<<"$results"
+        jq -r '"\(map(select(.problems | length > 0)) | length) of \(length) decisions failed"' <<<"$results" >&2
+    fi
+    if "$strict" && jq -e 'any(.[]; .problems | length > 0)' <<<"$results" >/dev/null; then exit 3; fi
+    return 0
+}
+
+cmd_config() {
+    [ "${1:-}" = "--json" ] && json=true
+    if "$json"; then
+        jq -c --arg dir "$dir" --args '. + {resolved_dir: $dir, layers: $ARGS.positional}' "${layers[@]}" <<<"$cfg"
+    else
+        jq -r 'to_entries[] | "\(.key) = \(.value | tojson)"' <<<"$cfg"
+        echo "resolved_dir = $dir"
+        printf 'layer = %s\n' "${layers[@]}"
+    fi
+}
+
+to_json_list() { if [ $# -eq 0 ]; then echo "[]"; else jq -cn '$ARGS.positional' --args "$@"; fi; }
+
+cmd_new() {
+    local name="" title="" status="" date="" dry=false deciders=() concerns=()
+    while [ $# -gt 0 ]; do
+        case "$1" in
+        --title)
+            title=${2:?--title needs a value}; shift 2
+            ;;
+        --status)
+            status=${2:?--status needs a value}; shift 2
+            ;;
+        --decider)
+            deciders+=("${2:?--decider needs a value}"); shift 2
+            ;;
+        --concern)
+            concerns+=("${2:?--concern needs a value}"); shift 2
+            ;;
+        --date)
+            date=${2:?--date needs a value}; shift 2
+            ;;
+        --dry-run)
+            dry=true; shift
+            ;;
+        --json)
+            json=true; shift
+            ;;
+        -*) die 2 "new: unknown flag $1" ;;
+        *)
+            [ "$name" = "" ] || die 2 "new: one name only"
+            name=$1; shift
+            ;;
+        esac
+    done
+    [ "$name" != "" ] || die 2 "new: needs <name>"
+    name=${name%.md}
+    [[ $name =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die 2 "new: name must be kebab-case, e.g. install-mise-from-pacman"
+    [ "$status" != "" ] || status=$(cfg_get .default_status)
+    grep -qx -- "$status" <<<"$(cfg_get '.statuses[]')" || die 2 "new: status $status not in $(cfg_get '.statuses | join("|")')"
+    [ "$date" != "" ] || date=$(date +%F)
+    [[ $date =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || die 2 "new: date must be YYYY-MM-DD"
+    [ ${#deciders[@]} -gt 0 ] || deciders=("${SKOGAI_AGENT:-${USER:-unknown}}")
+    if [ "$title" = "" ]; then
+        title=${name//-/ }
+        title=${title^}
+    fi
+    local f=$dir/$name.md
+    [ -e "$f" ] && die 2 "new: $f already exists"
+
+    local tpl
+    tpl=$(cat "$(find_layer_file template.md)")
+    fill title "$title"
+    fill status "$status"
+    fill date "$date"
+    fill deciders "[]"
+    fill concerns "[]"
+    local prefix
+    prefix=$(cfg_get '.permalink_prefix // ""')
+    local D C P
+    D=$(to_json_list "${deciders[@]}")
+    C=$(to_json_list "${concerns[@]}")
+    P=""
+    [ "$prefix" != "" ] && P="$prefix/$name"
+    tpl=$(D=$D C=$C P=$P yq --front-matter=process \
+        '.deciders = env(D) | .concerns = env(C) | (select(strenv(P) != "") | .permalink = strenv(P)) // .'"$FLOW" <<<"$tpl")
+    if "$dry"; then
+        printf '%s\n' "$tpl"; return 0
+    fi
+    mkdir -p "$dir" || die 4 "new: cannot create $dir"
+    if ! { printf '%s\n' "$tpl" >"$f.tmp.$$" && mv "$f.tmp.$$" "$f"; }; then
+        rm -f "$f.tmp.$$"
+        die 4 "new: cannot write $f"
+    fi
+    if "$json"; then emit --arg created "$name" --arg file "$f"; else echo "created $f"; fi
+}
+
+cmd_supersede() {
+    local args=() dry=false
+    while [ $# -gt 0 ]; do
+        case "$1" in
+        --dry-run)
+            dry=true; shift
+            ;;
+        --json)
+            json=true; shift
+            ;;
+        -*) die 2 "supersede: unknown flag $1" ;;
+        *)
+            args+=("${1%.md}"); shift
+            ;;
+        esac
+    done
+    [ ${#args[@]} -eq 2 ] || die 2 "supersede: needs <old> <new>"
+    local old=${args[0]} new=${args[1]}
+    [ "$old" != "$new" ] || die 2 "supersede: <old> and <new> are the same"
+    local fo=$dir/$old.md fn=$dir/$new.md
+    [ -f "$fo" ] || die 2 "supersede: no decision $old"
+    [ -f "$fn" ] || die 2 "supersede: no decision $new"
+    local eo en
+    eo='.status = "superseded" | .superseded_by = ((.superseded_by // []) + [strenv(N)] | unique)'
+    en='.supersedes = ((.supersedes // []) + [strenv(O)] | unique)'"$FLOW"
+    eo=$eo$FLOW
+    if "$dry"; then
+        echo "--- $fo"
+        O=$old N=$new yq --front-matter=process "$eo" "$fo"
+        echo "--- $fn"
+        O=$old N=$new yq --front-matter=process "$en" "$fn"
+        return 0
+    fi
+    O=$old N=$new yq --front-matter=process -i "$eo" "$fo" || die 4 "supersede: cannot update $fo"
+    O=$old N=$new yq --front-matter=process -i "$en" "$fn" || die 4 "supersede: cannot update $fn"
+    if "$json"; then emit --arg superseded "$old" --arg by "$new"; else echo "$old superseded by $new"; fi
+}
+
+# Global flags before the subcommand.
+while [ $# -gt 0 ]; do
+    case "$1" in
+    --json)
+        json=true; shift
+        ;;
+    -h | --help)
+        sed -n '2,7p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+        echo "commands: ls show check config new supersede"; exit 0
+        ;;
+    *) break ;;
+    esac
+done
+
+sub=${1:-}
+[ $# -gt 0 ] && shift
+case "$sub" in
+ls) cmd_ls "$@" ;;
+show) cmd_show "$@" ;;
+check) cmd_check "$@" ;;
+config) cmd_config "$@" ;;
+new) cmd_new "$@" ;;
+supersede) cmd_supersede "$@" ;;
+"") die 2 "needs a command: ls show check config new supersede" ;;
+*) die 2 "unknown command $sub" ;;
+esac

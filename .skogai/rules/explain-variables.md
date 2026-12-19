@@ -1,0 +1,1 @@
+/home/skogix/.config/skillshare/extras/rules/explain-variables.md

@@ -1,11 +1,15 @@
-min_version = "2026.10.4"   # older mise rejects `secrets` on a task
+min_version = "2026.10.4" # older mise rejects `secrets` on a task
 
 [settings]
-experimental = true         # mise secrets is experimental
+experimental = true # mise secrets is experimental
+# Our own signed releases: the 24h default minimum_release_age (mise 2026.12)
+# held `mise up` back a release, and skogai/cli releases several times a day.
+# minimum_release_age_excludes = ["packslip:github.com/skogai/cli"]
 
 [tools]
-"packslip:github.com/skogai/cli" = "latest"
+# "packslip:github.com/skogai/cli" = "latest"
 fnox = "latest"
+hk = "latest"
 
 # fnox is the secrets source. A task gets a secret only by listing it in
 # `secrets = [...]`; the shell, `mise env` and other tasks never see it.
@@ -22,3 +26,14 @@ description = "Show repo and submodule state"
 tags = ["agent", "check"]
 dir = "{{cwd}}"
 run = ["git status --short --branch", "git submodule status"]
+
+# code-review-graph embeddings through the LiteLLM gateway (ollama/nomic-embed-text,
+# defined in skogai/podman litellm/config.yaml). The key is the LiteLLM virtual
+# key alias "code-review-graph", limited to that one model.
+[tasks."crg:embed"]
+description = "Embed the code-review-graph of the current repo through ai.skogai.se"
+tags = ["agent"]
+dir = "{{cwd}}"
+secrets = ["CRG_OPENAI_API_KEY"]
+env = { CRG_OPENAI_BASE_URL = "https://ai.skogai.se/v1", CRG_OPENAI_MODEL = "ollama/nomic-embed-text", CRG_ACCEPT_CLOUD_EMBEDDINGS = "1" }
+run = "code-review-graph embed --provider openai"

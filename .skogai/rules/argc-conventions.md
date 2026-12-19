@@ -1,0 +1,1 @@
+/home/skogix/.config/skillshare/extras/rules/argc-conventions.md

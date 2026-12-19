@@ -1,0 +1,20 @@
+# skogai-decisions: base settings.
+# A repo overrides any key in <repo>/.skogai/decisions/config.toml; keys it
+# leaves out keep these values. Layers, nearest wins, the same order as
+# command lookup: $SKOGAI_LOCAL_DIR, $SKOGAI_CONFIG_DIR (this file),
+# $SKOGAI_SYSTEM_DIR. Each layer's file is <layer>/decisions/config.toml.
+
+# Where decision records live, relative to $SKOGAI_LOCAL_DIR (<repo>/.skogai).
+dir = "knowledge/decisions"
+
+# Allowed values of `status`.
+statuses = ["proposed", "accepted", "rejected", "deprecated", "superseded"]
+
+# Frontmatter keys every record must have.
+required = ["type", "status", "date", "deciders"]
+
+# Status given by `skogai decisions new` when --status isn't passed.
+default_status = "proposed"
+
+# When set, `new` writes `permalink: <prefix>/<name>` into the frontmatter.
+permalink_prefix = ""

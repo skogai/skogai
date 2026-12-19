@@ -1,2 +1,6 @@
 /.code-review-graph/write.lock
+/.claude/worktrees
 /.skogai/logs/log.jsonl
+/.skogai/logs/event.jsonl
+/graft/.cache/trail-branches.json
+/graft/.cache

@@ -21,7 +21,9 @@ Sources: `mise docs` in mise docs checkout (`~/.local/src/mise/docs`) (`environm
 
 ## Bitwarden (main password store)
 Source: fnox docs `providers/bitwarden.md` (fetched from the fnox repo, Nov 2026).
-- Provider `bitwarden` is defined in the global `~/.config/fnox/config.toml` (backend `bw`, `bitwarden-cli` is installed; vault status was `locked`).
+- Provider `bitwarden` is defined in the hub `fnox.toml` (backend `bw`, `bitwarden-cli` installed). Verified end to end against the real vault on 2026-12-04 (item password and username resolved through `fnox exec`).
+- Daily use: `export BW_SESSION="$(bw unlock --raw)"`, then `fnox set NAME "Item" --provider bitwarden` once, then `mise x --secrets NAME -- cmd` or a task with `secrets = ["NAME"]`.
+- `fnox.toml` sets `if_missing = "error"`. The default only warns: with a locked vault, `mise x --secrets` ran the command with an empty value and exit 0.
 - Read-only: create items in Bitwarden, reference them: `X = { provider = "bitwarden", value = "Item" }` (password), `"Item/username"`, `"Item/<custom field>"`, `"Item/totp"`. Scope with `folder = "..."` per provider.
 - Needs `BW_SESSION` (or `FNOX_BW_SESSION`) in the calling environment: `export BW_SESSION="$(bw unlock --raw)"`. Without it the provider errors before running `bw`.
 - `fnox provider test bitwarden` reported success while the vault was locked and no session was set, so it does not prove an item resolves. Test with a real reference.

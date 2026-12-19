@@ -1,4 +1,4 @@
-[submodule "mise"]
+[submodule ".skogai/src/mise"]
 	path = .skogai/src/mise
 	url = https://github.com/skogai/mise.git
 	branch = main
@@ -13,3 +13,26 @@
 [submodule ".skogai/src/supermatt"]
 	path = .skogai/src/supermatt
 	url = https://github.com/svyatov/supermatt
+[submodule ".skogai/src/agentmail"]
+	path = .skogai/src/agentmail
+	url = https://github.com/skogai/agentmail.git
+	branch = master
+[submodule ".skogai/src/dashboard"]
+	path = .skogai/src/dashboard
+	url = https://github.com/skogai/dashboard.git
+	branch = master
+[submodule ".skogai/src/t3code-docker"]
+	path = .skogai/src/t3code-docker
+	url = https://github.com/dizys/t3code-docker.git
+	branch = main
+[submodule ".skogai/src/config"]
+	path = .skogai/src/config
+	url = https://github.com/skogai/config.git
+	branch = master
+[submodule ".skogai/src/claude-home"]
+	path = .skogai/src/claude-home
+	url = https://github.com/skogai/claude-home.git
+[submodule ".skogai/src/herdr"]
+	path = .skogai/src/herdr
+	url = https://github.com/skogai/herdr.git
+	branch = main
