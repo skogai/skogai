@@ -1457,3 +1457,41 @@ D17 is the same disk alert again, still at 91.3%, and I closed it as a repeat. N
 
 - Bash: `steer ack D17 "Same full disk, still 91%. Nothing new; waiting on your pick in the open disk card." --title "Repeat disk…`
 
+## 2026-12-19 22:41 · turn 73e31089
+
+**User**
+
+> <pasted_content id="081b">
+> Desk for Skogix (D18, thought dump 21:41Z). Not an approval for spending, mail to anyone else, deletion, or publication: confirm those with Skogix first. If you open a follow-up Steer card for this, include parent_code=D18 so it threads cleanly. Skogix wrote: Investigate sustained host pressure and report what you find. Ask for approval before changing workloads.
+>
+> The disk was 91% full across two consecutive samples.
+>
+> ## What breached
+> - Disk used: 91.4% (alerts above 90%).
+>
+> ## Host snapshot
+> - RAM free: 31.2%
+> - Memory stall (PSI): 0.0%
+> - Swap used: 50.3%
+> - Disk used: 91.4%
+> - CPU load/core: 0.06
+> - Profile: workstation
+>
+> ## Top processes
+> - PID 2460 · Hyprland · 2% CPU · 173 MiB RAM
+> - PID 1327933 · bun · 1% CPU · 161 MiB RAM
+> - PID 4170862 · quickshell · 1% CPU · 365 MiB RAM
+> - PID 3036821 · claude · 0% CPU · 641 MiB RAM
+> - PID 6957 · node-MainThread · 0% CPU · 207 MiB RAM ACK: steer ack D18 "<plain 1-line update>" --title "<5-6 word title>" --send (plain English, max 140 chars, no SHAs/jargon; add --until <time> only when paused waiting on an external event or later window; use --done only when finished). Follow-up: steer ask|action --parent D18 --topic <slug> --send (only ask/action can bundle owed items with --closes D18). FYI only: steer notice --parent D18 --send (never closes it). Finished (never on plan/kickoff): steer done D18 --proof "<what shipped, where to check>".
+> </pasted_content id="081b">
+
+**Assistant**
+
+D18 is the same disk alert again, now 91.4%, up from 91.3%, and I closed it as a repeat. Nothing new has filled the disk.
+
+Card **SS21** still needs your pick. Option A would get the disk back under 90%, which also stops these alerts every 30 minutes.
+
+**Actions**
+
+- Bash: `steer ack D18 "Same full disk, 91.4%. Nothing new; waiting on your pick in the open disk card." --title "Repeat disk ale…`
+
