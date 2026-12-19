@@ -1606,3 +1606,40 @@ If you want them to stop before deciding, you could pause the host-pressure aler
 
 - Bash: `steer ack D21 "Same full disk, 91.4%. Nothing new; waiting on your pick in the open disk card." --title "Repeat disk ale…`
 
+## 2026-12-20 00:41 · turn 94629b97
+
+**User**
+
+> <pasted_content id="081b">
+> Desk for Skogix (D22, thought dump 23:41Z). Not an approval for spending, mail to anyone else, deletion, or publication: confirm those with Skogix first. If you open a follow-up Steer card for this, include parent_code=D22 so it threads cleanly. Skogix wrote: Investigate sustained host pressure and report what you find. Ask for approval before changing workloads.
+>
+> The disk was 91% full across two consecutive samples.
+>
+> ## What breached
+> - Disk used: 91.5% (alerts above 90%).
+>
+> ## Host snapshot
+> - RAM free: 31.5%
+> - Memory stall (PSI): 0.0%
+> - Swap used: 49.9%
+> - Disk used: 91.5%
+> - CPU load/core: 0.03
+> - Profile: workstation
+>
+> ## Top processes
+> - PID 2460 · Hyprland · 2% CPU · 173 MiB RAM
+> - PID 4275 · gitea · 2% CPU · 202 MiB RAM
+> - PID 1327933 · bun · 1% CPU · 150 MiB RAM
+> - PID 3036821 · claude · 0% CPU · 628 MiB RAM
+> - PID 4170862 · quickshell · 1% CPU · 390 MiB RAM
+> - PID 990 · warp-svc · 0% CPU · 250 MiB RAM ACK: steer ack D22 "<plain 1-line update>" --title "<5-6 word title>" --send (plain English, max 140 chars, no SHAs/jargon; add --until <time> only when paused waiting on an external event or later window; use --done only when finished). Follow-up: steer ask|action --parent D22 --topic <slug> --send (only ask/action can bundle owed items with --closes D22). FYI only: steer notice --parent D22 --send (never closes it). Finished (never on plan/kickoff): steer done D22 --proof "<what shipped, where to check>".
+> </pasted_content id="081b">
+
+**Assistant**
+
+D22 is the same disk alert again, now at 91.5% and creeping up slowly, and I closed it as a repeat. Card **SS21** is still waiting on your pick, and these alerts will keep coming every 30 minutes until the disk drops below 90%.
+
+**Actions**
+
+- Bash: `steer ack D22 "Same full disk, 91.5%. Nothing new; waiting on your pick in the open disk card." --title "Repeat disk ale…`
+
