@@ -1567,3 +1567,42 @@ D20 is the same disk alert again, still at 91.4%, and I closed it as a repeat. N
 
 - Bash: `steer ack D20 "Same full disk, 91.4%. Nothing new; waiting on your pick in the open disk card." --title "Repeat disk ale…`
 
+## 2026-12-20 00:11 · turn a502e0b4
+
+**User**
+
+> <pasted_content id="081b">
+> Desk for Skogix (D21, thought dump 23:11Z). Not an approval for spending, mail to anyone else, deletion, or publication: confirm those with Skogix first. If you open a follow-up Steer card for this, include parent_code=D21 so it threads cleanly. Skogix wrote: Investigate sustained host pressure and report what you find. Ask for approval before changing workloads.
+>
+> The disk was 91% full across two consecutive samples.
+>
+> ## What breached
+> - Disk used: 91.4% (alerts above 90%).
+>
+> ## Host snapshot
+> - RAM free: 30.1%
+> - Memory stall (PSI): 0.0%
+> - Swap used: 50.2%
+> - Disk used: 91.4%
+> - CPU load/core: 0.13
+> - Profile: workstation
+>
+> ## Top processes
+> - PID 4275 · gitea · 4% CPU · 205 MiB RAM
+> - PID 2460 · Hyprland · 2% CPU · 174 MiB RAM
+> - PID 1327933 · bun · 1% CPU · 188 MiB RAM
+> - PID 3036821 · claude · 0% CPU · 643 MiB RAM
+> - PID 4170862 · quickshell · 1% CPU · 390 MiB RAM
+> - PID 990 · warp-svc · 0% CPU · 231 MiB RAM ACK: steer ack D21 "<plain 1-line update>" --title "<5-6 word title>" --send (plain English, max 140 chars, no SHAs/jargon; add --until <time> only when paused waiting on an external event or later window; use --done only when finished). Follow-up: steer ask|action --parent D21 --topic <slug> --send (only ask/action can bundle owed items with --closes D21). FYI only: steer notice --parent D21 --send (never closes it). Finished (never on plan/kickoff): steer done D21 --proof "<what shipped, where to check>".
+> </pasted_content id="081b">
+
+**Assistant**
+
+D21 is the same disk alert again, still at 91.4%, and I closed it as a repeat. That's 12 identical alerts since D10, all waiting on your pick in card **SS21**.
+
+If you want them to stop before deciding, you could pause the host-pressure alert or raise its disk threshold. I haven't done either. Picking option A on SS21 brings the disk under 90% and also stops them.
+
+**Actions**
+
+- Bash: `steer ack D21 "Same full disk, 91.4%. Nothing new; waiting on your pick in the open disk card." --title "Repeat disk ale…`
+
