@@ -1308,3 +1308,42 @@ D13 is the same alert again: disk still at 91.3%, nothing new. I closed it as a 
 
 - Bash: `steer ack D13 "Same full disk, still 91%. Nothing new; waiting on your pick in the open disk card." --title "Repeat disk…`
 
+## 2026-12-19 20:41 · turn e737b23a
+
+**User**
+
+> <pasted_content id="081b">
+> Desk for Skogix (D14, thought dump 19:40Z). Not an approval for spending, mail to anyone else, deletion, or publication: confirm those with Skogix first. If you open a follow-up Steer card for this, include parent_code=D14 so it threads cleanly. Skogix wrote: Investigate sustained host pressure and report what you find. Ask for approval before changing workloads.
+>
+> The disk was 91% full across two consecutive samples.
+>
+> ## What breached
+> - Disk used: 91.3% (alerts above 90%).
+>
+> ## Host snapshot
+> - RAM free: 31.0%
+> - Memory stall (PSI): 0.0%
+> - Swap used: 50.8%
+> - Disk used: 91.3%
+> - CPU load/core: 0.08
+> - Profile: workstation
+>
+> ## Top processes
+> - PID 2460 · Hyprland · 2% CPU · 173 MiB RAM
+> - PID 4275 · gitea · 1% CPU · 198 MiB RAM
+> - PID 1327933 · bun · 1% CPU · 163 MiB RAM
+> - PID 3036821 · claude · 0% CPU · 636 MiB RAM
+> - PID 4170862 · quickshell · 1% CPU · 357 MiB RAM
+> - PID 3038192 · ChatGPT · 0% CPU · 248 MiB RAM ACK: steer ack D14 "<plain 1-line update>" --title "<5-6 word title>" --send (plain English, max 140 chars, no SHAs/jargon; add --until <time> only when paused waiting on an external event or later window; use --done only when finished). Follow-up: steer ask|action --parent D14 --topic <slug> --send (only ask/action can bundle owed items with --closes D14). FYI only: steer notice --parent D14 --send (never closes it). Finished (never on plan/kickoff): steer done D14 --proof "<what shipped, where to check>".
+> </pasted_content id="081b">
+
+**Assistant**
+
+D14 is the same disk alert, still at 91.3%, and I closed it as a repeat. Nothing has changed since D10.
+
+These will keep coming every 30 minutes until you pick an option on card **SS21** and the disk drops below 90%. Option A, clearing unused container images and the package cache, would do that.
+
+**Actions**
+
+- Bash: `steer ack D14 "Same full disk, still 91%. Nothing new; waiting on your pick in the open disk card." --title "Repeat disk…`
+
