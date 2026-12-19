@@ -1234,3 +1234,40 @@ I closed D11 with a pointer to card **SS21**, which has the findings and the opt
 
 - Bash: `steer ack D11 "Same full disk as earlier today. Findings and options are in the open disk card; waiting on your pick." -…`
 
+## 2026-12-19 19:41 · turn 860a6477
+
+**User**
+
+> <pasted_content id="081b">
+> Desk for Skogix (D12, thought dump 18:40Z). Not an approval for spending, mail to anyone else, deletion, or publication: confirm those with Skogix first. If you open a follow-up Steer card for this, include parent_code=D12 so it threads cleanly. Skogix wrote: Investigate sustained host pressure and report what you find. Ask for approval before changing workloads.
+>
+> The disk was 91% full across two consecutive samples.
+>
+> ## What breached
+> - Disk used: 91.3% (alerts above 90%).
+>
+> ## Host snapshot
+> - RAM free: 30.0%
+> - Memory stall (PSI): 0.0%
+> - Swap used: 49.4%
+> - Disk used: 91.3%
+> - CPU load/core: 0.03
+> - Profile: workstation
+>
+> ## Top processes
+> - PID 4132000 · cliamp · 5% CPU · 36 MiB RAM
+> - PID 2460 · Hyprland · 2% CPU · 174 MiB RAM
+> - PID 1327933 · bun · 1% CPU · 145 MiB RAM
+> - PID 3036821 · claude · 0% CPU · 660 MiB RAM
+> - PID 3793967 · litellm · 0% CPU · 385 MiB RAM
+> - PID 4170862 · quickshell · 1% CPU · 356 MiB RAM ACK: steer ack D12 "<plain 1-line update>" --title "<5-6 word title>" --send (plain English, max 140 chars, no SHAs/jargon; add --until <time> only when paused waiting on an external event or later window; use --done only when finished). Follow-up: steer ask|action --parent D12 --topic <slug> --send (only ask/action can bundle owed items with --closes D12). FYI only: steer notice --parent D12 --send (never closes it). Finished (never on plan/kickoff): steer done D12 --proof "<what shipped, where to check>".
+> </pasted_content id="081b">
+
+**Assistant**
+
+D12 is the same disk alert again, unchanged at 91.3%, and I closed it as a repeat. The alert fires every 30 minutes while the disk stays over 90%, so these will keep coming. Picking an option on card **SS21** stops them. Option A gets the disk to about 87%.
+
+**Actions**
+
+- Bash: `steer ack D12 "Same full disk, unchanged at 91%. This alert repeats every 30 minutes until the open disk card is answere…`
+
