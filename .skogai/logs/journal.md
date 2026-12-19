@@ -1150,3 +1150,49 @@ The smaller open items, including two rejected keys in mcphub, are listed in the
 - Bash: `cat /etc/mise/miserc.toml; I=~/.config/skogai/mise/homes/install; sed -n 1,40p $I; $I --check omarchy laptop 2>&1 | tail…`
 - Bash: `MISE_ENV=omarchy,workstation /usr/bin/mise dot status 2>&1 | grep -E '⚠|✗|entries' | cut -c1-260; MISE_ENV=omarchy,works…`
 
+## 2026-12-19 18:51 · turn 7d2b1178
+
+**User**
+
+> <task-notification>
+> <task-id>b2c1f9p58</task-id>
+> <tool-use-id>toolu_01Kg1jSW4pPTStPZujQvscu4</tool-use-id>
+> <output-file>/tmp/claude-1000/-home-skogix-skogai/bb8dde57-8b63-426c-8278-c6aed5454b44/tasks/b2c1f9p58.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Ack D10 and measure where disk usage sits now" completed (exit code 0)</summary>
+> </task-notification>
+
+**Assistant**
+
+Disk filled again for ordinary reasons, mostly system updates, and nothing is runaway. I haven't changed anything. Options are in card **SS21** on your phone.
+
+**Now:** root disk is at 93% with 18 GB free. The host alert fires above 90%. Memory, CPU and swap are fine, so the processes in the alert aren't the cause.
+
+**What grew since the Dec 17 cleanup (about 16 GB):**
+- **Arch package cache:** back from 3.4 to 7.0 GB after 92 package updates (kernels, Nvidia drivers, ollama-cuda, about 40 AI CLIs).
+- **Container images:** 17 → 60, with 5.4 GB not used by any container.
+- **`.config/containers/systemd/tmp/nextgen`:** a 4.4 GB repo clone with git history from Dec 18. It's working data, so I won't touch it. You may want to move or delete it yourself.
+- **System snapshots:** snapper keeps 5 snapshots of `/`, and they hold old copies of upgraded packages. Reading their size needs sudo.
+
+**SS21 options:**
+- **A:** I prune the unused images, and you run one sudo line that trims the package cache and turns on a weekly automatic trim. Gets back about 9 GB. This is the recommended choice.
+- **B:** A, plus you run `sudo snapper -c root list` so I can size the snapshots.
+- **C:** leave it.
+
+**Longer term:** a 237 GB disk with AI tools updating daily will keep hitting 90%. The weekly cache trim slows that down. Moving container storage to another disk would stop it.
+
+D9 ("@sdhb") is still waiting for you to say what you meant.
+
+**Actions**
+
+- Bash: `cat /tmp/claude-1000/-home-skogix-skogai/bb8dde57-8b63-426c-8278-c6aed5454b44/tasks/b2c1f9p58.output`
+- Bash: `find /proc/[0-9]*/fd -lname '*(deleted)' -printf '%p\t%l\n' 2>/dev/null | while IFS=$'\t' read fd target; do s=$(stat -L…`
+- Bash: `command -v snapper timeshift btrbk 2>&1; ls /.snapshots /home/.snapshots 2>&1 | head; findmnt -t btrfs -o TARGET,SOURCE,…`
+- Bash: `snapper -c root list 2>&1 | tail -25; snapper -c root get-config 2>&1 | grep -E "NUMBER_LIMIT|TIMELINE_CREATE|SPACE_LIMI…`
+- Bash: `sudo -n true 2>&1 | head -1; cat /etc/snapper/configs/root 2>&1 | grep -E "LIMIT|TIMELINE_CREATE|CLEANUP" ; ls -la /etc/…`
+- Bash: `cd /home/skogix; timeout 60 du -xh -d1 .config 2>/dev/null | sort -rh | head -6; grep -E "^\[2026-12-1[789]" /var/log/pa…`
+- Bash: `cd /home/skogix/.config/containers; timeout 40 du -xh -d2 . 2>/dev/null | sort -rh | head -6; du -sh /var/cache/pacman/p…`
+- Bash: `cd /home/skogix/.config/containers/systemd; ls -la tmp | head -15; git check-ignore -q tmp && echo "tmp is gitignored"; …`
+- Bash: `cd /home/skogix/.config/containers/systemd/tmp; timeout 40 du -sh * 2>/dev/null | sort -rh | head -6; ls -la nextgen | h…`
+- Bash: `steer ask --parent D10 --topic disk-root-audit --subject "Disk 93% again: what filled it, and what to clear?" --body "Di…`
+
