@@ -1347,3 +1347,41 @@ These will keep coming every 30 minutes until you pick an option on card **SS21*
 
 - Bash: `steer ack D14 "Same full disk, still 91%. Nothing new; waiting on your pick in the open disk card." --title "Repeat disk…`
 
+## 2026-12-19 21:11 · turn f64782b7
+
+**User**
+
+> <pasted_content id="081b">
+> Desk for Skogix (D15, thought dump 20:10Z). Not an approval for spending, mail to anyone else, deletion, or publication: confirm those with Skogix first. If you open a follow-up Steer card for this, include parent_code=D15 so it threads cleanly. Skogix wrote: Investigate sustained host pressure and report what you find. Ask for approval before changing workloads.
+>
+> The disk was 91% full across two consecutive samples.
+>
+> ## What breached
+> - Disk used: 91.3% (alerts above 90%).
+>
+> ## Host snapshot
+> - RAM free: 28.2%
+> - Memory stall (PSI): 0.0%
+> - Swap used: 50.3%
+> - Disk used: 91.3%
+> - CPU load/core: 0.02
+> - Profile: workstation
+>
+> ## Top processes
+> - PID 2460 · Hyprland · 2% CPU · 173 MiB RAM
+> - PID 1327933 · bun · 1% CPU · 159 MiB RAM
+> - PID 4170862 · quickshell · 1% CPU · 361 MiB RAM
+> - PID 3036821 · claude · 0% CPU · 638 MiB RAM
+> - PID 6957 · node-MainThread · 1% CPU · 266 MiB RAM ACK: steer ack D15 "<plain 1-line update>" --title "<5-6 word title>" --send (plain English, max 140 chars, no SHAs/jargon; add --until <time> only when paused waiting on an external event or later window; use --done only when finished). Follow-up: steer ask|action --parent D15 --topic <slug> --send (only ask/action can bundle owed items with --closes D15). FYI only: steer notice --parent D15 --send (never closes it). Finished (never on plan/kickoff): steer done D15 --proof "<what shipped, where to check>".
+> </pasted_content id="081b">
+
+**Assistant**
+
+D15 is the same disk alert, still at 91.3%, and I closed it as a repeat. Nothing has changed: memory, CPU and swap are normal, and only the disk is over the line.
+
+Card **SS21** still needs your pick. These alerts will keep coming every 30 minutes until the disk drops below 90%.
+
+**Actions**
+
+- Bash: `steer ack D15 "Same full disk, still 91%. Nothing new; waiting on your pick in the open disk card." --title "Repeat disk…`
+
