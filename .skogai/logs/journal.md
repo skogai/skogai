@@ -1531,3 +1531,39 @@ D19 is the same disk alert again, unchanged at 91.4%, and I closed it as a repea
 
 - Bash: `steer ack D19 "Same full disk, 91.4%. Nothing new; waiting on your pick in the open disk card." --title "Repeat disk ale…`
 
+## 2026-12-19 23:41 · turn 3056ac5a
+
+**User**
+
+> <pasted_content id="081b">
+> Desk for Skogix (D20, thought dump 22:41Z). Not an approval for spending, mail to anyone else, deletion, or publication: confirm those with Skogix first. If you open a follow-up Steer card for this, include parent_code=D20 so it threads cleanly. Skogix wrote: Investigate sustained host pressure and report what you find. Ask for approval before changing workloads.
+>
+> The disk was 91% full across two consecutive samples.
+>
+> ## What breached
+> - Disk used: 91.4% (alerts above 90%).
+>
+> ## Host snapshot
+> - RAM free: 31.8%
+> - Memory stall (PSI): 0.0%
+> - Swap used: 50.4%
+> - Disk used: 91.4%
+> - CPU load/core: 0.02
+> - Profile: workstation
+>
+> ## Top processes
+> - PID 2460 · Hyprland · 2% CPU · 173 MiB RAM
+> - PID 1327933 · bun · 1% CPU · 176 MiB RAM
+> - PID 4170862 · quickshell · 1% CPU · 367 MiB RAM
+> - PID 3036821 · claude · 0% CPU · 646 MiB RAM
+> - PID 6957 · node-MainThread · 0% CPU · 204 MiB RAM ACK: steer ack D20 "<plain 1-line update>" --title "<5-6 word title>" --send (plain English, max 140 chars, no SHAs/jargon; add --until <time> only when paused waiting on an external event or later window; use --done only when finished). Follow-up: steer ask|action --parent D20 --topic <slug> --send (only ask/action can bundle owed items with --closes D20). FYI only: steer notice --parent D20 --send (never closes it). Finished (never on plan/kickoff): steer done D20 --proof "<what shipped, where to check>".
+> </pasted_content id="081b">
+
+**Assistant**
+
+D20 is the same disk alert again, still at 91.4%, and I closed it as a repeat. Nothing new is filling the disk, and memory and CPU are normal. Card **SS21** still needs your pick. These alerts keep coming every 30 minutes until the disk drops below 90%.
+
+**Actions**
+
+- Bash: `steer ack D20 "Same full disk, 91.4%. Nothing new; waiting on your pick in the open disk card." --title "Repeat disk ale…`
+
