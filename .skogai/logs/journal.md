@@ -1196,3 +1196,41 @@ D9 ("@sdhb") is still waiting for you to say what you meant.
 - Bash: `cd /home/skogix/.config/containers/systemd/tmp; timeout 40 du -sh * 2>/dev/null | sort -rh | head -6; ls -la nextgen | h…`
 - Bash: `steer ask --parent D10 --topic disk-root-audit --subject "Disk 93% again: what filled it, and what to clear?" --body "Di…`
 
+## 2026-12-19 19:11 · turn e20158dd
+
+**User**
+
+> <pasted_content id="081b">
+> Desk for Skogix (D11, thought dump 18:10Z). Not an approval for spending, mail to anyone else, deletion, or publication: confirm those with Skogix first. If you open a follow-up Steer card for this, include parent_code=D11 so it threads cleanly. Skogix wrote: Investigate sustained host pressure and report what you find. Ask for approval before changing workloads.
+>
+> The disk was 91% full across two consecutive samples.
+>
+> ## What breached
+> - Disk used: 91.3% (alerts above 90%).
+>
+> ## Host snapshot
+> - RAM free: 26.9%
+> - Memory stall (PSI): 0.0%
+> - Swap used: 48.9%
+> - Disk used: 91.3%
+> - CPU load/core: 0.05
+> - Profile: workstation
+>
+> ## Top processes
+> - PID 4132000 · cliamp · 5% CPU · 32 MiB RAM
+> - PID 3793967 · litellm · 2% CPU · 438 MiB RAM
+> - PID 2460 · Hyprland · 2% CPU · 176 MiB RAM
+> - PID 3036821 · claude · 0% CPU · 648 MiB RAM
+> - PID 4170862 · quickshell · 1% CPU · 362 MiB RAM ACK: steer ack D11 "<plain 1-line update>" --title "<5-6 word title>" --send (plain English, max 140 chars, no SHAs/jargon; add --until <time> only when paused waiting on an external event or later window; use --done only when finished). Follow-up: steer ask|action --parent D11 --topic <slug> --send (only ask/action can bundle owed items with --closes D11). FYI only: steer notice --parent D11 --send (never closes it). Finished (never on plan/kickoff): steer done D11 --proof "<what shipped, where to check>".
+> </pasted_content id="081b">
+
+**Assistant**
+
+D11 is a repeat of the same full-disk alert, now at 91.3%. The cause is unchanged: package updates, new container images, and the repo clone in the podman folder. CPU load is now near zero.
+
+I closed D11 with a pointer to card **SS21**, which has the findings and the options. I'll act once you pick one there.
+
+**Actions**
+
+- Bash: `steer ack D11 "Same full disk as earlier today. Findings and options are in the open disk card; waiting on your pick." -…`
+
