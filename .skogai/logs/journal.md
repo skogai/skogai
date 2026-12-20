@@ -1969,3 +1969,38 @@ D31 is the same disk alert again, still at 91.9%, and I closed it as a repeat. C
 
 - Bash: `steer ack D31 "Same full disk, 91.9%. Nothing new; waiting on your pick in the open disk card." --title "Repeat disk ale…`
 
+## 2026-12-20 05:42 · turn 2a9fb27b
+
+**User**
+
+> <pasted_content id="081b">
+> Desk for Skogix (D32, thought dump 04:41Z). Not an approval for spending, mail to anyone else, deletion, or publication: confirm those with Skogix first. If you open a follow-up Steer card for this, include parent_code=D32 so it threads cleanly. Skogix wrote: Investigate sustained host pressure and report what you find. Ask for approval before changing workloads.
+>
+> The disk was 92% full across two consecutive samples.
+>
+> ## What breached
+> - Disk used: 91.9% (alerts above 90%).
+>
+> ## Host snapshot
+> - RAM free: 31.2%
+> - Memory stall (PSI): 0.0%
+> - Swap used: 49.5%
+> - Disk used: 91.9%
+> - CPU load/core: 0.03
+> - Profile: workstation
+>
+> ## Top processes
+> - PID 2460 · Hyprland · 2% CPU · 175 MiB RAM
+> - PID 4170862 · quickshell · 1% CPU · 398 MiB RAM
+> - PID 6957 · node-MainThread · 1% CPU · 265 MiB RAM
+> - PID 3036821 · claude · 0% CPU · 649 MiB RAM ACK: steer ack D32 "<plain 1-line update>" --title "<5-6 word title>" --send (plain English, max 140 chars, no SHAs/jargon; add --until <time> only when paused waiting on an external event or later window; use --done only when finished). Follow-up: steer ask|action --parent D32 --topic <slug> --send (only ask/action can bundle owed items with --closes D32). FYI only: steer notice --parent D32 --send (never closes it). Finished (never on plan/kickoff): steer done D32 --proof "<what shipped, where to check>".
+> </pasted_content id="081b">
+
+**Assistant**
+
+D32 is the same disk alert again, still at 91.9%, and I closed it as a repeat. Card **SS21** is still waiting on your pick. These alerts will keep coming every 30 minutes until the disk drops below 90%.
+
+**Actions**
+
+- Bash: `steer ack D32 "Same full disk, 91.9%. Nothing new; waiting on your pick in the open disk card." --title "Repeat disk ale…`
+
