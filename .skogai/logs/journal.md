@@ -1826,3 +1826,39 @@ D27 is the same disk alert again, still at 91.5%, and I closed it as a repeat. C
 
 - Bash: `steer ack D27 "Same full disk, 91.5%. Nothing new; waiting on your pick in the open disk card." --title "Repeat disk ale…`
 
+## 2026-12-20 03:42 · turn c9078ff3
+
+**User**
+
+> <pasted_content id="081b">
+> Desk for Skogix (D28, thought dump 02:41Z). Not an approval for spending, mail to anyone else, deletion, or publication: confirm those with Skogix first. If you open a follow-up Steer card for this, include parent_code=D28 so it threads cleanly. Skogix wrote: Investigate sustained host pressure and report what you find. Ask for approval before changing workloads.
+>
+> The disk was 92% full across two consecutive samples.
+>
+> ## What breached
+> - Disk used: 91.8% (alerts above 90%).
+>
+> ## Host snapshot
+> - RAM free: 33.0%
+> - Memory stall (PSI): 0.0%
+> - Swap used: 50.4%
+> - Disk used: 91.8%
+> - CPU load/core: 0.05
+> - Profile: workstation
+>
+> ## Top processes
+> - PID 2460 · Hyprland · 2% CPU · 173 MiB RAM
+> - PID 4170862 · quickshell · 1% CPU · 385 MiB RAM
+> - PID 3038328 · herdr-app · 1% CPU · 50 MiB RAM
+> - PID 3036821 · claude · 0% CPU · 627 MiB RAM
+> - PID 990 · warp-svc · 0% CPU · 249 MiB RAM ACK: steer ack D28 "<plain 1-line update>" --title "<5-6 word title>" --send (plain English, max 140 chars, no SHAs/jargon; add --until <time> only when paused waiting on an external event or later window; use --done only when finished). Follow-up: steer ask|action --parent D28 --topic <slug> --send (only ask/action can bundle owed items with --closes D28). FYI only: steer notice --parent D28 --send (never closes it). Finished (never on plan/kickoff): steer done D28 --proof "<what shipped, where to check>".
+> </pasted_content id="081b">
+
+**Assistant**
+
+D28 is the same disk alert again, and I closed it as a repeat. The disk is creeping up slowly: 91.8% now, up from 91.5% an hour ago. Card **SS21** still needs your pick. Option A would bring it back under 90% and stop these alerts, which repeat every 30 minutes.
+
+**Actions**
+
+- Bash: `steer ack D28 "Same full disk, now 91.8% and creeping up slowly. Waiting on your pick in the open disk card." --title "R…`
+
