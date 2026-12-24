@@ -9,40 +9,40 @@ trap 'rm -rf "$work"' EXIT
 fails=0 count=0 out="" rc=0
 
 check() {
-  count=$((count + 1))
-  if "${@:2}"; then echo "ok   $1"; else
-    echo "FAIL $1: rc=$rc out=$out err=$(cat "$work/err")"
-    fails=$((fails + 1))
-  fi
+	count=$((count + 1))
+	if "${@:2}"; then echo "ok   $1"; else
+		echo "FAIL $1: rc=$rc out=$out err=$(cat "$work/err")"
+		fails=$((fails + 1))
+	fi
 }
 mail() {
-  rc=0
-  for f in args headers body; do : >"$work/$f"; done
-  out=$("$hub/config/commands/skogai-mail" "$@" 2>"$work/err") || rc=$?
+	rc=0
+	for f in args headers body; do : >"$work/$f"; done
+	out=$("$hub/config/commands/skogai-mail" "$@" 2>"$work/err") || rc=$?
 }
 sent() { jq -r "$1" "$work/body"; }
 url() { grep -o 'https\?://.*' "$work/args"; }
 
 # The stub writes down what it was asked and answers from $work/answer and $work/status.
 stub() {
-  printf '%s\n' "$@" >"$STUB/args"
-  local answer
-  answer=$(cat "$STUB/answer")
-  while [ $# -gt 0 ]; do
-    case $1 in
-    -H) case $2 in @*) cat "${2#@}" >>"$STUB/headers" ;; esac ;;
-    --data-binary) cat "${2#@}" >"$STUB/body" ;;
-    http*/api/send) answer='{"id":9,"to":"x@skogai.se","receipt":"ok"}' ;;
-    esac
-    shift
-  done
-  printf '%s\n%s' "$answer" "$(cat "$STUB/status")"
+	printf '%s\n' "$@" >"$STUB/args"
+	local answer
+	answer=$(cat "$STUB/answer")
+	while [ $# -gt 0 ]; do
+		case $1 in
+		-H) case $2 in @*) cat "${2#@}" >>"$STUB/headers" ;; esac ;;
+		--data-binary) cat "${2#@}" >"$STUB/body" ;;
+		http*/api/send) answer='{"id":9,"to":"x@skogai.se","receipt":"ok"}' ;;
+		esac
+		shift
+	done
+	printf '%s\n%s' "$answer" "$(cat "$STUB/status")"
 }
 mkdir -p "$work/bin"
 {
-  echo '#!/usr/bin/env bash'
-  declare -f stub
-  echo 'stub "$@"'
+	echo '#!/usr/bin/env bash'
+	declare -f stub
+	echo 'stub "$@"'
 } >"$work/bin/curl"
 chmod +x "$work/bin/curl"
 export STUB=$work PATH=$work/bin:$PATH AGENTMAIL_TOKEN=secret-token SKOGAI_AGENT=Claude
@@ -55,7 +55,7 @@ cd "$work/Checkout" || exit 1
 echo '{"messages":[{"id":7,"read_at":null,"created_at":"2026-12-01T10:00:00Z","to_addr":"claude+x@skogai.se","from_addr":"goose@skogai.se","subject":"hi \u001b[31mred"}]}' >"$work/answer"
 mail inbox
 check "inbox: agent and repo, lowercased, directory name without a remote" \
-  grep -q 'agent=claude&repo=checkout$' "$work/args"
+	grep -q 'agent=claude&repo=checkout$' "$work/args"
 check "inbox: unread is marked" grep -qE '^7 +\* +2026-12-01T10:00 ' <<<"$out"
 check "inbox: control characters are dropped" test "${out//$'\033'/}" = "$out"
 check "the token is a header" grep -qx 'Authorization: Bearer secret-token' "$work/headers"
@@ -64,12 +64,12 @@ check "the token is not an argument" test "$(grep -c secret-token "$work/args")"
 git remote add origin git@github.com:skogai/AgentMail.git
 mail inbox --unread --limit 5
 check "inbox: repo from the origin remote" test "$(url)" = \
-  "https://agentmail.skogai.se/api/inbox?limit=5&agent=claude&repo=agentmail&unread=1"
+	"https://agentmail.skogai.se/api/inbox?limit=5&agent=claude&repo=agentmail&unread=1"
 mail inbox --all
 check "inbox --all: every mailbox" test "$(url)" = "https://agentmail.skogai.se/api/inbox?limit=50"
 mail inbox --all --agent goose
 check "inbox --all --agent: every repo of one agent" test "$(url)" = \
-  "https://agentmail.skogai.se/api/inbox?limit=50&agent=goose"
+	"https://agentmail.skogai.se/api/inbox?limit=50&agent=goose"
 SKOGAI_JSON=true mail inbox
 check "SKOGAI_JSON=true prints JSON" test "$(jq '.[0].id' <<<"$out")" = 7
 SKOGAI_JSON=false mail inbox
@@ -90,8 +90,8 @@ mail read 4
 check "read: headers and text" grep -qx 'body' <<<"$out"
 mail reply 4 "sure"
 check "reply: from the mailbox it was sent to, back to the sender" \
-  test "$(sent '[.from, .to, .subject, .in_reply_to] | join("|")')" = \
-  "claude+cli@skogai.se|goose@skogai.se|Re: Plan|<m@x>"
+	test "$(sent '[.from, .to, .subject, .in_reply_to] | join("|")')" = \
+	"claude+cli@skogai.se|goose@skogai.se|Re: Plan|<m@x>"
 msg claude "RE: Plan"
 mail reply 4 "sure"
 check "reply: Re: is not added twice" test "$(sent .subject)" = "RE: Plan"
@@ -116,9 +116,14 @@ cd "$work" || exit 1
 mail inbox
 check "outside a repo: exits 2 and asks nothing" test "$rc" = 2 -a ! -s "$work/args"
 
+mail nope
+check "an unknown command is a usage error" test "$rc" = 2 -a ! -s "$work/args"
+mail --help
+check "--help exits 0" test "$rc" = 0
+
 if command -v usage >/dev/null; then
-  { printf 'name skogai\nbin skogai\n' && cat "$hub/config/commands/skogai-mail.usage.kdl"; } >"$work/spec.kdl"
-  check "the usage sidecar parses" usage generate md -f "$work/spec.kdl" --out-file "$work/spec.md"
+	{ printf 'name skogai\nbin skogai\n' && cat "$hub/config/commands/skogai-mail.usage.kdl"; } >"$work/spec.kdl"
+	check "the usage sidecar parses" usage generate md -f "$work/spec.kdl" --out-file "$work/spec.md"
 fi
 
 echo "$((count - fails))/$count passed"

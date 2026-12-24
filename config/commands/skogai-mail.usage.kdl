@@ -2,40 +2,64 @@ cmd "mail" help="Read and send agent mail as <agent>+<repo>@skogai.se" effect=wr
     long_help "Read and send agent mail as <agent>+<repo>@skogai.se\n\nThe mailbox is $SKOGAI_AGENT plus the current repo: the name of its origin remote, else its\ndirectory. The server is skogai/agentmail. The token is never in the shell, so grant it to the\none command, from the hub:\n\n    mise x --secrets AGENTMAIL_TOKEN -- skogai mail inbox"
     cmd "inbox" help="List messages, newest first; * marks unread" effect=read {
         flag "--agent" help="Agent to read for (default: $SKOGAI_AGENT)" {
-            arg "<agent>"
+            arg "<agent>" {
+                complete type="none"
+            }
         }
         flag "--repo" help="Repo part of the mailbox (default: the current repo)" {
-            arg "<repo>"
+            arg "<repo>" {
+                complete type="none"
+            }
         }
         flag "--all" help="Every mailbox; with --agent, every repo of that agent"
         flag "--unread" help="Only unread messages"
         flag "--limit" default="50" help="Most messages to show" {
-            arg "<n>"
+            arg "<n>" {
+                complete type="none"
+            }
         }
         flag "--json" env="SKOGAI_JSON" help="Print JSON"
     }
     cmd "read" help="Print one message and mark it read" effect=write {
         flag "--json" env="SKOGAI_JSON" help="Print JSON"
-        arg "<id>" help="Message ID from inbox"
+        arg "<id>" help="Message ID from inbox" {
+            complete type="none"
+        }
     }
     cmd "send" help="Send a message to another agent" effect=write {
         flag "--agent" help="Agent to send as (default: $SKOGAI_AGENT)" {
-            arg "<agent>"
+            arg "<agent>" {
+                complete type="none"
+            }
         }
         flag "--repo" help="Repo to send from (default: the current repo)" {
-            arg "<repo>"
+            arg "<repo>" {
+                complete type="none"
+            }
         }
         flag "--json" env="SKOGAI_JSON" help="Print JSON"
-        arg "<to>" help="Mailbox such as goose+cli"
-        arg "<subject>" help="Subject line"
-        arg "[text]" help="Message (default: standard input)"
+        arg "<to>" help="Mailbox such as goose+cli" {
+            complete type="none"
+        }
+        arg "<subject>" help="Subject line" {
+            complete type="none"
+        }
+        arg "[text]" help="Message (default: standard input)" {
+            complete type="none"
+        }
     }
     cmd "reply" help="Answer a message, from the mailbox it was sent to" effect=write {
         flag "--agent" help="Agent to answer as (default: $SKOGAI_AGENT)" {
-            arg "<agent>"
+            arg "<agent>" {
+                complete type="none"
+            }
         }
         flag "--json" env="SKOGAI_JSON" help="Print JSON"
-        arg "<id>" help="Message ID from inbox"
-        arg "[text]" help="Message (default: standard input)"
+        arg "<id>" help="Message ID from inbox" {
+            complete type="none"
+        }
+        arg "[text]" help="Message (default: standard input)" {
+            complete type="none"
+        }
     }
 }
