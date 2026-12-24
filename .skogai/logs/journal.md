@@ -2213,3 +2213,52 @@ Want me to push the `skogix-experiments` stash to a new branch in the public `sk
 - Bash: `/bin/ls -A ~/.local/src | tr '\n' ' '; echo; /bin/ls -A ~/Work/repos | tr '\n' ' '; echo; zsh -ic 'command -v argc aicha…`
 - Bash: `df -h / /mnt/sda1 | tail -2; timeout 50 du -xsh ~/.local/src ~/Work; ls -la ~/.local/src/.claude | head -4; git -C ~/Wor…`
 
+## 2026-12-25 00:40 · turn 3e09cce4
+
+**User**
+
+> hi claude, could you check why ssh.skogai.se are not working as usual? check my last ran commands with atuin
+
+**Assistant**
+
+`ssh.skogai.se` is failing because of two problems on the client side. The Cloudflare tunnel and `sshd` on `skogix-workstation` are both running, and I haven't changed anything.
+
+1. **Your Cloudflare Access login has expired.** The saved token for `ssh.skogai.se` ran out on 12 Dec at 17:31, so `cloudflared` now waits for a browser login. That's probably why your 00:12 attempt sat for 70 seconds until you stopped it, though Atuin didn't capture its output. You're also connected over Tailscale, so the login page may open on the workstation's desktop instead of in front of you. If so, open the printed URL yourself.
+
+2. **Your shell is using an empty ssh agent.** The oh-my-zsh `ssh-agent` plugin points `SSH_AUTH_SOCK` at its own agent, which has no keys. `id_rsa` is therefore locked behind its passphrase, and `BatchMode` logins fail. The GCR agent already has the key unlocked, and logging in to the local `sshd` with it worked.
+
+**To get in now**, run this and approve the Access login:
+```sh
+SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/gcr/ssh ssh ssh.skogai.se
+```
+I couldn't test the full route through Cloudflare, because that needs your login.
+
+**To fix it permanently**, remove `ssh-agent` from the plugins on line 14 of `~/.config/zsh/.zshrc` and set `SSH_AUTH_SOCK` to the GCR agent there. Your desktop session has a similar problem: `~/.config/uwsm/env.d/50-qs-bitwarden-ssh-agent` points it at the Bitwarden agent, which is also empty.
+
+**Also worth knowing:**
+- **`ssh-1080.skogai.se` is a separate problem:** it gets past Access, then fails with `websocket: bad handshake`. The 1080 machine also timed out over Tailscale, so it may be off or offline.
+- **Password logins are on:** you deleted `10-omarchy-hardening.conf` at 00:12 and restarted `sshd`, which accepted a password login at 00:13. I couldn't see what that file contained, but if it was blocking passwords, you probably want that back once your key works.
+
+Want me to make the permanent fix by removing the `ssh-agent` plugin from your `.zshrc` and pointing both your shell and desktop session at the GCR agent?
+
+🌱 Claude works in this repo. Commit .trail/ and .claude/settings.json once, and their Claude starts from your learnings, even before they install trail
+
+**Actions**
+
+- mcp__atuin__atuin_history: null
+- mcp__atuin__atuin_history: ssh
+- mcp__plugin_claude-mem_mcp-search__search: ssh.skogai.se
+- Bash: `ssh -G ssh.skogai.se | grep -Ei '^(hostname|user|port|proxycommand|proxyjump|identityfile) '; echo ---; dig +short ssh.s…`
+- ToolSearch: select:mcp__atuin__atuin_output,mcp__plugin_claude-mem_mcp-search__get_observations
+- Bash: `cat ~/.ssh/config; echo "--- sshd dir"; ls -la /etc/ssh/sshd_config.d; for f in /etc/ssh/sshd_config.d/*; do echo "# $f"…`
+- Bash: `systemctl status cloudflared sshd --no-pager -n 0 2>&1 | sed -E 's/(--token )[^ ]+/\1REDACTED/g'; echo '--- cloudflared'…`
+- Bash: `echo '--- local ssh'; timeout 15 ssh -o ProxyCommand=none -o HostName=127.0.0.1 -o HostKeyAlias=ssh.skogai.se -o BatchMo…`
+- mcp__atuin__atuin_output: 01a2aa5349697213bf0790423ddcc904
+- mcp__atuin__atuin_output: 01a2aa53bcad76a8a8f66725c1a34ef1
+- mcp__atuin__atuin_output: 01a2aa574b8677b690e0700a9dc6e2c7
+- Bash: `cd ~/.ssh; for k in id_rsa id_ecdsa; do if ssh-keygen -y -P '' -f $k >/dev/null 2>/tmp/claude-1000/s/061920824039/scratc…`
+- Bash: `G=/run/user/1000/gcr/ssh`
+- Bash: `for i in $(seq 1 100); do l=$(ss -tnp state established '( dport = :22 )' 2>/dev/null | grep '::1'); [ -n "$l" ] && { ec…`
+- Bash: `cat ~/.ssh/environment-skogix-workstation; echo; P=$(ls -d ~/.oh-my-zsh ~/.config/oh-my-zsh ~/.local/share/oh-my-zsh /us…`
+- Bash: `journalctl -u cloudflared --since '2026-12-24 22:00' --no-pager | grep -E ' ERR | WRN ' | cut -c1-300 | tail -8; echo "-…`
+
