@@ -2075,3 +2075,47 @@ D34 is the same disk alert again, still at 91.9%, and I closed it as a repeat. T
 
 - Bash: `steer ack D34 "Same full disk, 91.9%. Nothing new; waiting on your pick in the open disk card." --title "Repeat disk ale…`
 
+## 2026-12-24 21:35 · turn e253c653
+
+**User**
+
+
+
+**Assistant**
+
+The `nextgen` clone and the three playground volumes are gone. The disk still reads 89% with 27 GB free. Btrfs can take a while to show freed space, and snapshots may still be holding some of it.
+
+I haven't touched `~/.local/src` (24 GB) or `~/Work` (3.5 GB) yet. Two checks are still running: whether every repo's branches exist on GitHub, and what's in the folders that aren't git repos. I'll continue when they finish.
+
+**These are in live use, so they stay for now:**
+
+| Folder | Used by |
+|---|---|
+| `~/.local/src/steer` | the Steer service and the `steer` command |
+| `~/.local/src/argc-completions` | your `.zshrc` |
+| `~/.local/src/llm-functions` | aichat, and a bridge process running now |
+| `~/.local/src/skogai-runner` | four of your argc commands |
+| `~/Work/repos/mise-plugin` | the `skogai-develop` mise plugin |
+
+**These hold work or files that may exist only on this machine:**
+- **Local commits:** `aichat` (2), `auth` (2), `cloudflare` (4) and `skillshare` (1).
+- **Stashes:** `marketplace` has two.
+- **Secrets:** `auth/nextgen` has local env files and a Zitadel secret. There's also a folder called `old-secrets-backup-from-claude`.
+- **Active worktrees:** some folders in `~/dev` depend on repos in these two places, including the `skogai2-config` branch I just pushed.
+
+`~/Work` itself has no submodules left to deinit. It's one repo with 33 separate clones under `repos/`, so closing it down means deleting the clones that are safely on GitHub.
+
+Once the checks are done, I'll delete only the clones that are fully on GitHub and not in use. Anything that exists only here stays, and I'll list it for you to decide.
+
+**Actions**
+
+- Bash: `cd ~; ls -la ~/.local/src; du -sh ~/.local/src 2>/dev/null; for g in $(find ~/.local/src -maxdepth 4 -name .git -not -pa…`
+- Bash: `cd ~/Work; ls -la; du -sh . .git 2>/dev/null; git remote -v | sed 's#//[^@]*@#//#'; git status -sb | head; cat .gitmodul…`
+- Bash: `export XDG_RUNTIME_DIR=/run/user/$(id -u); echo "--- links into them"; (timeout 40 find ~ -maxdepth 5 -type l \( -lname …`
+- Bash: `cd ~/.config/containers/systemd/tmp; ls -la; git -C nextgen status --short --ignored | head -20; git -C nextgen worktree…`
+- Bash: `cd ~; for f in ~/.config/systemd/user/steer.service ~/.config/systemd/user/steer-sync.service ~/.config/mise/config.toml…`
+- Bash: `S=/tmp/claude-1000/s/351757240256/scratchpad; cat > $S/remote.sh <<'E'`
+- Bash: `S=/tmp/claude-1000/s/351757240256/scratchpad; cd ~/.local/src; echo "## not git"; for d in $(ls -A); do [ -e $d/.git ] |…`
+- Bash: `S=/tmp/claude-1000/s/351757240256/scratchpad; echo "## ignored non-dependency files"; while read d; do [ -d $d ] || cont…`
+- Bash: `n=~/.config/containers/systemd/tmp/nextgen; git -C $n status --porcelain | wc -l; git -C $n ls-remote origin | grep -q "…`
+
