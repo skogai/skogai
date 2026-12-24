@@ -2176,3 +2176,40 @@ Want me to permanently delete `~/.local/src/old-secrets-backup-from-claude` and 
 - Bash: `rm -rf /home/skogix/Work/repos/aldervall-trail-hub /home/skogix/Work/repos/casino /home/skogix/Work/repos/cli /home/skog…`
 - Bash: `export XDG_RUNTIME_DIR=/run/user/$(id -u); L=~/.local/state/skogai/removed-clones-2026-12-24.tsv; sed -i '\#^/home/skogi…`
 
+## 2026-12-24 22:45 · turn 2fd87863
+
+**User**
+
+> remove the  mise-plugin,mcphub,argc,auth,aichat,mise,the old-* prefixes. the old secrets can be moved to a /mnt/sdax disk and the old skogai-repo in work can be removed
+
+**Assistant**
+
+Everything you listed is gone, and the root disk is down to **84%, with 38 GB free**. It was 92% when we started.
+
+- **Deleted from `~/.local/src`:** `mcphub`, `argc`, `auth`, `aichat`, `mise`, `old-skogai` and `old-skogai-routing-v2`. The installed `argc`, `aichat`, `mise` and `mcphub` commands are still there, since they don't come from these folders.
+- **Deleted from `~/Work/repos`:** `mise-plugin` and the old `skogai` repo with its half-finished merge. I also removed the `skogai-develop` link in mise that pointed at `mise-plugin`. Your regular `skogai` plugin is still installed.
+- **Old secrets:** moved to `/mnt/sda1/old-secrets-backup-from-claude`. The copy matched the original by checksum before I deleted the original.
+
+**The secrets are less protected there:** your main disk is encrypted, but `sda1` isn't. Only your user can open the folder, but anyone with the physical disk could read it. If any of those old logins still work, revoke them or encrypt the folder. `sda1` is also 93% full.
+
+`~/.local/src` is now 5.9 GB (from 24 GB) and `~/Work` is 949 MB (from 3.5 GB).
+
+**Left before `~/Work` can go:**
+1. **Three stashes:** two are tiny edits to the README, `.gitignore` and `mani.yaml`. The third, `skogix-experiments`, has about 200 lines of marketplace experiments and is the only one that looks worth keeping.
+2. **Eight clones:** `cloudflare`, `podman`, `skogai2-aliasflare` and `skogai2-config` have linked worktrees. `skillshare` has commits I couldn't find on its remote. `skogai2-skogix`, `skogai-events` and `skogai2-dash-skogai` only hold local logs or files.
+3. **Your mise config:** it still lists `~/Work` as a repo to clone, so that line has to go or the folder may come back.
+
+I'd save the experiments stash as a branch on GitHub, then retire the worktrees whose work is already pushed, and close the folder after that.
+
+Want me to push the `skogix-experiments` stash to a new branch in the public `skogai/monorepo` repo, drop the other two stashes, and remove the `~/Work` line from your mise config?
+
+**Actions**
+
+- Bash: `lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINTS; ls -la /mnt; for m in /mnt/*; do findmnt -no TARGET,SOURCE,FSTYPE,OPTIONS $…`
+- Bash: `cd ~; ls -la ~/.local/share/mise/plugins; grep -rnE 'skogai-develop|mise-plugin|develop:' ~/.config/mise ~/Work/mise.tom…`
+- Bash: `D=/mnt/sda1/old-secrets-backup-from-claude; [ -e $D ] && { echo "exists already"; exit 1; }; timeout 110 rsync -aHAX /ho…`
+- Bash: `mise plugins uninstall skogai-develop; ls -la ~/.local/share/mise/plugins | grep develop; rm -rf /home/skogix/Work/repos…`
+- Bash: `sync -f /mnt/sda1; o=$(timeout 115 rsync -aHAXnci --delete /home/skogix/.local/src/old-secrets-backup-from-claude/ /mnt/…`
+- Bash: `/bin/ls -A ~/.local/src | tr '\n' ' '; echo; /bin/ls -A ~/Work/repos | tr '\n' ' '; echo; zsh -ic 'command -v argc aicha…`
+- Bash: `df -h / /mnt/sda1 | tail -2; timeout 50 du -xsh ~/.local/src ~/Work; ls -la ~/.local/src/.claude | head -4; git -C ~/Wor…`
+
