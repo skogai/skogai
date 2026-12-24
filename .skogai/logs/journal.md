@@ -2287,3 +2287,40 @@ echo $SSH_AUTH_SOCK; ssh-add -l
 ```
 You should see the `gcr/ssh` path and three keys.
 
+## 2026-12-25 00:54 · turn 51df599d
+
+**User**
+
+> want to put money on claude-desktop-fuckery without informing the user/me? <3 could you check where it comes from etc?
+
+**Assistant**
+
+**You'd lose that bet: it came from Omarchy, not Claude Desktop.** <3
+
+- **The package:** `gcr-4` was installed with Omarchy on 27 Sep, as a dependency of `gnome-keyring`. That was three days before Claude Desktop first appeared.
+- **The agent:** it was switched on at 01:13:41 on 8 Nov. The service link and `90-gcr-ssh-agent.conf` were created in the same second, and they match what `omarchy-setup-security-ssh-agent` does. That script is behind the "SSH Agent" item in Omarchy's security setup menu.
+- **Who clicked it:** probably you. Your history shows you were fighting with `ssh.skogai.se` that night too, with a gap from 01:13:13 to 01:14:20, right when it was enabled. Menu clicks don't show up in Atuin, so I can't prove it.
+- **Claude's part:** Claude Desktop's package contains nothing for GCR. The Claude Code transcripts I found all start after 8 Nov. They mention the file, and it was later added to your tracked dotfiles, but I found no sign of Claude creating it.
+
+The sneakier one is the **Bitwarden Quickshell plugin** (`qs-bitwarden-cli`). On 23 Oct it wrote its own file pointing your desktop session at its agent, which was empty when I checked.
+
+**`ssh.skogai.se` may still be broken.** The laptop and 1080 addresses worked at 00:48, but your last two tries at `ssh.skogai.se` (00:46) timed out, and I see no attempt since. `ssh` gave up after 10 seconds while still waiting for the browser login. Log in separately first, so there's no time limit:
+
+```sh
+cloudflared access login https://ssh.skogai.se
+ssh ssh.skogai.se hostname
+```
+
+If you ever want GCR's agent gone, use the Omarchy menu's remove option or run `omarchy-remove-service-ssh-agent`. I'd keep it, since it's the one that had your keys.
+
+**Actions**
+
+- Bash: `echo "--- package"; pacman -Qo /usr/lib/systemd/user/gcr-ssh-agent.socket; pacman -Qi gcr-4 gcr 2>/dev/null | grep -E '^…`
+- mcp__plugin_claude-mem_mcp-search__search: gcr ssh agent SSH_AUTH_SOCK
+- mcp__atuin__atuin_history: gcr
+- Bash: `timeout 50 grep -rlE '90-gcr-ssh-agent|gcr-ssh-agent' ~/.claude/projects /skogai/claude/projects ~/.codex/sessions --inc…`
+- Bash: `grep -nE '"(setup.security|remove.service).ssh-agent"' /usr/share/omarchy/default/omarchy/omarchy-menu.jsonc`
+- Bash: `atuin search --help 2>/dev/null | grep -E -- '--(after|before|format|author)'; atuin search --after '2026-11-08 00:55' -…`
+- mcp__atuin__atuin_output: 01a2aa72cdaa709cb2abdcf9ee9d6462
+- mcp__atuin__atuin_history: null
+
