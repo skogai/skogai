@@ -2262,3 +2262,28 @@ Want me to make the permanent fix by removing the `ssh-agent` plugin from your `
 - Bash: `cat ~/.ssh/environment-skogix-workstation; echo; P=$(ls -d ~/.oh-my-zsh ~/.config/oh-my-zsh ~/.local/share/oh-my-zsh /us…`
 - Bash: `journalctl -u cloudflared --since '2026-12-24 22:00' --no-pager | grep -E ' ERR | WRN ' | cut -c1-300 | tail -8; echo "-…`
 
+## 2026-12-25 00:52 · turn d7953553
+
+**User**
+
+> its hopefully fixed now. now what is gcr?
+
+**Assistant**
+
+GCR is a GNOME library for handling keys, certificates and passphrase prompts. The name comes from "GNOME crypto", and it's a companion to GNOME Keyring. It has nothing to do with Google Container Registry, which shares the acronym.
+
+The part that matters here is `gcr-ssh-agent`, a small service it ships. An ssh agent holds your unlocked keys so `ssh` doesn't need the passphrase every time. GCR's version adds two things to the plain `ssh-agent`:
+
+- **It finds your keys itself:** it offers the key pairs in `~/.ssh` (those with a matching `.pub` file) without you running `ssh-add`.
+- **It can remember passphrases:** the first time a key is needed, it shows a desktop prompt and can save the passphrase in your GNOME login keyring. After that, the key unlocks along with the keyring.
+
+On your machine it runs as a systemd user service (`gcr-ssh-agent.socket`) and listens at `/run/user/1000/gcr/ssh`. `ssh` uses whichever agent `SSH_AUTH_SOCK` points to. You had four running: GCR, the oh-my-zsh one, Bitwarden's and GPG's. Only GCR's had any keys, and your shell was pointing at the oh-my-zsh one.
+
+The catch is that its passphrase prompt appears on the workstation's desktop. If you're connected remotely and the keyring is locked, for example after a reboot, `ssh` can seem to hang while the prompt waits on that screen.
+
+To check your fix, open a new terminal and run:
+```sh
+echo $SSH_AUTH_SOCK; ssh-add -l
+```
+You should see the `gcr/ssh` path and three keys.
+
