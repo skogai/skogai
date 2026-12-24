@@ -2119,3 +2119,60 @@ Once the checks are done, I'll delete only the clones that are fully on GitHub a
 - Bash: `S=/tmp/claude-1000/s/351757240256/scratchpad; echo "## ignored non-dependency files"; while read d; do [ -d $d ] || cont…`
 - Bash: `n=~/.config/containers/systemd/tmp/nextgen; git -C $n status --porcelain | wc -l; git -C $n ls-remote origin | grep -q "…`
 
+## 2026-12-24 22:05 · turn 0315227f
+
+**User**
+
+> <task-notification>
+> <task-id>bu64ydsws</task-id>
+> <tool-use-id>toolu_01LJeM3rzbpBBuJCdC6M3KvW</tool-use-id>
+> <output-file>/tmp/claude-1000/-home-skogix-skogai/a7d0074f-323b-44cf-8684-4b5f9f0c02ea/tasks/bu64ydsws.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Check each repo's branches still exist on its remote" completed (exit code 0)</summary>
+> </task-notification>
+
+**Assistant**
+
+The disk is down from 89% to 86%, with 35 GB free. I deleted 77 old clones, plus the `nextgen` clone and the three playground volumes.
+
+| Folder | Before | Now | Clones deleted |
+|---|---|---|---|
+| `~/.local/src` | 24 GB | 16 GB | 54 |
+| `~/Work` | 3.5 GB | 1.3 GB | 23 |
+
+Before deleting a clone, I checked that its branches were on GitHub and that it had no uncommitted files or stashes. Paths, remotes and commits are in `/home/skogix/.local/state/skogai/removed-clones-2026-12-24.tsv`, so you can re-clone any of them. Steer and Antigravity are still running, and the `~/dev` worktrees I checked still work. `~/Work` itself is now in sync with GitHub, which wasn't me.
+
+**What I kept**
+- **In live use:** `steer`, `argc-completions`, `llm-functions` and `skogai-runner` in `~/.local/src`, plus `~/Work/repos/mise-plugin`.
+- **Commits not found on the remote:** `argc-completions`, `mcphub`, `argc`, `cloudflare`, `auth`, `aichat`, `mise`, `skillshare` (both copies), `old-skogai/skogai` and `old-skogai/old-skogix`. Some may just be history that was rewritten on GitHub.
+- **No remote found:** `skogharness/skogharness` is gone from GitHub, and `journal`'s remote returned nothing. These may be the only copies.
+- **Uncommitted work:** mainly `auth` (26 files), `skogai-ui` (22) and `skogpunk` (9). A dozen or so others have a few small changes each.
+- **The rest of `~/Work`:** the main repo has three stashes, four clones have active worktrees, and three hold local logs or files. `repos/skogai` still has the half-finished merge.
+
+**To finish closing `~/Work`:**
+1. Move the `mise-plugin` link somewhere else.
+2. Go through the three stashes.
+3. Retire the worktrees.
+4. Remove the `~/Work` line from your mise config, which lists it as a repo to clone.
+
+I recommend these two deletions next, which free about 3 GB. Both are permanent:
+- **`old-secrets-backup-from-claude` (2.4 GB):** old Claude and Codex data, mostly from November 5. Eight files have names that suggest credentials, and I haven't opened them.
+- **`~/Work/repos/skogai` (the half-finished merge):** its commits are on GitHub, and you now work in `~/skogai`. I haven't compared its 881 staged files with that copy.
+
+Want me to permanently delete `~/.local/src/old-secrets-backup-from-claude` and `~/Work/repos/skogai`, including its uncommitted merge?
+
+**Actions**
+
+- Bash: `S=/tmp/claude-1000/s/351757240256/scratchpad; cut -d' ' -f1 $S/remote.out | sort | uniq -c; grep -v ^OK $S/remote.out | …`
+- ToolSearch: select:TaskStop
+- Bash: `S=/tmp/claude-1000/s/351757240256/scratchpad; cat > $S/f.sh <<'E'`
+- Bash: `bash -c 'cd ~/.local/src; for d in .[!.]* *; do [ -e "$d/.git" ] || echo "$d"; done' > /tmp/claude-1000/s/351757240256/s…`
+- Bash: `S=/tmp/claude-1000/s/351757240256/scratchpad; cat > $S/d.sh <<'E'`
+- TaskStop: btsjdkkfg
+- Bash: `S=/tmp/claude-1000/s/351757240256/scratchpad; cat > $S/cand.py <<'E'`
+- Bash: `cd ~/.local/src/old-secrets-backup-from-claude; (timeout 40 du -h -d2 . | sort -rh | head -12); find . -type f \( -name …`
+- Bash: `S=/tmp/claude-1000/s/351757240256/scratchpad; L=~/.local/state/skogai/removed-clones-2026-12-24.tsv; grep -vxE '\.local/…`
+- Bash: `rm -rf /home/skogix/.local/src/240615 /home/skogix/.local/src/agents /home/skogix/.local/src/arch /home/skogix/.local/sr…`
+- Bash: `rm -rf /home/skogix/Work/repos/aldervall-trail-hub /home/skogix/Work/repos/casino /home/skogix/Work/repos/cli /home/skog…`
+- Bash: `export XDG_RUNTIME_DIR=/run/user/$(id -u); L=~/.local/state/skogai/removed-clones-2026-12-24.tsv; sed -i '\#^/home/skogi…`
+
