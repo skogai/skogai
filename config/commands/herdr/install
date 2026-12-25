@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-# Install the herdr mod package from .skogai/src/herdr into the Herdr App home
-# effect: write
-set -euo pipefail
-src=$(git -C "$SKOGAI_MODULE_DIR" rev-parse --show-toplevel)/.skogai/src/herdr
-[[ -f $src/mise.toml ]] || {
-    echo "skogai herdr: no submodule at $src (run: git submodule update --init $src)" >&2; exit 1
-}
-exec mise -C "$src" run install "$@"

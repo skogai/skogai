@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # install only adds and reads the global config; check names what is missing.
-# effect: read
+# Run: bash .skogai/tests/skogai-repos.test.sh   (needs argc, jq)
 set -u
 
-mod=${SKOGAI_MODULE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}
+cmd=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/config/commands/skogai-repos
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/bin"
@@ -20,17 +20,17 @@ is() { # is <what> <got> <want>
   fi
 }
 
-"$mod/install" --dry-run >/dev/null
+"$cmd" install --dry-run >/dev/null
 is "install clones from the global config, skips dirty, passes flags on" "$(<"$LOG")" "-C $HOME bootstrap repos apply --skip-dirty --yes --dry-run"
-(FAKE_FAIL=1 "$mod/install" >/dev/null)
+(FAKE_FAIL=1 "$cmd" install >/dev/null)
 is "install fails when mise fails" $? 3
 
 export FAKE_STATUS='{"repos":[{"path":"/a","state":"current"},{"path":"/b","state":"dirty"}]}'
-out=$("$mod/check")
+out=$("$cmd" check)
 is "check passes with current and dirty checkouts" "$?:$out" "0:ok repos"
 export FAKE_STATUS='{"repos":[{"path":"/a","state":"current"},{"path":"/c","state":"missing"}]}'
-out=$("$mod/check")
+out=$("$cmd" check)
 is "check fails and names a missing one" "$?:$out" "1:FAIL repos: /c is missing"
-(FAKE_FAIL=1 "$mod/check" >/dev/null 2>&1)
+(FAKE_FAIL=1 "$cmd" check >/dev/null 2>&1)
 is "check fails when mise fails" $? 3
 exit "$fail"

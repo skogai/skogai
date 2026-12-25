@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
-# health.d/sync against a stub atuin: fresh, stale, unparseable, missing.
-# effect: read
+# skogai atuin health against a stub atuin: fresh, stale, unparseable, missing.
+# Run: bash .skogai/tests/skogai-atuin.test.sh   (needs argc)
 set -u
 
-check=${SKOGAI_MODULE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}/health.d/sync
+cmd=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/config/commands/skogai-atuin
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 failures=0 out="" rc=0
 
-# toolbox: a PATH dir with the basic tools the check uses, and no atuin.
+# toolbox: a PATH dir with the basic tools the check uses, and no atuin. argc may be a mise shim,
+# which would need mise, so link the real one.
 mkdir -p "$work/toolbox"
+argc=$(mise which argc 2>/dev/null) || argc=$(command -v argc)
+ln -s "$argc" "$work/toolbox/argc"
 for t in bash env sed head date cat; do ln -s "$(command -v "$t")" "$work/toolbox/$t"; done
 
 # case_ <status-output> <status-exit>: run the check with a stub atuin.
@@ -22,7 +25,7 @@ case_() {
   printf '#!/usr/bin/env bash\n[ "$1" = status ] || exit 99\ncat %q\nexit %s\n' "$d/out" "$2" >"$d/bin/atuin"
   chmod +x "$d/bin/atuin"
   rc=0
-  out=$(env PATH="$d/bin:$work/toolbox" "$check" 2>&1) || rc=$?
+  out=$(env PATH="$d/bin:$work/toolbox" "$cmd" health 2>&1) || rc=$?
 }
 
 # expect <name> <rc> <line>: exit code and one exact output line.
@@ -54,7 +57,7 @@ case_ "$(synced 1)" 2
 expect "status exit wins" 1 "FAIL atuin-sync: atuin status exited 2"
 
 rc=0
-out=$(env PATH="$work/toolbox" "$check" 2>&1) || rc=$?
+out=$(env PATH="$work/toolbox" "$cmd" health 2>&1) || rc=$?
 expect "atuin not on PATH" 1 "FAIL atuin-sync: atuin not found"
 
 exit "$failures"

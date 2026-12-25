@@ -1,1 +1,49 @@
-module
+#!/usr/bin/env bash
+# @describe Git repositories mise declares for this machine: Omarchy bar plugins, themes, configs and the hub
+#
+# The list is [bootstrap.repos] in ~/.config/mise: config.omarchy.toml for every Omarchy machine,
+# config.<env>.toml for one environment. A cloned plugin is not switched on; that is
+# ~/.config/omarchy/shell.json, one per machine.
+# @meta version 0.2.0
+# @meta binname skogai repos
+# @meta require-tools argc,mise,jq
+
+# shellcheck disable=SC2154 # argc_* are assigned by --argc-eval
+set -euo pipefail
+
+die() {
+    echo "skogai repos: $2" >&2
+    exit "$1"
+}
+
+# @cmd Clone the declared repositories that are missing; `skogai update` runs this
+#
+# It only adds: a checkout that exists is never pulled or changed, one with local changes is
+# skipped.
+# @meta effect write
+# @flag --dry-run    Show what would be cloned
+install() {
+    # From $HOME, so only the global mise config counts, not the current project's.
+    exec mise -C "$HOME" bootstrap repos apply --skip-dirty --yes "${argc_dry_run:+--dry-run}"
+}
+
+# @cmd Check that every declared repository is there; exit 1 if not
+# @meta effect read
+check() {
+    local out missing p
+    out=$(mise -C "$HOME" bootstrap repos status --json)
+    missing=$(jq -r '[.. | objects | select(.state? == "missing") | .path] | .[]' <<<"$out")
+    if [[ -n $missing ]]; then
+        while read -r p; do echo "FAIL repos: $p is missing"; done <<<"$missing"
+        exit 1
+    fi
+    echo "ok repos"
+}
+
+command -v argc >/dev/null || die 1 "argc not found on PATH (mise use -g argc)"
+# argc exits 1 when it rejects a command line; skogai's contract says 2.
+argc_code=$(argc --argc-eval "$0" "$@") || exit
+[[ $argc_code != "command cat >&2"*$'\nexit 1' ]] || argc_code=${argc_code%1}2
+# Without a command argc prints the help and exits 0; that is a usage error too.
+[ $# -gt 0 ] || argc_code="{ ${argc_code%exit 0}} >&2; exit 2"
+eval "$argc_code"

@@ -16,8 +16,8 @@
 set -euo pipefail
 
 die() {
-	echo "skogai mail: $2" >&2
-	exit "$1"
+    echo "skogai mail: $2" >&2
+    exit "$1"
 }
 
 # @cmd List messages, newest first; * marks unread
@@ -29,23 +29,23 @@ die() {
 # @option --limit=50 <N>         Most messages to show
 # @flag --json $SKOGAI_JSON      Print JSON
 inbox() {
-	local query res me here
-	query="limit=$(uri "$argc_limit")"
-	if [[ -z ${argc_all:-} ]]; then
-		me=$(agent)
-		here=$(repo)
-		query+="&agent=$(uri "$me")&repo=$(uri "$here")"
-	elif [[ -n ${argc_agent:-} ]]; then
-		query+="&agent=$(uri "$argc_agent")"
-	fi
-	[[ -z ${argc_unread:-} ]] || query+="&unread=1"
-	res=$(api GET "/api/inbox?$query")
-	if json; then
-		jq '.messages' <<<"$res"
-		return
-	fi
-	jq -r '.messages[] | [.id, (if .read_at then "-" else "*" end), .created_at[0:16], .to_addr, .from_addr, .subject] | @tsv' <<<"$res" |
-		printable | column -t -s $'\t'
+    local query res me here
+    query="limit=$(uri "$argc_limit")"
+    if [[ -z ${argc_all:-} ]]; then
+        me=$(agent)
+        here=$(repo)
+        query+="&agent=$(uri "$me")&repo=$(uri "$here")"
+    elif [[ -n ${argc_agent:-} ]]; then
+        query+="&agent=$(uri "$argc_agent")"
+    fi
+    [[ -z ${argc_unread:-} ]] || query+="&unread=1"
+    res=$(api GET "/api/inbox?$query")
+    if json; then
+        jq '.messages' <<<"$res"
+        return
+    fi
+    jq -r '.messages[] | [.id, (if .read_at then "-" else "*" end), .created_at[0:16], .to_addr, .from_addr, .subject] | @tsv' <<<"$res" |
+        printable | column -t -s $'\t'
 }
 
 # @cmd Print one message and mark it read
@@ -53,13 +53,13 @@ inbox() {
 # @flag --json $SKOGAI_JSON      Print JSON
 # @arg id! <ID>                  Message ID from inbox
 read_() {
-	local res
-	res=$(message "$argc_id")
-	if json; then
-		jq . <<<"$res"
-		return
-	fi
-	jq -r '"From:    \(if .from_name == "" then .from_addr else "\(.from_name) <\(.from_addr)>" end)
+    local res
+    res=$(message "$argc_id")
+    if json; then
+        jq . <<<"$res"
+        return
+    fi
+    jq -r '"From:    \(if .from_name == "" then .from_addr else "\(.from_name) <\(.from_addr)>" end)
 To:      \(.to_addr)
 Date:    \(.created_at)
 Subject: \(.subject)
@@ -76,11 +76,11 @@ Subject: \(.subject)
 # @arg subject! <SUBJECT>        Subject line
 # @arg text <TEXT>               Message (default: standard input)
 send() {
-	local me here text
-	me=$(agent)
-	here=$(repo)
-	text=$(body)
-	post "$me+$here" "$argc_to" "$argc_subject" "" "$text"
+    local me here text
+    me=$(agent)
+    here=$(repo)
+    text=$(body)
+    post "$me+$here" "$argc_to" "$argc_subject" "" "$text"
 }
 
 # @cmd Answer a message, from the mailbox it was sent to
@@ -90,15 +90,15 @@ send() {
 # @arg id! <ID>                  Message ID from inbox
 # @arg text <TEXT>               Message (default: standard input)
 reply() {
-	local msg me subject text
-	me=$(agent)
-	text=$(body)
-	msg=$(message "$argc_id")
-	[[ $(jq -r .agent <<<"$msg") == "$me" ]] ||
-		die 3 "message $argc_id was sent to $(jq -r .to_addr <<<"$msg"), not to $me"
-	subject=$(jq -r 'if .subject | test("^re:"; "i") then .subject else "Re: " + .subject end' <<<"$msg")
-	post "$(jq -r .to_addr <<<"$msg")" "$(jq -r .from_addr <<<"$msg")" "$subject" \
-		"$(jq -r .message_id <<<"$msg")" "$text"
+    local msg me subject text
+    me=$(agent)
+    text=$(body)
+    msg=$(message "$argc_id")
+    [[ $(jq -r .agent <<<"$msg") == "$me" ]] ||
+        die 3 "message $argc_id was sent to $(jq -r .to_addr <<<"$msg"), not to $me"
+    subject=$(jq -r 'if .subject | test("^re:"; "i") then .subject else "Re: " + .subject end' <<<"$msg")
+    post "$(jq -r .to_addr <<<"$msg")" "$(jq -r .from_addr <<<"$msg")" "$subject" \
+        "$(jq -r .message_id <<<"$msg")" "$text"
 }
 
 # --- helpers -----------------------------------------------------------------
@@ -107,8 +107,8 @@ reply() {
 
 # argc 1.25 does not apply a flag's $SKOGAI_JSON binding, so read the variable here too.
 json() {
-	local v=${argc_json:-${SKOGAI_JSON:-}}
-	[[ -n $v && $v != 0 && $v != false ]]
+    local v=${argc_json:-${SKOGAI_JSON:-}}
+    [[ -n $v && $v != 0 && $v != false ]]
 }
 
 uri() { jq -rn --arg v "$1" '$v | @uri'; }
@@ -117,71 +117,73 @@ uri() { jq -rn --arg v "$1" '$v | @uri'; }
 printable() { tr -d '\000-\010\013-\037\177'; }
 
 agent() {
-	local name=${argc_agent:-${SKOGAI_AGENT:-}}
-	[[ -n $name ]] || die 2 "no agent; set SKOGAI_AGENT or pass --agent"
-	printf '%s\n' "${name,,}"
+    local name=${argc_agent:-${SKOGAI_AGENT:-}}
+    [[ -n $name ]] || die 2 "no agent; set SKOGAI_AGENT or pass --agent"
+    printf '%s\n' "${name,,}"
 }
 
 repo() {
-	local name=${argc_repo:-} root
-	if [[ -z $name ]]; then
-		root=$(git rev-parse --show-toplevel 2>/dev/null) || die 2 "not in a git repo; pass --repo"
-		name=$(git config --get remote.origin.url) || name=$root
-		name=${name%/}
-		name=${name##*[/:]}
-		name=${name%.git}
-	fi
-	printf '%s\n' "${name,,}"
+    local name=${argc_repo:-} root
+    if [[ -z $name ]]; then
+        root=$(git rev-parse --show-toplevel 2>/dev/null) || die 2 "not in a git repo; pass --repo"
+        name=$(git config --get remote.origin.url) || name=$root
+        name=${name%/}
+        name=${name##*[/:]}
+        name=${name%.git}
+    fi
+    printf '%s\n' "${name,,}"
 }
 
 body() {
-	if [[ -n ${argc_text:-} ]]; then
-		printf '%s' "$argc_text"
-		return
-	fi
-	[[ ! -t 0 ]] || echo "skogai mail: type the message, then Ctrl-D" >&2
-	local text
-	text=$(cat)
-	[[ -n $text ]] || die 2 "the message is empty"
-	printf '%s' "$text"
+    if [[ -n ${argc_text:-} ]]; then
+        printf '%s' "$argc_text"
+        return
+    fi
+    [[ ! -t 0 ]] || echo "skogai mail: type the message, then Ctrl-D" >&2
+    local text
+    text=$(cat)
+    [[ -n $text ]] || die 2 "the message is empty"
+    printf '%s' "$text"
 }
 
 # api <method> <path> [json]: the response body, or exit 1 with the server's reason.
 api() {
-	local out status body=()
-	[[ $1 != POST ]] || body=(--data-binary @-)
-	[[ -n ${AGENTMAIL_TOKEN:-} ]] ||
-		die 1 "AGENTMAIL_TOKEN is not set; run it as: mise x --secrets AGENTMAIL_TOKEN -- skogai mail …"
-	# The token goes in through a pipe: arguments are visible to every process.
-	out=$(curl -sS --max-time 30 -X "$1" -H @<(printf 'Authorization: Bearer %s\n' "$AGENTMAIL_TOKEN") \
-		-H 'Content-Type: application/json' "${body[@]}" \
-		-w '\n%{http_code}' "${AGENTMAIL_URL%/}$2" <<<"${3:-}") || die 1 "cannot reach $AGENTMAIL_URL"
-	status=${out##*$'\n'}
-	out=${out%$'\n'*}
-	[[ $status == 2?? ]] ||
-		die 1 "$(jq -r '.error // empty' <<<"$out" 2>/dev/null || true) (HTTP $status)"
-	printf '%s\n' "$out"
+    local out status body=()
+    [[ $1 != POST ]] || body=(--data-binary @-)
+    [[ -n ${AGENTMAIL_TOKEN:-} ]] ||
+        die 1 "AGENTMAIL_TOKEN is not set; run it as: mise x --secrets AGENTMAIL_TOKEN -- skogai mail …"
+    # The token goes in through a pipe: arguments are visible to every process.
+    out=$(curl -sS --max-time 30 -X "$1" -H @<(printf 'Authorization: Bearer %s\n' "$AGENTMAIL_TOKEN") \
+        -H 'Content-Type: application/json' "${body[@]}" \
+        -w '\n%{http_code}' "${AGENTMAIL_URL%/}$2" <<<"${3:-}") || die 1 "cannot reach $AGENTMAIL_URL"
+    status=${out##*$'\n'}
+    out=${out%$'\n'*}
+    [[ $status == 2?? ]] ||
+        die 1 "$(jq -r '.error // empty' <<<"$out" 2>/dev/null || true) (HTTP $status)"
+    printf '%s\n' "$out"
 }
 
 message() {
-	[[ $1 =~ ^[0-9]+$ ]] || die 2 "not a message ID: $1"
-	api GET "/api/messages/$1"
+    [[ $1 =~ ^[0-9]+$ ]] || die 2 "not a message ID: $1"
+    api GET "/api/messages/$1"
 }
 
 post() { # post <from> <to> <subject> <in-reply-to> <text>
-	local res
-	res=$(api POST /api/send "$(jq -n --arg from "$1" --arg to "$2" --arg subject "$3" --arg irt "$4" --arg text "$5" \
-		'{$from, $to, $subject, $text} + (if $irt == "" then {} else {in_reply_to: $irt} end)')")
-	if json; then
-		jq . <<<"$res"
-	else
-		jq -r '"sent #\(.id) to \(.to)"' <<<"$res"
-		jq -r 'select(.receipt != "ok") | "the owner'\''s copy was not delivered: \(.receipt)"' <<<"$res" >&2
-	fi
+    local res
+    res=$(api POST /api/send "$(jq -n --arg from "$1" --arg to "$2" --arg subject "$3" --arg irt "$4" --arg text "$5" \
+        '{$from, $to, $subject, $text} + (if $irt == "" then {} else {in_reply_to: $irt} end)')")
+    if json; then
+        jq . <<<"$res"
+    else
+        jq -r '"sent #\(.id) to \(.to)"' <<<"$res"
+        jq -r 'select(.receipt != "ok") | "the owner'\''s copy was not delivered: \(.receipt)"' <<<"$res" >&2
+    fi
 }
 
 command -v argc >/dev/null || die 1 "argc not found on PATH (mise use -g argc)"
 # argc exits 1 when it rejects a command line; skogai's contract says 2.
 argc_code=$(argc --argc-eval "$0" "$@") || exit
 [[ $argc_code != "command cat >&2"*$'\nexit 1' ]] || argc_code=${argc_code%1}2
+# Without a command argc prints the help and exits 0; that is a usage error too.
+[ $# -gt 0 ] || argc_code="{ ${argc_code%exit 0}} >&2; exit 2"
 eval "$argc_code"

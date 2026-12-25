@@ -1,0 +1,14 @@
+cmd "herdr" help="Named agent terminals in Herdr, and the Herdr App mod package from the .skogai/src/herdr submodule" effect=write subcommand_required=#true {
+    long_help "Named agent terminals in Herdr, and the Herdr App mod package from the .skogai/src/herdr submodule\n\nherdr/panes.json lists the terminals; herdr/README.md says why their names matter."
+    cmd "up" help="Start the named agent terminals that are missing, and show each as a tab in the Herdr window" effect=write {
+        long_help "Start the named agent terminals that are missing, and show each as a tab in the Herdr window\n\nSafe to run again: a live agent is left alone. A pane whose agent is gone and that sits at a bare\nshell (what `hc --keep` leaves after a reboot) gets its command typed in again. Exit: 0 all up,\n1 one or more failed, 2 usage."
+        arg "[names]" var=#true help="Panes to start (default: every pane in panes.json)" {
+            complete run="skogai __complete argc --module herdr -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "panes" help="Show whether each named agent terminal is up; exit 1 if one is not" effect=read
+    cmd "install" help="Install the herdr mod package into the Herdr App home" effect=write {
+        long_help "Install the herdr mod package into the Herdr App home\n\nThe home is $HERDR_APP_HOME, ~/.config/herdr-app by default."
+    }
+    cmd "check" help="Check the herdr prefix mod with herdr-app" effect=read
+}

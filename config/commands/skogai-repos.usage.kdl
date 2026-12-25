@@ -1,0 +1,8 @@
+cmd "repos" help="Git repositories mise declares for this machine: Omarchy bar plugins, themes, configs and the hub" effect=write subcommand_required=#true {
+    long_help "Git repositories mise declares for this machine: Omarchy bar plugins, themes, configs and the hub\n\nThe list is [bootstrap.repos] in ~/.config/mise: config.omarchy.toml for every Omarchy machine,\nconfig.<env>.toml for one environment. A cloned plugin is not switched on; that is\n~/.config/omarchy/shell.json, one per machine."
+    cmd "install" help="Clone the declared repositories that are missing; `skogai update` runs this" effect=write {
+        long_help "Clone the declared repositories that are missing; `skogai update` runs this\n\nIt only adds: a checkout that exists is never pulled or changed, one with local changes is\nskipped."
+        flag "--dry-run" help="Show what would be cloned"
+    }
+    cmd "check" help="Check that every declared repository is there; exit 1 if not" effect=read
+}
