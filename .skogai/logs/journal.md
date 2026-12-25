@@ -3562,3 +3562,34 @@ The agentmail update is still waiting for your go-ahead. Do you want me to run i
 - Bash: `S=/tmp/claude-1000/s/450620869238/scratchpad; cd ~/skogai/.skogai/src/agentmail`
 - Bash: `cd ~/skogai; trail note --personal --title "Keep the current OmniRoute admin token for now; don't push to replace it" <<…`
 
+## 2026-12-25 07:32 · turn d9c3bd99
+
+**User**
+
+
+
+**Assistant**
+
+Your fnox move worked, and everything is now pushed.
+
+| What | Status |
+|---|---|
+| fnox secrets | The Git token and both OmniRoute keys load from the global config in every folder I tried. `~/fnox.toml` is gone. |
+| fnox backup | Your dotfiles only publish when you run a sync, so the move was saved only on this machine. I ran `mise dot sync`, and the copy in the private `skogai/.dotfiles` repo is identical to yours. |
+| agentmail | Your "gitignore" commit is pushed, and the checkout is back on `master`. |
+| Main repo | Pushed as `bcdd3fb`. It points to the new agentmail commit, and the OmniRoute guide now describes the global fnox config. |
+
+- **Use `--global` from now on:** plain `fnox set NAME` writes to a `fnox.toml` in whatever folder you're in. For these secrets, use `fnox set --global NAME`. The guide's commands now do this.
+- **Dotfiles sync is manual:** run `mise dot sync` after changing a secret, or the change stays on this machine. That sync also published your other saved dotfile edits, including the mise config with OmniRoute in it.
+- **Left alone:** the `cli` submodule has uncommitted changes that aren't mine.
+
+The mail safety net for `emil@skogsund.se` is still not built, so a message can still be lost if Gmail keeps refusing it.
+
+Do you want me to build it and test it on a spare `skogsund.se` address, leaving `emil@skogsund.se` as it is until you've seen the results?
+
+**Actions**
+
+- Bash: `ls -l ~/fnox.toml ~/.config/fnox/ 2>&1; echo "== global"; sed -E 's/(value *= *")[^"]{12,}/\1<enc>/' ~/.config/fnox/conf…`
+- Bash: `cd ~/skogai; python3 - <<'E'`
+- Bash: `cd ~; V=$(gh repo view skogai/.dotfiles --json visibility,url -q .visibility); echo "visibility $V"; mise dot sync --hel…`
+
