@@ -1,0 +1,12 @@
+[Unit]
+Description=Start the named agent terminals that are missing (skogai herdr up)
+
+[Service]
+Type=oneshot
+# The user manager's PATH differs from the shell's; skogai, agy and jq come from mise.
+Environment=PATH=%h/.local/bin:%h/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=%h/skogai
+ExecStart=%h/skogai/config/commands/skogai-herdr up
+TimeoutStartSec=120
+# Never take down a core or agent this run happened to start.
+KillMode=process

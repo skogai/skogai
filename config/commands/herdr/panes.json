@@ -1,0 +1,17 @@
+{
+  "space": "skogai",
+  "panes": [
+    {
+      "name": "skogai-orchestrator",
+      "cwd": "~/skogai",
+      "argv": ["claude"],
+      "task": "orchestrator.md"
+    },
+    {
+      "name": "skogai-recovery",
+      "cwd": "~/skogai",
+      "argv": ["agy"],
+      "labels": ["role=recovery"]
+    }
+  ]
+}

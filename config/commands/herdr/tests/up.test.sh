@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# up starts missing panes, revives bare shells, and leaves live agents and other programs alone.
+# effect: read
+set -u
+
+mod=${SKOGAI_MODULE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+export SKOGAI_MODULE_DIR=$mod SKOGAI_HERDR_PANES=$tmp/panes.json LOG=$tmp/log
+mkdir "$tmp/bin"
+cat >"$tmp/bin/hc" <<'S'
+#!/usr/bin/env bash
+echo "$*" >>"$LOG"
+case "$1 $2" in
+"get alive") echo '{"address":"t1","state":"live","status":{"app":"claude-code","state":"idle"}}' ;;
+"get shell") echo '{"address":"t2","state":"live","status":null,"foreground":{"name":"atuin","argv":["atuin","pty-proxy","--shell","/usr/bin/zsh"]}}' ;;
+"get other") echo '{"address":"t3","state":"live","status":null,"foreground":{"name":"vim","argv":["vim","x"]}}' ;;
+"get "*) exit 3 ;;
+"run "*) echo '{"address":"t4"}' ;;
+esac
+S
+printf '#!/usr/bin/env bash\nexit 1\n' >"$tmp/bin/herdr-app" # no window open
+chmod +x "$tmp/bin/"*
+PATH=$tmp/bin:$PATH
+jq -n '{space:"s",panes:[("alive","shell","other","gone")|{name:.,cwd:"~/x",argv:["agent"]}]}' >"$SKOGAI_HERDR_PANES"
+
+fail=0
+# check <what> <pane> <exit> <a line hc must get, or !verb it must not get>
+check() {
+  local rc=0 ok=1
+  : >"$LOG"
+  "$mod/up" "$2" >/dev/null 2>&1 || rc=$?
+  [[ $rc == "$3" ]] || ok=0
+  if [[ $4 == !* ]]; then
+    ! grep -qE "^(${4#!})" "$LOG" || ok=0
+  else
+    grep -qxF -- "$4" "$LOG" || ok=0
+  fi
+  if ((ok)); then echo "ok   $1"; else
+    echo "FAIL $1: exit $rc, hc got: $(tr '\n' ';' <"$LOG")"
+    fail=1
+  fi
+}
+check "live agent is left alone" alive 0 '!run|send'
+check "bare shell gets its agent back" shell 0 'send t2 agent'
+check "another program is left alone" other 1 '!run|send'
+check "missing pane is started" gone 0 "run --bg --json --keep --no-parent --name gone --cwd $HOME/x -- agent"
+check "unknown pane is refused" nope 2 '!run|send'
+exit "$fail"

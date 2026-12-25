@@ -1,0 +1,9 @@
+[Unit]
+Description=Bring back the named agent terminals after login or boot
+
+[Timer]
+# hc restores its kept terminals first; starting at once would race it.
+OnStartupSec=2min
+
+[Install]
+WantedBy=timers.target

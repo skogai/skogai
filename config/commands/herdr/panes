@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Show whether each named agent terminal in panes.json is up
+# effect: read
+#
+# Exit: 0 every pane runs its agent, 1 one or more do not.
+set -euo pipefail
+conf=${SKOGAI_HERDR_PANES:-$SKOGAI_MODULE_DIR/panes.json}
+rc=0
+while read -r n; do
+    if ! got=$(hc get "$n" 2>/dev/null) || [[ $(jq -r .state <<<"$got") != live ]]; then
+        state=missing rc=1
+    elif [[ -z $(jq -r '.status.app // empty' <<<"$got") ]]; then
+        state="no agent" rc=1
+    else
+        state=$(jq -r '"\(.status.state) \(.status.app) \(.address)"' <<<"$got")
+    fi
+    printf '%-24s %s\n' "$n" "$state"
+done < <(jq -r '.panes[].name' "$conf")
+((rc == 0)) || echo "start them with: skogai herdr up" >&2
+exit "$rc"

@@ -1,11 +1,35 @@
 # herdr
 
-Herdr App mod package (Skogix Terminals) from the `.skogai/src/herdr` submodule.
+Named agent terminals in Herdr, and the Herdr App mod package from the `.skogai/src/herdr` submodule.
 
 | verb | what |
 |---|---|
+| `skogai herdr up [NAME...]` | start the agents in `panes.json` that are missing, and show each as a named tab |
+| `skogai herdr panes` | is each named agent up; exits 1 if not |
 | `skogai herdr install` | run the submodule's `mise run install` into `$HERDR_APP_HOME` (default `~/.config/herdr-app`) |
 | `skogai herdr check` | run the submodule's `mise run check` (`herdr-app check` on the prefix mod) |
 
 The installer is idempotent and refuses to overwrite different files or
 conflicting keys. Try it elsewhere with `HERDR_APP_HOME="$(mktemp -d)" skogai herdr install`.
+
+## Named panes
+
+`panes.json` lists them: hc name, folder, command, and an optional first message
+file. The names matter, because Steer finds its agents by them:
+`skogai-orchestrator` gets every card reply, and `skogai-recovery` is its rescuer.
+
+`up` is safe to run again. It leaves a live agent alone, and types the command
+back in where a reboot left only a shell. The tabs go in the first local space
+named `skogai`; closing a tab ends its agent. With no window open the agents
+still start; run `up` again to show them.
+
+`units/skogai-herdr-up.timer` runs it two minutes after login or boot, once `hc`
+has restored its own terminals. Install it with:
+
+```sh
+systemctl --user enable --now ~/skogai/config/commands/herdr/units/skogai-herdr-up.timer
+systemctl --user link ~/skogai/config/commands/herdr/units/skogai-herdr-up.service
+```
+
+Neither agent is started with `--continue`: that would resume whichever session
+was last used in `~/skogai`, not the agent's own.

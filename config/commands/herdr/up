@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Start the named agent terminals in panes.json that are missing, and show each as a tab in the Herdr window
+# effect: write
+#
+# Usage: skogai herdr up [NAME...]   (default: every pane in panes.json)
+#
+# Safe to run again: a live agent is left alone. A pane whose agent is gone and
+# that sits at a bare shell (what `hc --keep` leaves after a reboot) gets its
+# command typed in again. Exit: 0 all up, 1 one or more failed, 2 usage.
+set -euo pipefail
+
+conf=${SKOGAI_HERDR_PANES:-$SKOGAI_MODULE_DIR/panes.json}
+die() {
+    echo "skogai herdr up: $2" >&2; exit "$1"
+}
+
+names=("$@")
+((${#names[@]})) || mapfile -t names < <(jq -r '.panes[].name' "$conf")
+for n in "${names[@]}"; do
+    jq -e --arg n "$n" 'any(.panes[]; .name == $n)' "$conf" >/dev/null || die 2 "no pane $n in $conf"
+done
+
+# The window is optional: hc keeps the agents running without it.
+window() { herdr-app ls 2>/dev/null; }
+space=$(jq -r .space "$conf")
+sid=$(window | jq -r --arg s "$space" 'first(.spaces[] | select(.name == $s and .machine == null) | .id) // empty' || true)
+
+# The tab that shows terminal $1, once the window has picked it up.
+tab_of() {
+    window | jq -r --arg t "$1" 'first(.spaces[].tabs[] | select(any(.terminals[]; .terminal == $t)) | "\(.id) \(first(.terminals[] | select(.terminal == $t)).pane)") // empty' || true
+}
+
+show() {
+    local name=$1 addr=$2 tab pane _
+    [[ -n $sid ]] || {
+        echo "$name: no local space \"$space\" in the window, left hidden" >&2; return 0
+    }
+    read -r tab pane < <(tab_of "$addr") || true
+    if [[ -z ${tab:-} ]]; then
+        hc label "$addr" "herdr.space=$sid" >/dev/null
+        for _ in {1..20}; do
+            read -r tab pane < <(tab_of "$addr") || true
+            [[ -z ${tab:-} ]] || break
+            sleep 0.25
+        done
+        [[ -n ${tab:-} ]] || {
+            echo "$name: running, but the window did not show it" >&2; return 0
+        }
+    fi
+    herdr-app "do" tab.rename --id "$tab" --name "$name" >/dev/null
+    herdr-app "do" pane.rename --pane "$pane" --name "$name" >/dev/null
+}
+
+rc=0
+for n in "${names[@]}"; do
+    p=$(jq -c --arg n "$n" '.panes[] | select(.name == $n)' "$conf")
+    cwd=$(jq -r .cwd <<<"$p")
+    cwd=${cwd/#\~/$HOME}
+    mapfile -t cmd < <(jq -r '.argv[]' <<<"$p")
+    task=$(jq -r '.task // empty' <<<"$p")
+    [[ -z $task ]] || cmd+=("$(<"$SKOGAI_MODULE_DIR/$task")")
+
+    if got=$(hc get "$n" 2>/dev/null) && [[ $(jq -r .state <<<"$got") == live ]]; then
+        addr=$(jq -r .address <<<"$got")
+        if [[ $(jq -r '.status.app // empty' <<<"$got") ]]; then
+            echo "$n: already up ($addr)"
+        else
+            fg=$(jq -r '.foreground | [.name, (.argv // [] | .[])] | join(" ")' <<<"$got")
+            if [[ $fg =~ (^|[/ ])(zsh|bash|fish|sh)$ ]]; then
+                printf -v line '%q ' "${cmd[@]}"
+                hc send "$addr" "${line% }" >/dev/null
+                echo "$n: restarted its agent in $addr"
+            else
+                echo "$n: $addr runs something else ($fg), left alone" >&2
+                rc=1
+            fi
+        fi
+    else
+        args=(--bg --json --keep --no-parent --name "$n" --cwd "$cwd")
+        while read -r l; do args+=(--label "$l"); done < <(jq -r '.labels[]?' <<<"$p")
+        if ! got=$(hc run "${args[@]}" -- "${cmd[@]}"); then
+            echo "$n: hc could not start it" >&2
+            rc=1
+            continue
+        fi
+        addr=$(jq -r .address <<<"$got")
+        echo "$n: started ($addr)"
+    fi
+    show "$n" "$addr"
+done
+exit "$rc"
