@@ -1,16 +1,8 @@
-- [ ] add forgejo git setup
-- [ ] implement basic atuin threads support
-- [ ] look over how much skillshare can be used
-- [ ] add lms server as a autostart
-- [ ] add lms server start to a autostart somewhere
-- [ ] mise; revisit decisions, one issue at a time (milestone "mise: revisit decisions (2026-12)", skogai2/config #2-#13; #2 upgrade first)
-- [~] mise; go over and make sure this is setup (plan: PROJECT.md):
-  - [~] mise; bootstrap (full fresh-machine run still untested)
-  - [~] test environment: `bin/testbox` (mise/testbox.md); adopt + dotfiles tested, packages/tools/services still need a podman run on a real machine
-  - [ ] mise; config
-  - [ ] mise; daemons
-  - [x] mise; dotfiles with origin and deeper knowledge of how it works (mise/dotfiles.md, mise/dotfiles-upstream.md)
-  - [x] mise; bundled into mise/ (2026-10-31)
-  - [ ] mise; env
-- [x] coverage; every `~/.config` entry decided, 2026-11-09 (mise/coverage.md)
-- [ ] mise; prune borderline tracked dotfiles — review whether needed or bloat (`mise/dotfiles-prune.md`)
+- [ ] forgejo client setup: `fj` login for git.skogai.se + SSH key loaded for the `upstream` remote (server runs since 2026-11-28)
+- [ ] skillshare; fix link warnings (`skillshare status`: claude target mismatch, missing source links)
+- [ ] mise; revisit decisions (skogai2/config): #4 dotfiles joined on main, workstation switched; laptop left (review files, then re-adopt: mise/layout.md), #7 confirm track + fnox, #12 leaked tokens (later), #13 leftovers; #5 decided, close it
+- [~] mise; bootstrap: testbox ran 2026-12-25 (dotfiles, pacman, 84/85 tools ok). Left: gh before repos, age key step, AUR helper, qmd trust block, user services (~/.config/skogai/mise/testbox.md)
+- [ ] mise; prune dotfiles: only `~/.profile` left (~/.config/skogai/mise/dotfiles-prune.md)
+- [ ] skogai CLI: manage `~/.claude/settings.json` from one shared base plus per-machine hooks (laptop lacks graft-hooks.cjs, hc-osc7577, agent-hub)
+- [ ] skogai CLI: `skogai herdr` / `skogai update` install and update herdr-app the same way on every machine
+- [ ] claude-mem: link MY-RULES.md from skogai/skogai (that repo is public: decide where it may live first)
