@@ -3614,3 +3614,46 @@ The mail safety net is still waiting for your decision. Do you want me to build 
 - Bash: `cd ~; V=$(gh repo view skogai/.dotfiles --json visibility,url -q .visibility); echo "visibility $V"; mise dot sync --hel…`
 - Bash: `cd ~/skogai; trail note --personal --title "Keep personal secrets in the global fnox config, and publish dotfiles by han…`
 
+## 2026-12-25 07:37 · turn 00a51b60
+
+**User**
+
+
+
+**Assistant**
+
+`skogai update` now installs the missing bar plugins through a new module, `skogai repos`. Everything of mine is committed, but not pushed, so the laptop doesn't have it yet.
+
+- **`skogai repos install`** clones any repository your mise config lists for that machine that is missing. `skogai update` runs it automatically. It never pulls or changes a checkout that already exists.
+- **`skogai repos check`** reports which ones are missing.
+
+The module's tests pass, and on the workstation the check finds nothing missing. I haven't run a real clone with it yet; the laptop's 8 plugins would be the first.
+
+**Commits**
+- `b4d867c` in `skogai/skogai`: the module, the todo list, and a memory note to always commit and to make machine changes through the CLI.
+- `247d46a` in `~/.config/skogai`: the dotfiles notes.
+- **Left alone:** the `cli` submodule change in `skogai/skogai` and `agents/instances/` in `~/.config/skogai`, because they aren't mine.
+
+**Before the laptop can use it**
+- **The push is public:** `skogai/skogai` is a public repo, and the push would include two automatic journal commits from another session. I read them and found no secrets, but they do mention your email address and the mail delivery gap.
+- **The laptop has to pull first:** `skogai update` doesn't pull `~/skogai` itself, so a new module only shows up after a `git pull`. That would be worth adding to the CLI.
+- **The update does more than plugins:** it also updates the `skogai` CLI, installs the hub's mise tools and runs `skogai herdr install`.
+- **Plugins start switched off:** you turn them on in the laptop's own `shell.json`.
+
+Do you want me to push `master` to the public `skogai/skogai` repo, including the two journal commits, then pull it on the laptop and run `skogai update` there through hc?
+
+**Actions**
+
+- Bash: `cd ~/.config/skogai; git diff mise/coverage.md tests/health-agents.test.sh | head -60; git status -s; echo "=== hub"; cd…`
+- Bash: `cd ~/skogai; skogai commands 2>&1 | head -40; ls -la .skogai/commands .skogai/tests .skogai/tasks; for f in .skogai/comm…` (failed)
+- Bash: `cd ~/.config/skogai && git add mise/{bootstrap,coverage,dotfiles-prune,layout,testbox}.md && git commit -q -m "mise: one…`
+- Bash: `cd ~/skogai; skogai update --dry-run 2>&1 | head -30; echo ----; cat config/commands/skogai-herdr | head -220; ls -R con…`
+- Bash: `cd ~/skogai/config/commands; ls -R herdr module.template atuin; cat herdr/install herdr/check herdr/README.md module.tem…`
+- Bash: `command -v herdr-app; ls -la "$(command -v herdr-app)"; herdr-app --version 2>&1 | head -2; hc --version; grep -n 'herdr…`
+- Bash: `cd ~/skogai/config/commands; mkdir -p repos/tests; ln -sfn module skogai-repos`
+- Bash: `cd ~/skogai/config/commands; cat > repos/tests/repos.test.sh <<'E'`
+- Bash: `cd ~/skogai/.skogai/memory; cat > always-commit.md <<'E'`
+- Bash: `cd ~/skogai; bash .skogai/tests/module.test.sh | grep -v '^ok'; rm -f /tmp/tmp.0wEIOc0XbG/spec.md 2>/dev/null`
+- Bash: `cd ~/skogai; git log -1 --format='%h %s'; git diff --stat -- config`
+- Bash: `cd ~/skogai; f=config/commands/repos/tests/repos.test.sh`
+
