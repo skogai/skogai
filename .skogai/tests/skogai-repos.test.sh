@@ -8,7 +8,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/bin"
 # shellcheck disable=SC2016 # the stub expands these when it runs
-printf '%s\n' '#!/usr/bin/env bash' 'echo "$*" >"$LOG"' '[[ -z ${FAKE_FAIL:-} ]] || exit 3' 'echo "${FAKE_STATUS:-}"' >"$tmp/bin/mise"
+printf '%s\n' '#!/usr/bin/env bash' 'echo "$# $*" >"$LOG"' '[[ -z ${FAKE_FAIL:-} ]] || exit 3' 'echo "${FAKE_STATUS:-}"' >"$tmp/bin/mise"
 chmod +x "$tmp/bin/mise"
 export PATH=$tmp/bin:$PATH LOG=$tmp/log
 
@@ -21,7 +21,9 @@ is() { # is <what> <got> <want>
 }
 
 "$cmd" install --dry-run >/dev/null
-is "install clones from the global config, skips dirty, passes flags on" "$(<"$LOG")" "-C $HOME bootstrap repos apply --skip-dirty --yes --dry-run"
+is "install clones from the global config, skips dirty, passes flags on" "$(<"$LOG")" "8 -C $HOME bootstrap repos apply --skip-dirty --yes --dry-run"
+"$cmd" install >/dev/null
+is "install without flags passes no empty argument" "$(<"$LOG")" "7 -C $HOME bootstrap repos apply --skip-dirty --yes"
 (FAKE_FAIL=1 "$cmd" install >/dev/null)
 is "install fails when mise fails" $? 3
 

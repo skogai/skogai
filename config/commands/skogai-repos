@@ -23,8 +23,10 @@ die() {
 # @meta effect write
 # @flag --dry-run    Show what would be cloned
 install() {
+    local flags=(--skip-dirty --yes)
+    [[ -z ${argc_dry_run:-} ]] || flags+=(--dry-run)
     # From $HOME, so only the global mise config counts, not the current project's.
-    exec mise -C "$HOME" bootstrap repos apply --skip-dirty --yes "${argc_dry_run:+--dry-run}"
+    exec mise -C "$HOME" bootstrap repos apply "${flags[@]}"
 }
 
 # @cmd Check that every declared repository is there; exit 1 if not
