@@ -4,14 +4,20 @@ Guidance for coding agents (Claude Code, Codex) working in this repository. `CLA
 
 ## What this repo is
 
-`skogai/skogai` is the root/hub repo for the SkogAI setup (`$SKOGAI` = `/home/skogix/skogai`). It holds almost no code of its own yet. It is being rebuilt from a minimal base, so treat everything as early-stage and add things only when asked.
+`skogai/skogai` is the root/hub repo for the SkogAI setup (`$SKOGAI` = `/home/skogix/skogai`). It holds config, docs, agent context and the hub's own `skogai` commands; larger code lives in the submodules under `.skogai/src/`. It is being rebuilt from a minimal base, so treat everything as early-stage and add things only when asked. The repo is public.
 
 ## Layout and conventions
 
-- Repo-specific material lives under `.skogai/`, not the repo root:
+- `config/commands/`: the hub's `skogai` commands. `skogai-<name>` is either a script or a link that runs the module folder `<name>/`, where each executable is a verb. Make one with `skogai module new <name>`; list all with `skogai commands`.
+- `PROJECT.md` is the goal and `DECISIONS.md` the settled choices; read the latter before proposing an alternative.
+- Other repo-specific material lives under `.skogai/`, not the repo root:
   - `.skogai/config/`: tool config. `.skogai/config/mise.toml` is the real mise config.
   - `.skogai/docs/`: docs (e.g. `docs/research/lod.md`). Keep using this location instead of adding a top-level `docs/`.
   - `.skogai/src/`: upstream and component sources as git submodules (see `.gitmodules`); `agentmail` is the `agent+repo@skogai.se` mail Worker, see its `AGENTS.md`.
+  - `.skogai/memory/`: agent memory, indexed by its `MEMORY.md`. `.skogai/knowledge/user/`: notes on the owner, their projects and topics.
+  - `.skogai/rules/` and `.skogai/skills`: absolute links into `~/.config/skillshare`, so they dangle on a machine without it. Claude Code does not load `.skogai/rules/` by itself; read the rule whose name matches the work.
+  - `.skogai/todo.list`: open to-dos for the whole setup.
+  - `.skogai/logs/journal.md`: session replies, committed automatically by the `skogai-events` plugin. Pushing `master` publishes them, so check unpushed journal commits first and never put a secret in a reply.
 - mise only reads `.skogai/config/mise.toml` when `MISE_DEFAULT_CONFIG_FILENAME=.skogai/config/mise.toml` is already in the environment before mise starts. On this machine it is set in `~/.config/environment.d/50-skogai-mise.conf` (needs a re-login). The same line in the root `mise.toml` `[env]` only reaches child processes, not mise's own config discovery. Put tool/task/deps changes in `.skogai/config/mise.toml`, not the root `mise.toml`.
 - Tasks for agents carry the tag `agent` (our own convention; mise gives tags no meaning). Find them with `mise tasks ls --tag agent --json`, run them with `mise run --tag agent`.
 - `.claude/settings.json` has a `SessionStart` hook that writes `eval "$(mise hook-env -s zsh)"` to `$CLAUDE_ENV_FILE`, so Claude Code's Bash commands get the project's mise tools and `[env]`.
@@ -25,6 +31,8 @@ Use `hc` (herdr-core) for slow commands, sub-agents and waiting, never `sleep` o
 
 ```sh
 mise config ls                      # verify .skogai/config/mise.toml is listed
+skogai doctor                       # check paths, tools, submodules and secrets
+skogai <module> test                # a module's tests; script tests are .skogai/tests/*.test.sh
 mise deps                           # [experimental] runs [deps]; git-submodule auto-inits submodules
 ```
 
@@ -32,7 +40,7 @@ mise deps                           # [experimental] runs [deps]; git-submodule 
 
 ## Direction
 
-The goal is a `skogai` program installed through mise's `packslip:` backend, with completions from its usage spec; see `PROJECT.md`. Context and docs for agents follow the plan in `.skogai/docs/research/lod.md`: keep context files short and hand-written with only facts an agent can't work out itself, route at most one level deep, and generate symbol outlines instead of writing them by hand.
+The goal is a `skogai` program installed through mise's `packslip:` backend, with completions from its usage spec; see `PROJECT.md`. Its source is `.skogai/src/cli`. For now the global `~/.config/mise/config.toml` installs it; the line in the hub config is commented out. Context and docs for agents follow the plan in `.skogai/docs/research/lod.md`: keep context files short and hand-written with only facts an agent can't work out itself, route at most one level deep, and generate symbol outlines instead of writing them by hand.
 
 ## Agent skills
 
