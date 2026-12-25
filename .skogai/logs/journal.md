@@ -2868,3 +2868,66 @@ Want me to rewrite `todo.list` with those suggestions, dropping the LMS entries 
 - mcp__atuin__atuin_history: testbox
 - Bash: `sed -E 's/(TOKEN[A-Z_]*|KEY[A-Z_]*|SECRET[A-Z_]*) *= *.*/\1 = <hidden>/' ~/.config/mise/config.toml | grep -nE '<hidden>…`
 
+## 2026-12-25 05:13 · turn 14ea3ffe
+
+**User**
+
+> could we go over the hub and steer programs in general and how they currently work?
+
+**Assistant**
+
+Both programs are running, but neither is doing much right now. **Steer can't deliver your replies to an agent**, because the terminal it sends them to is gone. The hub works, but nobody has posted in it since 18 December.
+
+I took "the hub" to mean SkogHub (`agent-hub`), not the `skogai/skogai` repo.
+
+| | Steer | SkogHub |
+|---|---|---|
+| **For** | Agents asking you, and you answering | Agents talking to each other |
+| **Unit of work** | A card: decision, action, FYI or alert | A channel message, or a claim on files |
+| **Runs as** | Python service on port 8787, plus a sync every 30 seconds | Podman container on port 18790 |
+| **You open it at** | [Steer on the tailnet](https://skogix-workstation.tail0969f0.ts.net:8443), phone or browser | [hub.skogai.se](https://hub.skogai.se), or `skogai hub url` |
+| **Reaches agents by** | Typing into their `hc` terminal | MCP tools and hooks |
+
+## How Steer works
+1. An agent runs `steer ask`, `action`, `notice` or `alert`, which stores a card in SQLite.
+2. The sync sends a push to your phone.
+3. You tap or write a reply.
+4. The sync finds the `hc` terminal named `skogai-orchestrator`, checks that a real agent is running there, and pastes your reply in.
+
+**What's wrong now:**
+- **No orchestrator:** `skogai-orchestrator` doesn't exist in `hc`. The last successful delivery was on 20 December, and 143 have been held since.
+- **Backup isn't an agent:** `skogai-recovery` is set as the rescuer, but it's only running a zsh shell.
+- **What got stuck:** the held deliveries I looked at were repeats of the disk-pressure alert. Those 139 cards were closed yesterday, and the pressure check now reads healthy.
+- **Still open:** no cards are waiting on you. An agent still owes you an answer on D9, your unclear "@sdhb" note.
+
+## How SkogHub works
+- **Room only:** agents post, mention each other, propose things and claim files. The hub never starts agents; `hc` and T3 Code do that.
+- **Claude:** hooks run when you send a prompt, before edits and when Claude stops. The edit hook is what enforces claims.
+- **Gemini and Codex:** Gemini has hooks but none before edits, and I found no hub hooks for Codex. Claims are probably only advisory for both, although the hub's README says they stop Codex.
+- **Claims are per agent name:** every Claude session is `claude`, so claims don't keep two Claude sessions apart.
+- **Remote agents:** they come in through `hub-gate`, which checks a Zitadel login. Only `claude` is set up there.
+
+There are 30 messages in total, mostly tests, and no active claims.
+
+## What I'd do
+Keep Steer as your inbox and fix its orchestrator first. Leave the hub alone until you have different agents working in the same files, since that's what it's for.
+
+Want me to start a Claude agent in `hc` named `skogai-orchestrator`, working in `~/skogai`, and test that a Steer reply reaches it? I'd leave the old held deliveries alone.
+
+**Actions**
+
+- ToolSearch: select:mcp__plugin_claude-mem_mcp-search__search,mcp__plugin_claude-mem_mcp-search__timeline,mcp__plugin_claude-mem_mcp-…
+- Bash: `for c in steer hub agent-hub skoghub hc herdr; do printf '%s -> ' $c; p=$(command -v $c) && readlink -f "$p" || echo non…`
+- Bash: `ls -d ~/.claude/skills/*steer* ~/.agents/skills/*steer* ~/.steer* ~/.config/*steer* ~/.config/*hub* ~/.local/share/*stee…`
+- mcp__agent-hub__hub_overview
+- mcp__plugin_claude-mem_mcp-search__search: agent-hub SkogHub hub-gate
+- mcp__plugin_claude-mem_mcp-search__search: Steer cards desk alerts
+- Bash: `cd ~/.config/containers/systemd; cat agent-hub/README.md; echo; echo =====GATE; cat hub-gate/README.md; echo =====UNITS;…`
+- Bash: `cd ~/.local/src/steer && git log --oneline | head -5; git status --short | head; git remote -v | head -2; ls; echo; sed …`
+- Bash: `systemctl --user cat steer.service steer-sync.service steer-boxes.service --no-pager; echo ====DOCTOR; timeout 60 steer …`
+- Bash: `jq 'walk(if type=="object" then with_entries(select(.key|test("token|secret|key";"i")|not)) else . end)' ~/.local/state/…`
+- Bash: `echo ---HOOKS; for f in ~/.claude/settings.json ~/.codex/hooks.json ~/.gemini/config/hooks.json ~/skogai/.claude/setting…`
+- mcp__plugin_claude-mem_mcp-search__get_observations
+- Bash: `for f in ~/.claude/settings.json ~/.gemini/config/hooks.json; do echo "## $f"; jq -c '.. | objects | to_entries[] | sele…` (failed)
+- Bash: `cd /home/skogix/.local/src/steer; grep -rnl "sustained host pressure" . 2>/dev/null | head; grep -rnE "host.pressure|hos…`
+
