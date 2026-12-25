@@ -1,28 +1,65 @@
-cmd decisions help="Manage decision records (ADRs) in a repo's .skogai/knowledge/decisions" effect=read {
-    flag "--json" help="Structured output (also when SKOGAI_JSON is set)"
-    cmd ls help="List decisions from their frontmatter" effect=read {
-        flag "--status <status>" help="Only this status"
-        flag "--concern <concern>" help="Only decisions with this concern"
+cmd "decisions" help="Manage decision records (ADRs) in a repo's .skogai/knowledge/decisions" effect=write subcommand_required=#true {
+    long_help "Manage decision records (ADRs) in a repo's .skogai/knowledge/decisions\n\nRecords are managed through their frontmatter. Settings and template are looked up per layer in\n<layer>/decisions/, nearest wins: $SKOGAI_LOCAL_DIR, $SKOGAI_CONFIG_DIR, $SKOGAI_SYSTEM_DIR, then\nthe base beside this script.\n\nExit: 0 ok (check verdicts included), 1 tool error, 2 usage, 3 --strict check failure, 4 write failure."
+    flag "--json" env="SKOGAI_JSON" help="Structured output"
+    cmd "ls" help="List decisions from their frontmatter" effect=read {
+        flag "--status" help="Only this status" {
+            arg "<status>" {
+                complete run="skogai __complete argc --module decisions -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "--concern" help="Only decisions with this concern" {
+            arg "<concern>" {
+                complete run="skogai __complete argc --module decisions -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
     }
-    cmd show help="Print one decision" effect=read {
-        arg "<name>" help="File name without .md"
+    cmd "show" help="Print one decision" effect=read {
+        arg "<name>" help="File name without .md" {
+            complete run="skogai __complete argc --module decisions -- {{ words | shell_join }}" descriptions=#true
+        }
     }
-    cmd check help="Check frontmatter, statuses and supersede links (exit 0 with the verdict; --strict exits 3 on failures)" effect=read {
+    cmd "check" help="Check frontmatter, statuses and supersede links (exit 0 with the verdict; --strict exits 3)" effect=read {
         flag "--strict" help="Exit 3 when a check fails"
     }
-    cmd config help="Print the merged settings and which layers they came from" effect=read
-    cmd new help="Create a decision from the template" effect=write {
-        arg "<name>" help="kebab-case imperative phrase, e.g. install-mise-from-pacman"
-        flag "--title <title>" help="Heading (default: from the name)"
-        flag "--status <status>" help="Initial status (default from config)"
-        flag "--decider <decider>" var=#true help="Who decided (repeatable; default $SKOGAI_AGENT or $USER)"
-        flag "--concern <concern>" var=#true help="Concern it belongs to (repeatable)"
-        flag "--date <date>" help="YYYY-MM-DD (default: today)"
+    cmd "config" help="Print the merged settings and which layers they came from" effect=read
+    cmd "new" help="Create a decision from the template" effect=write {
+        flag "--title" help="Heading (default: from the name)" {
+            arg "<title>" {
+                complete type="none"
+            }
+        }
+        flag "--status" help="Initial status (default from config)" {
+            arg "<status>" {
+                complete run="skogai __complete argc --module decisions -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "--decider" var=#true help="Who decided (default: $SKOGAI_AGENT or $USER)" {
+            arg "<decider>" {
+                complete type="none"
+            }
+        }
+        flag "--concern" var=#true help="Concern it belongs to" {
+            arg "<concern>" {
+                complete run="skogai __complete argc --module decisions -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "--date" help="Date decided (default: today)" {
+            arg "<yyyy-mm-dd>" {
+                complete type="none"
+            }
+        }
         flag "--dry-run" help="Print the record instead of writing it"
+        arg "<name>" help="kebab-case imperative phrase, e.g. install-mise-from-pacman" {
+            complete type="none"
+        }
     }
-    cmd supersede help="Mark <old> superseded by <new>, links on both sides" effect=write {
-        arg "<old>" help="The decision being replaced"
-        arg "<new>" help="The decision replacing it"
+    cmd "supersede" help="Mark <old> superseded by <new>, links on both sides" effect=write {
         flag "--dry-run" help="Print the changes instead of writing them"
+        arg "<old>" help="The decision being replaced" {
+            complete run="skogai __complete argc --module decisions -- {{ words | shell_join }}" descriptions=#true
+        }
+        arg "<new>" help="The decision replacing it" {
+            complete run="skogai __complete argc --module decisions -- {{ words | shell_join }}" descriptions=#true
+        }
     }
 }
