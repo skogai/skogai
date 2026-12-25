@@ -10,3 +10,4 @@
 - [Spirit, not template](skogai-spirit-not-template.md) — old routing/runner docs give the why; never port their mechanisms
 - [Podman remote connections](podman-remote-connections.md) — laptop → workstation/skogix-1080 podman connections, mldsa known_hosts + agent gotchas
 - [Owner mail must arrive](owner-mail-must-arrive.md) — personal skogsund.se mail to Gmail outranks all other mail goals; count by messageId, not log rows
+- [Podman repo: workstation only](podman-repo-workstation-only.md) — other machines in its docs are not live right now

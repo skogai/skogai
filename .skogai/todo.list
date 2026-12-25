@@ -1,8 +1,8 @@
 - [ ] forgejo client setup: `fj` login for git.skogai.se + SSH key loaded for the `upstream` remote (server runs since 2026-11-28)
 - [ ] skillshare; fix link warnings (`skillshare status`: claude target mismatch, missing source links)
-- [ ] mise; revisit decisions (skogai2/config): #4 dotfiles joined on main, workstation switched; laptop left (review files, then re-adopt: mise/layout.md), #7 confirm track + fnox, #12 leaked tokens (later), #13 leftovers; #5 decided, close it
+- [ ] mise; revisit decisions (skogai2/config): #4 done (both machines on main), close it, #7 confirm track + fnox, #12 leaked tokens (later), #13 leftovers; #5 decided, close it
 - [~] mise; bootstrap: testbox ran 2026-12-25 (dotfiles, pacman, 84/85 tools ok). Left: gh before repos, age key step, AUR helper, qmd trust block, user services (~/.config/skogai/mise/testbox.md)
 - [ ] mise; prune dotfiles: only `~/.profile` left (~/.config/skogai/mise/dotfiles-prune.md)
 - [ ] skogai CLI: manage `~/.claude/settings.json` from one shared base plus per-machine hooks (laptop lacks graft-hooks.cjs, hc-osc7577, agent-hub)
 - [ ] skogai CLI: `skogai herdr` / `skogai update` install and update herdr-app the same way on every machine
-- [ ] claude-mem: link MY-RULES.md from skogai/skogai (that repo is public: decide where it may live first)
+- [ ] laptop: run `mise bootstrap` for the new plugins, tools and packages (check the plan first)
