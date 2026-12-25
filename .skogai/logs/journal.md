@@ -3093,3 +3093,17 @@ Do you want me to publish the workstation's current dotfiles to its own branch (
 - Bash: `cd /tmp/claude-1000/s/384260353706/scratchpad; sed -n 1450,1467p run4.txt | cut -c1-400; B=testbox-20261225-052253; podm…`
 - Bash: `podman stop -t 5 testbox-20261225-052253 >/dev/null; cd ~/.config/skogai && cat >> mise/testbox.md <<'E'`
 
+## 2026-12-25 05:37 · turn 0a4945e4
+
+**User**
+
+
+
+**Assistant**
+
+The test containers and their temp files are gone. The image (`localhost/skogai-testbox`) is still there, so the next testbox run will start faster.
+
+The dotfiles are still unpublished, so the `workstation` branch on GitHub is still the broken version. Publishing would push the local checkpoints saved since Dec 18, including tonight's cleanup. It doesn't touch `main` or the laptop.
+
+Do you want me to publish the workstation's current dotfiles to its own branch (`workstation` in `skogai/.dotfiles`)?
+
