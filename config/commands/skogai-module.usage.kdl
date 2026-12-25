@@ -1,5 +1,0 @@
-cmd module help="Make a module: a folder of executables run as skogai <name> <verb>" {
-    cmd new help="Copy module.template/ to <name>/ (or keep a dropped-in <name>/) and link skogai-<name>" effect=write {
-        arg "<NAME>"
-    }
-}
