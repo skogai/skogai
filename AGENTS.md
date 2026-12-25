@@ -8,7 +8,7 @@ Guidance for coding agents (Claude Code, Codex) working in this repository. `CLA
 
 ## Layout and conventions
 
-- `config/commands/`: the hub's `skogai` commands. `skogai-<name>` is either a script or a link that runs the module folder `<name>/`, where each executable is a verb. Make one with `skogai module new <name>`; list all with `skogai commands`.
+- `config/commands/`: the hub's `skogai` commands. A module is one argc script, `skogai-<name>`, with a generated `.usage.kdl` and any data in `<name>/`. Use the `skogai-modules` skill to make or change one (`skogai module new`, `kdl --write`, `check`); list all with `skogai commands`.
 - `PROJECT.md` is the goal and `.skogai/knowledge/decisions/` the settled choices, one file each; run `skogai decisions ls` before proposing an alternative.
 - Other repo-specific material lives under `.skogai/`, not the repo root:
   - `.skogai/config/`: tool config. `.skogai/config/mise.toml` is the real mise config.
@@ -32,7 +32,8 @@ Use `hc` (herdr-core) for slow commands, sub-agents and waiting, never `sleep` o
 ```sh
 mise config ls                      # verify .skogai/config/mise.toml is listed
 skogai doctor                       # check paths, tools, submodules and secrets
-skogai <module> test                # a module's tests; script tests are .skogai/tests/*.test.sh
+bash .skogai/tests/skogai-<name>.test.sh  # one module's tests
+skogai module check                 # tags, exit codes and usage sidecars of every module
 mise deps                           # [experimental] runs [deps]; git-submodule auto-inits submodules
 ```
 

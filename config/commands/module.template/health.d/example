@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-# {{name}}-example: a stand-in check; replace it with a real one.
-# effect: read
-set -u
-
-echo "ok {{name}}-example"

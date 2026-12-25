@@ -1,0 +1,4 @@
+cmd "atuin" help="Shell history across machines: health checks" effect=read subcommand_required=#true {
+    long_help "Shell history across machines: health checks\n\nKnowledge about atuin itself (setup, gotchas) stays on the config repo's page for it,\n~/.config/skogai/shell/atuin.md."
+    cmd "health" help="Check that history synced lately: `ok|FAIL <check>[: detail]` lines, exit 1 if one failed" effect=read
+}

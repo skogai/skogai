@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # up starts missing panes, revives bare shells, and leaves live agents and other programs alone.
-# effect: read
+# Run: bash .skogai/tests/skogai-herdr.test.sh   (needs argc, jq)
 set -u
 
-mod=${SKOGAI_MODULE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}
+cmd=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/config/commands/skogai-herdr
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-export SKOGAI_MODULE_DIR=$mod SKOGAI_HERDR_PANES=$tmp/panes.json LOG=$tmp/log
+export SKOGAI_HERDR_PANES=$tmp/panes.json LOG=$tmp/log
 mkdir "$tmp/bin"
 cat >"$tmp/bin/hc" <<'S'
 #!/usr/bin/env bash
@@ -29,7 +29,7 @@ fail=0
 check() {
   local rc=0 ok=1
   : >"$LOG"
-  "$mod/up" "$2" >/dev/null 2>&1 || rc=$?
+  "$cmd" up "$2" >/dev/null 2>&1 || rc=$?
   [[ $rc == "$3" ]] || ok=0
   if [[ $4 == !* ]]; then
     ! grep -qE "^(${4#!})" "$LOG" || ok=0

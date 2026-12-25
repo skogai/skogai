@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-# Clone the repositories mise declares for this machine that are missing
-# effect: write
-set -euo pipefail
-# From $HOME, so only the global mise config counts, not the current project's.
-exec mise -C "$HOME" bootstrap repos apply --skip-dirty --yes "$@"
