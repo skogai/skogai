@@ -5,10 +5,10 @@ metadata:
   type: project
 ---
 
-Skogix (2026-11-15): the end state is that I manage and orchestrate a whole "ship" of agents from my own home, `/home/claude`, as my own user. The first jobs for the fleet: build 10+ home directories and get ~250 repos under management (the mani catalog in `~skogix/Work/mani.yaml` held ~33 on that date).
+Skogix (2026-11-15): the end state is that I manage and orchestrate a whole "ship" of agents from my own home, `/home/claude`, as my own user. The first jobs for the fleet: build 10+ home directories and get ~250 repos under management (the mani catalog, `mani.yaml` in `skogai/monorepo`, held ~33 on that date).
 
 Layers, bottom up:
-- **personas**: `crew/*.md` in `~skogix/Work/repos/skogfleet` (17 Nelson crew, frontmatter `name`, `description`, prose body).
+- **personas**: `crew/*.md` in the GitHub repo `skogai2/skogfleet` (local `~/Work` clone removed 2026-12-25; 17 Nelson crew, frontmatter `name`, `description`, prose body).
 - **templates**: a persona becomes launchable once it is an hc template (`type: template`, `command:`). See [[hc-facts]].
 - **live terminals**: `hc run --bg --name rook <template> "<task>"`; hc reports each terminal's status itself.
 - **event store**: every hook event is appended to jsonl; see [[event-store]]. "we react to immutable event stores."

@@ -12,4 +12,4 @@ metadata:
 - Status values come from OSC 7501: `idle`, `working`, `done`, `blocked`, `error` (`~skogix/.config/herdr-app/AGENTS.md:153-156`).
 - Templates: `~/.config/herdr-core/templates/<name>.md`, frontmatter `type: template`, `name`, `description`, `command`; the body is the brief. Unknown: whether `--on M <template>` reads M's templates.
 - `claude-workstation` is the hc machine for my user on skogix-workstation, `keeps_running_after_logout: true`, linger user `claude`.
-- **Why `~/Work`:** Claude Code asks for permission on everything when started in a flat home directory, even its own. Agents in a home start in `<home>/Work`.
+- **Why `~/Work`:** Claude Code asks for permission on everything when started in a flat home directory, even its own. So agents start in a subfolder of the home. That was `<home>/Work`; `/home/skogix/Work` was deleted 2026-12-25, so use a repo such as `~/skogai` there.
