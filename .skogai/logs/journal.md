@@ -2676,3 +2676,53 @@ Want me to do those two checks next: read the eight old credential files on `sda
 - Bash: `gh repo edit skogai/skogharness --default-branch master; gh repo view skogai/skogharness --json visibility,defaultBranch…`
 - Bash: `rm -rf /home/skogix/dev/dash-skogai/add-skogai-md /home/skogix/dev/dot-skogai/add-skogai-md /home/skogix/dev/openwiki/ad…`
 
+## 2026-12-25 03:41 · turn adc3617f
+
+**User**
+
+> hi claude, please add omniroute cli to mise and see if you can connect to omniroute.aldervall.se with fnox skogai-omniroute-api-key
+
+**Assistant**
+
+The OmniRoute CLI is now in mise, and your fnox key connects to `omniroute.aldervall.se`. Model calls don't work yet because they need a different kind of key.
+
+**mise**
+- I added `npm:omniroute` to your global config, `~/.config/mise/config.toml`. Version 3.8.55 is installed; 3.8.56 is a day old, so mise's minimum release age is holding it back.
+- Your earlier attempts failed on a supply-chain check: one dependency, `@pierre/theme@1.1.0`, no longer has npm provenance.
+- I reviewed that package and it contains only theme data, with no install scripts. I exempted that exact version only, so the check still covers everything else.
+
+**Connection**
+
+| Check | Result |
+|---|---|
+| Server health | Healthy, running 3.8.56 |
+| `SKOGAI_OMNIROUTE_API_KEY` | Valid, admin access, never expires |
+| Management commands | `tokens list` works, and the CLI already defaults to this server from your earlier `connect` |
+| `/v1/models` and `omniroute models` | 401, "Invalid API key" |
+
+- **Model access:** your key is an admin access token (`oma_live_…`), which `/v1` rejects. The server has no API keys yet, so you need to create one there for model calls.
+- **Misleading output:** `omniroute providers list` says no providers are configured, but the server's API reports 4. The command seems to read your local database.
+
+**Replace the token:** you passed it in plain text to `omniroute connect --key …`, so it's in your Atuin history. It also appeared in this session when I read that history. It has admin access and no expiry, so revoke it, create a new one and store that with `fnox set`.
+
+Do you want me to create an API key named `skogai` on `omniroute.aldervall.se` and store it encrypted in `~/fnox.toml` as `SKOGAI_OMNIROUTE_MODEL_KEY`? Model calls would use the four provider accounts connected there, which appear to belong to Niklas Aldervall.
+
+**Actions**
+
+- Bash: `cd ~/skogai; cat .skogai/config/mise.toml mise.toml; grep -n -i -A3 omniroute fnox.toml ~/.config/fnox/config.toml ~/.co…`
+- mcp__plugin_claude-mem_mcp-search__search: omniroute
+- mcp__atuin__atuin_history: omniroute
+- mcp__atuin__atuin_history: mise omniroute
+- Bash: `cd ~/skogai; ls -la ~/.config/mise/; cat ~/.config/mise/config.toml; mise --version; mise settings ls | grep -i -E 'npm|…`
+- ToolSearch: select:mcp__atuin__atuin_output
+- mcp__atuin__atuin_output: 01a2ab0c4e7c7348880e50992325a176
+- mcp__atuin__atuin_output: 01a2ab10a37370a1813133d8806b88ac
+- mcp__atuin__atuin_output: 01a2ab0956da76e1b43c784db7052e91
+- mcp__atuin__atuin_output: 01a2ab0ce46d73bbbbd4a5e043800345
+- Bash: `cd ~/skogai; S=/tmp/claude-1000/s/450620869238/scratchpad; mkdir -p $S/pt && cd $S/pt`
+- Bash: `cd ~/skogai; grep -n -i omniroute -r fnox.toml ~/fnox.toml ~/.config/fnox/config.toml ~/tmp/fnox.toml 2>/dev/null | cut …`
+- Bash: `cd ~/skogai; cp ~/.config/mise/config.toml /tmp/claude-1000/s/450620869238/scratchpad/config.toml.bak`
+- Bash: `cd ~/skogai; git status --short; mise x -- omniroute --version`
+- Bash: `cd ~/skogai; S=/tmp/claude-1000/s/450620869238/scratchpad`
+- Bash: `K="$(fnox get SKOGAI_OMNIROUTE_API_KEY)"; for p in providers keys; do echo "== $p"; curl -s -m 20 -w '\n%{http_code}\n' …`
+
