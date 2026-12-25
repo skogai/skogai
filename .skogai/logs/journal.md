@@ -2537,3 +2537,32 @@ If it still hangs, paste me that log.
 
 And fair enough on the keyring: `gnome-keyring` is what pulls in GCR, so you had the right family and just the wrong culprit ;)
 
+## 2026-12-25 01:15 · turn 011a1642
+
+**User**
+
+> works perfectly fine without and i disable/removed it now and enabled my basic zsh ssh-agent
+
+**Assistant**
+
+Good, that's a simpler setup, and it asks for the passphrase in the terminal, so there's no hidden dialog to hang on.
+
+One catch: if that machine's `.zshrc` has `lazy yes` for the plugin like the workstation's does, the agent starts empty and nothing loads your key into it. You'd then type the passphrase on every connection, and anything that can't prompt, like scripts or `hc`, would fail. To load the key on first use, add this at the end of `~/.ssh/config`:
+
+```
+Host *
+  AddKeysToAgent yes
+```
+
+You'd then enter the passphrase once, and all your shells share that agent until you reboot or kill it.
+
+To check it, open a new terminal, connect once, then run:
+
+```sh
+echo $SSH_AUTH_SOCK; ssh-add -l
+```
+
+The path should be under `~/.ssh/agent/`, and `id_rsa` should be listed. If it still shows `gcr/ssh`, log out and back in to clear the old value.
+
+If you want the same on the workstation, its `.zshrc` had the plugin enabled when I looked, so it only needs those two lines too. Apps started from the desktop there will still be pointed at the Bitwarden agent, unless you delete `~/.config/uwsm/env.d/50-qs-bitwarden-ssh-agent`.
+
