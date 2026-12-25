@@ -30,4 +30,4 @@ A decision that replaces another is a new record, then
 `superseded_by` on the old one and `supersedes` on the new one.
 `skogai decisions check` fails a link that only goes one way.
 
-Tests: `bash .skogai/tests/skogai-decisions.test.sh` (needs `yq`, `jq`).
+Tests: `bash .skogai/tests/skogai-decisions.test.sh` (needs `argc`, `yq`, `jq`).
