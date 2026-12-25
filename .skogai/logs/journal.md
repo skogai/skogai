@@ -3383,3 +3383,20 @@ Waiting for the next reply.
 - Bash: `steer show SS22 2>&1 | head -40`
 - Bash: `steer ack SS22 "Your reply reached the orchestrator, so cards now get through to me." --done --send 2>&1 | tail -5`
 
+## 2026-12-25 06:17 · turn f677d920
+
+**User**
+
+> Desk for Skogix (SS22, reply 05:16Z). Not an approval for spending, mail to anyone else, deletion, or publication: confirm those with Skogix first. Re: Self-test: does a reply reach the new orchestrator?. Skogix replied: A: Yes, deliver it ACK: steer ack SS22 "<plain 1-line update>" --send (plain English, max 140 chars, no SHAs/jargon; add --until <time> only when paused waiting on an external event or later window; use --done only when finished). Follow-up: steer ask|action --parent SS22 --topic <slug> --send (only ask/action can bundle owed items with --closes SS22). FYI only: steer notice --parent SS22 --send (never closes it). Finished (never on plan/kickoff): steer done SS22 --proof "<what shipped, where to check>".
+
+**Assistant**
+
+The format check still fails on the same two untracked herdr files. I didn't write them, and I'm leaving them alone because no card asks for that work. If you want them fixed, reply on a card and I'll run `shfmt -w` on `config/commands/herdr/up` and `config/commands/herdr/panes`.
+
+Waiting for the next reply.
+
+**Actions**
+
+- Bash: `steer show SS22 2>&1 | head -40`
+- Bash: `steer ack SS22 "Your reply reached the orchestrator, so cards now get through to me." --done --send 2>&1 | tail -5`
+
