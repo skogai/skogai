@@ -12,7 +12,7 @@ Checked on 2026-12-25 with CLI 3.8.55 against server 3.8.56. `omniroute <command
 | `SKOGAI_OMNIROUTE_API_KEY` | Access token `oma_live_…`, scope `admin` | Management: `/api/*` | `/v1/*` (401) |
 | `SKOGAI_OMNIROUTE_MODEL_KEY` | API key `sk-…`, named `skogai` on the server | Model calls: `/v1/*` | not tested on `/api/*` |
 
-Both are age-encrypted in `~/fnox.toml`, not in this repo. A 401 "Invalid API key" on a model call usually means the access token was sent.
+Both are age-encrypted in the global fnox config, `~/.config/fnox/config.toml`, not in this repo. A 401 "Invalid API key" on a model call usually means the access token was sent.
 
 The model key has no expiry, spending limit or model restriction.
 
@@ -160,27 +160,25 @@ The token is `admin` on someone else's server. Agents: ask before any command th
 Create an API key. The response contains the key, so send it to fnox instead of the screen. The server has key reveal switched off, so it can't be shown again:
 
 ```sh
-cd ~    # fnox set writes to the fnox.toml in the current directory
+# --global: without it, fnox set writes to the fnox.toml in the current directory
 omniroute --output json api api-keys post-api-keys --body '{"name":"my-key"}' 2>/dev/null |
-  sed -n '/^{/,$p' | jq -r .key | fnox set MY_KEY -p age
+  sed -n '/^{/,$p' | jq -r .key | fnox set --global MY_KEY -p age
 ```
 
 Replace the `skogai` model key. The old value stops working at once:
 
 ```sh
-cd ~
 ID=$(omniroute --output json api api-keys get-api-keys 2>/dev/null |
   sed -n '/^{/,$p' | jq -r '.keys[] | select(.name == "skogai") | .id')
 omniroute --output json api keys post-api-keys-id-regenerate --id "$ID" 2>/dev/null |
-  sed -n '/^{/,$p' | jq -r .key | fnox set SKOGAI_OMNIROUTE_MODEL_KEY
+  sed -n '/^{/,$p' | jq -r .key | fnox set --global SKOGAI_OMNIROUTE_MODEL_KEY
 ```
 
 Replace the access token: the server refuses to create `admin` tokens remotely ("can only be created from the dashboard or the
 local CLI"). Create it in the dashboard, or have the operator do it, then:
 
 ```sh
-cd ~
-fnox set SKOGAI_OMNIROUTE_API_KEY         # paste the new token at the hidden prompt
+fnox set --global SKOGAI_OMNIROUTE_API_KEY         # paste the new token at the hidden prompt
 omniroute tokens list                     # note the old token's id
 # switch the saved connection to the new token (see Setup) and check it before revoking
 omniroute tokens revoke <old-id>
