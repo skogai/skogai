@@ -2771,3 +2771,31 @@ Do you want me to replace the admin token on `omniroute.aldervall.se`: create a 
 - Bash: `cd ~; umask 077; S=/tmp/claude-1000/s/450620869238/scratchpad; OR=~/.local/share/mise/installs/npm-omniroute/latest/node…`
 - Bash: `cd ~/skogai; cat > .skogai/docs/omniroute.md <<'E'` (failed)
 
+## 2026-12-25 03:59 · turn f7ad8b73
+
+**User**
+
+> please go ahead
+
+**Assistant**
+
+I couldn't replace the admin token: the server only lets admin tokens be created from its dashboard or on the server itself. **The exposed token still works**, and I didn't revoke it because that would have locked you out of management commands. Your stored secret, CLI connection and model key are unchanged.
+
+To finish the swap:
+
+1. Create a new `admin` token in the dashboard at `https://omniroute.aldervall.se`, or ask Niklas to. Set an expiry date if it offers one.
+2. Store it from your own terminal with the command below, and paste the token at the hidden prompt so it stays out of your shell history:
+   ```sh
+   cd ~ && fnox set SKOGAI_OMNIROUTE_API_KEY
+   ```
+3. Tell me when it's stored. I'll check that it works, switch the CLI to it, then revoke the old one and confirm it's dead.
+
+If you don't need full admin access, a `write` token may be enough. It covers reading and configuring, but not managing tokens, providers or policies. The server's error only mentions admin tokens, so I can probably create a `write` one from here.
+
+I also corrected the token section in `.skogai/docs/omniroute.md`, which is still uncommitted.
+
+**Actions**
+
+- Bash: `cd ~; umask 077; S=/tmp/claude-1000/s/450620869238/scratchpad; OR=~/.local/share/mise/installs/npm-omniroute/latest/node…` (failed)
+- Bash: `cd ~/skogai; python3 - <<'E'`
+
