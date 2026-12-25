@@ -3657,3 +3657,50 @@ Do you want me to push `master` to the public `skogai/skogai` repo, including th
 - Bash: `cd ~/skogai; git log -1 --format='%h %s'; git diff --stat -- config`
 - Bash: `cd ~/skogai; f=config/commands/repos/tests/repos.test.sh`
 
+## 2026-12-25 07:41 · turn b06a45e9
+
+**User**
+
+> skip 1, go ahead with 2
+
+**Assistant**
+
+The uncommitted work worth keeping in `~/.local/src` is now committed on local branches. Nothing is pushed or deleted.
+
+| Repo | Local branch | What it holds |
+|---|---|---|
+| `skogpunk` | `restore-data-layer` | The app's missing data layer, plus build files and docs |
+| `docs` | `notation-and-poem-edits` | Your edits to the notation page and the poem |
+| `skogai-ui` | `lint-type-imports` | Lint-style cleanup in 22 files |
+
+**`skogpunk` was the important one.** Its `.gitignore` excluded every folder called `data`, so seven source files and a test never reached GitHub. The code there still uses them, so a fresh clone can't build.
+
+I also merged in the newer commit from GitHub, keeping its release signing setup. The debug build now uses Android's default key, because the keystore it pointed to isn't in the repo. I couldn't test the build, as Java and the Android SDK aren't installed here.
+
+**Left as they were:**
+- **`cloudflare` (old copy):** its five "unpushed" commits all seem to be on GitHub's `master` already. I confirmed two by content and matched the other three by title only.
+- **`skillshare`:** one "WIP" commit that deletes about 103,000 lines. I wouldn't push it.
+- **`marketplace`:** two stashes, an October journal entry and a draft of `PLAN.md`. A later commit says it replaced that plan, but this exact draft isn't in the history. A leftover git lock file from 5 December is also blocking fetches there.
+- **`llm-functions`:** your local mise and pitchfork setup. `origin` is someone else's repo, so this exists only on this machine.
+- **`skogcli-old`:** small edits to a script and a test that I haven't reviewed.
+- **The rest:** mostly caches, logs, generated files and small local config. `agents-cli/my-agent` looks like a generated sample project.
+
+`skogpunk` is a public repo. I found no keys or personal paths in what would be pushed, and the Firebase config stays ignored.
+
+Want me to push `restore-data-layer` to the public `skogai2/skogpunk` and open a pull request, and push the `docs` and `skogai-ui` branches to their private repos?
+
+**Actions**
+
+- Bash: `cd ~/.local/src && for d in */; do d=${d%/}; [ -e "$d/.git" ] || continue; s=$(git -C "$d" status --porcelain 2>/dev/nul…`
+- Bash: `cd ~/.local/src && for d in skogai-ui skogpunk; do echo "##### $d"; git -C "$d" log -3 --format='%h %cs %an %s'; git -C …` (failed)
+- Bash: `cd ~/.local/src && git -C skogai-ui diff HEAD -U0 | grep '^[+-]' | grep -v '^+++\|^---' | cut -c1-150 | head -140; echo;…`
+- Bash: `cd ~/.local/src/skogpunk && git diff HEAD | cut -c1-220; git fetch -q; git status -sb | head -2; echo "--- secret-like";…`
+- Bash: `cd ~/.local/src && for d in docs skogcli-old skogai-council skills architecture-decision-record; do echo "##### $d"; git…`
+- Bash: `cd ~/.local/src && git -C cloudflare fetch -q; git -C cloudflare status -sb | head; git -C cloudflare log --format='%h %…`
+- Bash: `sed -n '95,900p' /home/skogix/.claude/projects/-home-skogix-skogai/a7d0074f-323b-44cf-8684-4b5f9f0c02ea/tool-results/bnl…`
+- Bash: `cd ~/.local/src/skogpunk && git log -1 --format='%h %cs %an %s' origin/main; git diff --stat HEAD origin/main | tail -20…`
+- Bash: `cd ~/.local/src/skogpunk && T='Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`
+- Bash: `cd ~/.local/src; for f in skogix/notation.md skogix/skogix-2/notation-poetry.md; do h=$(git -C docs hash-object $f); ech…`
+- Bash: `cd ~/.local/src/docs && git switch -q -c notation-and-poem-edits && git add -u && git commit -q -m "docs: keep local not…`
+- Bash: `cd ~/.local/src/skogpunk && git add app/build.gradle.kts gradle/wrapper/gradle-wrapper.properties && git commit -q -m "M…`
+
