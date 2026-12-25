@@ -3222,3 +3222,69 @@ The next step is still yours: run `! ssh skogix-laptop hostname`, open the link 
 - Bash: `cd ~/.config/skogai && python3 -I - <<'E'`
 - Bash: `cd ~/skogai && trail note --personal --title "Join the two dotfiles histories with one merge commit instead of re-adopti…`
 
+## 2026-12-25 06:13 · turn 836856f5
+
+**User**
+
+> use hc instead of hostnames
+
+**Assistant**
+
+The dotfiles are joined: both branches now meet in one commit on `main` (`fd328d2`), pushed without a force push. This workstation now uses `main`, nothing differs, and all 9 health checks pass. The laptop's setup is unchanged.
+
+## Laptop review
+Two files would break things if the laptop took them as they are:
+
+- **`.zshrc`:** the workstation starts mise from `/etc/zsh/zshrc`, which the laptop doesn't have, so mise wouldn't start. I'd add a guarded start line to the shared file.
+- **`git/config`:** the workstation keeps its shared git settings in `/etc/gitconfig`, also missing on the laptop. It would lose rebase-on-pull, auto-upstream, your aliases and more. I'd put those settings back in the shared file.
+
+| File | Difference | My suggestion |
+|---|---|---|
+| `.bashrc`, `config.fish` | Laptop still starts mise twice and loads old herdr completions | Workstation |
+| `.zshenv` | One extra line for oh-my-zsh | Workstation |
+| `ghostty`, `kitty`, `fonts.conf` | FiraCode or BitstromWera | Workstation, after installing FiraCode on the laptop |
+| `hyprland.lua`, `omacontrol.lua` | Workstation loads OmaControl's settings | Workstation |
+| `looknfeel.lua` | Laptop has no gaps or borders; workstation has that turned off | **Per machine** |
+| `herdr-app/settings.json` | Zoom 0.6 or 1.2 | **Per machine** |
+| `herdr-app/keys.json` | Different shortcuts; the laptop has extra ones, including for `herdr-t3` | **Your call** |
+| `herdr-app` layout and `SKOGAI.md` | Small changes | Workstation |
+| `btop.conf` | Sort by CPU or memory | Workstation |
+| `mimeapps.list` | Text opens in Omarchy's editor or nvim; mail in Chromium or Chrome | **Your call** |
+| `spotifast` | Mostly cached theme colours | Stop tracking |
+| `zed`, `opencode` | Paths and an agent-hub container from the workstation | **Per machine** |
+| `.claude/settings.json` | Laptop's is nearly empty; workstation has hooks, permissions and plugins | **Per machine** until its hooks are checked there |
+| `MY-RULES.md` | Workstation has about 50 more rules; laptop has 4 of its own | Workstation, plus the laptop's 4 |
+| `fnox/config.toml` | Workstation has many more secrets, encrypted | Workstation |
+
+I haven't compared `aichat/config.yaml`, because it can hold API keys.
+
+## Your calls
+1. Which `keys.json` do you want on the laptop: its own, or the workstation's?
+2. Should text files open in nvim or Omarchy's editor, and mail in Chrome or Chromium?
+3. Is there anything in the table you'd change?
+
+With those answers I'll prepare the shared files. I'll ask again before switching the laptop.
+
+**Actions**
+
+- Bash: `hc machine ls | jq -c '.machines[]|{name,state,why}'; hc exec -i --on skogix-laptop --timeout 60 bash -s < /tmp/claude-1…`
+- Bash: `umask 077; D=/tmp/claude-1000/s/384260353706/scratchpad/laptop; mkdir -p $D; cd $D`
+- Bash: `cd /tmp/claude-1000/s/384260353706/scratchpad/laptop; G(){ git -C lap.git "$@"; }; B=$(G merge-base main gh-main); echo …`
+- Bash: `hc exec -i --on skogix-laptop --timeout 60 bash -s <<'E'`
+- Bash: `cd /tmp/claude-1000/s/384260353706/scratchpad/laptop; G(){ git -C lap.git "$@"; }; B=974277e`
+- Bash: `P=/tmp/claude-1000/s/384260353706/scratchpad; J1=$(ls -d $P/join.*); S=$P/join2; rm -rf $S; mkdir -p $S/lap/.config/mise…`
+- Bash: `umask 077; b=~/.local/state/mise/backups/laptop-2026-12-25.bundle; cp /tmp/claude-1000/s/384260353706/scratchpad/laptop/…`
+- AskUserQuestion
+- Bash: `set -e`
+- Bash: `cd /tmp/claude-1000/s/384260353706/scratchpad/realjoin; J=fd328d2b273ba4f05e1854f5789b7986acd435fa` (failed)
+- Bash: `mise reshim 2>&1 | tail -2; timeout 60 ~/.config/skogai/mise/health doctor 2>&1 | head -5`
+- Bash: `umask 077; D=/tmp/claude-1000/s/384260353706/scratchpad/laptop/live; mkdir -p $D; cd $D`
+- Bash: `cd /tmp/claude-1000/s/384260353706/scratchpad/laptop/live`
+- Bash: `cd /tmp/claude-1000/s/384260353706/scratchpad/laptop/live`
+- Bash: `hc exec -i --on skogix-laptop --timeout 30 bash -c 'ls -la /etc/gitconfig 2>&1; fc-list 2>&1 | wc -l; fc-list : family |…`
+- ToolSearch: select:TaskStop
+- Bash: `cat /tmp/claude-1000/-home-skogix-skogai/740df363-5906-46c9-8619-7705b7248acf/tasks/bwjxrzp57.output; timeout 5 hc machi…`
+- TaskStop: bwjxrzp57
+- Bash: `timeout 25 hc exec --on skogix-laptop --timeout 20 bash -c 'ls -la /etc/gitconfig 2>&1; fc-list : family | grep -iE "fir…`
+- Bash: `cd ~/.config/skogai && python3 -I - <<'E'`
+
