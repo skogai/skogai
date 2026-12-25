@@ -3593,3 +3593,24 @@ Do you want me to build it and test it on a spare `skogsund.se` address, leaving
 - Bash: `cd ~/skogai; python3 - <<'E'`
 - Bash: `cd ~; V=$(gh repo view skogai/.dotfiles --json visibility,url -q .visibility); echo "visibility $V"; mise dot sync --hel…`
 
+## 2026-12-25 07:32 · turn d9c3bd99
+
+**User**
+
+
+
+**Assistant**
+
+I saved one more learning: personal secrets belong in the global fnox config, and dotfiles need a manual `mise dot sync` after a secret changes. It covers your own machine setup, so I kept it out of the repo. The mail delivery findings were already pushed with the repo's memory.
+
+The mail safety net is still waiting for your decision. Do you want me to build it and test it on a spare `skogsund.se` address, leaving `emil@skogsund.se` as it is until you've seen the results?
+
+📝 Saved just for you · stays on this machine, out of the repo
+
+**Actions**
+
+- Bash: `ls -l ~/fnox.toml ~/.config/fnox/ 2>&1; echo "== global"; sed -E 's/(value *= *")[^"]{12,}/\1<enc>/' ~/.config/fnox/conf…`
+- Bash: `cd ~/skogai; python3 - <<'E'`
+- Bash: `cd ~; V=$(gh repo view skogai/.dotfiles --json visibility,url -q .visibility); echo "visibility $V"; mise dot sync --hel…`
+- Bash: `cd ~/skogai; trail note --personal --title "Keep personal secrets in the global fnox config, and publish dotfiles by han…`
+
