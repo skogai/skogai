@@ -40,11 +40,10 @@ ls_() {
 
 # @cmd Print one decision
 # @meta effect read
-# @arg name![?`_choice_name`]            File name without .md
+# @arg name![`_choice_decision`]         File name without .md
 show() {
     load
-    local f=$dir/${argc_name%.md}.md
-    [ -f "$f" ] || die 2 "show: no decision $argc_name in $dir"
+    local f=$dir/$argc_name.md
     cat "$f"
 }
 
@@ -155,16 +154,14 @@ new() {
 
 # @cmd Mark <old> superseded by <new>, links on both sides
 # @meta effect write
-# @arg old![?`_choice_name`]             The decision being replaced
-# @arg new![?`_choice_name`]             The decision replacing it
+# @arg old![`_choice_decision`]            The decision being replaced
+# @arg new![`_choice_decision`]            The decision replacing it
 # @flag --dry-run                        Print the changes instead of writing them
 supersede() {
     load
-    local old=${argc_old%.md} new=${argc_new%.md}
+    local old=$argc_old new=$argc_new
     [ "$old" != "$new" ] || die 2 "supersede: <old> and <new> are the same"
     local fo=$dir/$old.md fn=$dir/$new.md
-    [ -f "$fo" ] || die 2 "supersede: no decision $old"
-    [ -f "$fn" ] || die 2 "supersede: no decision $new"
     local eo en
     eo='.status = "superseded" | .superseded_by = ((.superseded_by // []) + [strenv(N)] | unique)'
     en='.supersedes = ((.supersedes // []) + [strenv(O)] | unique)'"$FLOW"
@@ -194,15 +191,11 @@ _choice_concern() {
     records | jq -r '[.[].frontmatter.concerns // [] | .[]] | unique[]'
 }
 
-# Name, tab, title. `supersede <old> <TAB>` leaves out <old>.
-_choice_name() {
+# The file names without .md; router pages are not decisions.
+_choice_decision() {
     load
-    local f name
-    for f in "$dir"/*.md; do
-        name=$(basename "$f" .md)
-        case "$name" in SKOGAI | README | index | '*' | "${argc_old:-}") continue ;; esac
-        printf '%s\t%s\n' "$name" "$(sed -n 's/^# //p;T;q' "$f")"
-    done
+    [ -d "$dir" ] || return 0
+    find "$dir" -maxdepth 1 -name '*.md' -printf '%f\n' | sed -E '/^(SKOGAI|README|index)\.md$/d; s/\.md$//' | sort
 }
 
 # --- helpers -----------------------------------------------------------------
