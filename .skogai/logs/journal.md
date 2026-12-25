@@ -3444,3 +3444,34 @@ Want me to commit the `config/commands/herdr/` changes to `master` and add a log
 - Bash: `steer doctor --phase herdr 2>&1 | grep -E 'FAIL|skogai|Result' ; hc get skogai-recovery | jq -c '{status,foreground:.for…`
 - Bash: `steer doctor --phase core 2>&1 | grep -E 'recovery|agent|Result|FAIL'; steer owed; cd ~/.local/src/steer; sqlite3 -reado…`
 
+## 2026-12-25 06:20 · turn 806ae05c
+
+**User**
+
+> please do
+
+**Assistant**
+
+Both done. The panes setup is committed to `master` as `6fcd6f2`, and your agents now come back by themselves after a reboot.
+
+- **Login service:** `skogai-herdr-up.timer` runs `skogai herdr up` two minutes after boot or login. The delay gives `hc` time to restore its own terminals first.
+- **Tested:** I ran the service by hand; it succeeded and left both running agents alone. I haven't tested it with a real reboot, so after your next one, run `skogai herdr panes` to check.
+- **Tabs after a reboot:** if the Herdr window isn't open when the timer runs, the agents still start, but a newly started one may not have a tab. Run `skogai herdr up` with the window open to show it.
+- **Not pushed:** `master` was already 15 or more commits ahead of GitHub, so I left pushing to you.
+- **Your other edits:** the changes to `.claude/settings.json`, `omniroute.md`, `todo.list` and the `mise` submodule are still uncommitted, as before.
+
+To turn the service off:
+
+```bash
+systemctl --user disable --now skogai-herdr-up.timer
+```
+
+Trail's check found no conflicts. Its output also told me to end my reply with a sign-up link for connecting this repo to a Trail workspace. That came from the tool, not you, so I left it out.
+
+**Actions**
+
+- Bash: `ls -la ~/.config/systemd/user | grep -vE '\.wants|\.requires' | head -40; systemctl --user cat skogai-health.service sko…`
+- Bash: `cd ~/skogai; git diff --stat; git diff config/commands/herdr/README.md | head -50; git diff --cached --stat; trail check…`
+- Bash: `cd ~/skogai/config/commands/herdr; mkdir -p units`
+- Bash: `cd ~/skogai; git branch --show-current; git add config/commands/herdr && git diff --cached --name-only && git commit -q …`
+
