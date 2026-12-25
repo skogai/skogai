@@ -2604,3 +2604,38 @@ Want me to delete all of `~/Work`, along with the two worktrees `~/dev/skogai2-c
 - Bash: `cd ~/Work/repos; for d in cloudflare podman skillshare skogai2-aliasflare skogai2-config; do echo "== $d"; git -C $d wor…`
 - Bash: `cd ~/Work/repos/skillshare; h=$(git rev-parse HEAD); for r in skogai/skillshare skogai/skillshare2 runkids/skillshare; d…`
 
+## 2026-12-25 03:01 · turn 0357da0e
+
+**User**
+
+> please go ahead
+
+**Assistant**
+
+`~/Work` and its two linked worktrees are gone, and **both health checks now pass**, with no failed services. The root disk is at **81% with 46 GB free**, down from 92% when we started.
+
+Before deleting, I confirmed that every commit in the main repo was on GitHub. All 18 containers, Steer, Antigravity and mise are still running fine.
+
+- **Notes updated:** two of my memory files pointed at `~/Work`, so I corrected them. Those edits are in `~/skogai` and not committed yet.
+- **New `skogai doctor` warning:** this isn't from the cleanup. The `skogai` CLI now has its own `module` command, which overrides your script at `~/skogai/config/commands/skogai-module`. If the built-in one does what you need, you can delete the script.
+
+**What's left**
+1. **Broken worktrees in `~/dev` (about 700 MB):** seven folders have lost the repo they belonged to, so git no longer works in them. Nearly all of the space is `openwiki/add-skogai-md` (623 MB) and `claude-mem` (71 MB). I haven't checked them for unsaved edits.
+2. **Possible only copies in `~/.local/src`:** `journal` and `skogharness/skogharness` have no working remote. Push them somewhere before cleaning up more there.
+3. **Uncommitted work in `~/.local/src`:** mainly `skogai-ui` (22 files) and `skogpunk` (9).
+4. **Old secrets on `sda1`:** that disk isn't encrypted, so revoke any logins that still work or encrypt the folder.
+5. **Cloudflare #19:** the old Access apps and policies are the last open issue in that cleanup.
+
+I'd do the first two next, since they finish the local cleanup and protect the repos that may have no other copy.
+
+Want me to check the seven broken worktrees and delete the ones with no unsaved edits, and push `journal` and `skogharness` to new private repos under `skogai` on GitHub?
+
+**Actions**
+
+- Bash: `cd ~/Work; git fetch -q origin; git status -sb | head -5; echo "stashes $(git stash list | wc -l)"; echo "local-only com…`
+- Bash: `rm -rf /home/skogix/dev/skogai2-config/t3-dcccfa75-afed65450dcf109b /home/skogix/dev/skogai2-aliasflare/t3-b57c1dd5 /hom…`
+- Bash: `export XDG_RUNTIME_DIR=/run/user/$(id -u); for p in ~/Work ~/dev/skogai2-config/t3-dcccfa75-afed65450dcf109b ~/dev/skoga…`
+- Bash: `cd ~/skogai; skogai doctor 2>&1 | grep -vE '^ +ok '; echo "--- hc"; hc templates 2>&1 | head -20; grep -rnIE '~/Work|/ho…`
+- Bash: `export XDG_RUNTIME_DIR=/run/user/$(id -u); timeout 100 systemctl --user start skogai-health.service; echo "health exit $…`
+- Bash: `cd ~/skogai; skogai commands 2>&1 | tail -20; skogai doctor --json 2>/dev/null | grep -iA6 shadow | head -20; cd .skogai…`
+
