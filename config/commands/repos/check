@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Check that every repository mise declares for this machine is there
+# effect: read
+set -euo pipefail
+out=$(mise -C "$HOME" bootstrap repos status --json)
+missing=$(jq -r '[.. | objects | select(.state? == "missing") | .path] | .[]' <<<"$out")
+if [[ -n $missing ]]; then
+    while read -r p; do echo "FAIL repos: $p is missing"; done <<<"$missing"
+    exit 1
+fi
+echo "ok repos"

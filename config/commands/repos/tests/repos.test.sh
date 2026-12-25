@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# install only adds and reads the global config; check names what is missing.
+# effect: read
+set -u
+
+mod=${SKOGAI_MODULE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/bin"
+# shellcheck disable=SC2016 # the stub expands these when it runs
+printf '%s\n' '#!/usr/bin/env bash' 'echo "$*" >"$LOG"' '[[ -z ${FAKE_FAIL:-} ]] || exit 3' 'echo "${FAKE_STATUS:-}"' >"$tmp/bin/mise"
+chmod +x "$tmp/bin/mise"
+export PATH=$tmp/bin:$PATH LOG=$tmp/log
+
+fail=0
+is() { # is <what> <got> <want>
+  if [[ $2 == "$3" ]]; then echo "ok   $1"; else
+    echo "FAIL $1: got '$2', want '$3'"
+    fail=1
+  fi
+}
+
+"$mod/install" --dry-run >/dev/null
+is "install clones from the global config, skips dirty, passes flags on" "$(<"$LOG")" "-C $HOME bootstrap repos apply --skip-dirty --yes --dry-run"
+(FAKE_FAIL=1 "$mod/install" >/dev/null)
+is "install fails when mise fails" $? 3
+
+export FAKE_STATUS='{"repos":[{"path":"/a","state":"current"},{"path":"/b","state":"dirty"}]}'
+out=$("$mod/check")
+is "check passes with current and dirty checkouts" "$?:$out" "0:ok repos"
+export FAKE_STATUS='{"repos":[{"path":"/a","state":"current"},{"path":"/c","state":"missing"}]}'
+out=$("$mod/check")
+is "check fails and names a missing one" "$?:$out" "1:FAIL repos: /c is missing"
+(FAKE_FAIL=1 "$mod/check" >/dev/null 2>&1)
+is "check fails when mise fails" $? 3
+exit "$fail"
