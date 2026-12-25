@@ -175,11 +175,21 @@ omniroute --output json api keys post-api-keys-id-regenerate --id "$ID" 2>/dev/n
   sed -n '/^{/,$p' | jq -r .key | fnox set SKOGAI_OMNIROUTE_MODEL_KEY
 ```
 
-Replace the access token, or make a weaker one for daily use (from the help text, not run here):
+Replace the access token: the server refuses to create `admin` tokens remotely ("can only be created from the dashboard or the
+local CLI"). Create it in the dashboard, or have the operator do it, then:
+
+```sh
+cd ~
+fnox set SKOGAI_OMNIROUTE_API_KEY         # paste the new token at the hidden prompt
+omniroute tokens list                     # note the old token's id
+# switch the saved connection to the new token (see Setup) and check it before revoking
+omniroute tokens revoke <old-id>
+```
+
+Weaker tokens for daily use (from the help text, not run here):
 
 ```sh
 omniroute tokens create --name skogai-read --scope read --expires 90   # prints the token
-omniroute tokens revoke <id-or-prefix>
 ```
 
 ## Environment variables
