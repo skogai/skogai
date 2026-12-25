@@ -2799,3 +2799,23 @@ I also corrected the token section in `.skogai/docs/omniroute.md`, which is stil
 - Bash: `cd ~; umask 077; S=/tmp/claude-1000/s/450620869238/scratchpad; OR=~/.local/share/mise/installs/npm-omniroute/latest/node…` (failed)
 - Bash: `cd ~/skogai; python3 - <<'E'`
 
+## 2026-12-25 04:05 · turn 3ffe65c7
+
+**User**
+
+> no need to update it then, this works for now. anything else needing to be fixed asap?
+
+**Assistant**
+
+Nothing from the OmniRoute work is urgent. The guide is uncommitted, so commit it when you're happy with it. The old token stays a known risk: it has full admin access, so replace it if your Atuin history or this session is ever shared.
+
+These are left over from earlier sessions. They come from my notes, and I haven't rechecked them today:
+
+1. **`ssh.skogai.se`:** this is the one I'd look at first if you rely on it for remote access. Logins were still failing at the Cloudflare Access step around 00:55 last night. You later said things worked without the GCR agent, but I have no record of this address being tested again.
+2. **Old secrets backup:** it was moved to `/mnt/sda1`, which is unencrypted. Encrypt it, or delete it if you no longer need it.
+3. **Agent mail:** as of about 25 days ago it was built but not live, waiting for you to run the deploy steps. The `skogsund.se` catch-all also still pointed at the broken `skogmail`, so mail to that domain may be getting lost.
+
+Not urgent, but I did see today that `.skogai/src/cli` has uncommitted changes to `doctor` across about 16 files, some made during this session. They aren't mine, so another session may be working there.
+
+Do you want me to test `ssh.skogai.se` now and find out why it fails, without changing anything?
+
