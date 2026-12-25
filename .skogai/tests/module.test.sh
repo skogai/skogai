@@ -88,49 +88,55 @@ if command -v skogai >/dev/null; then
   check "through skogai: same result" test "$rc" = 1 -a "$(wc -l <<<"$out")" = 2
 fi
 
-# skogai module new: a fresh module from module.template/, into a scratch root.
-new=$hub/config/commands/skogai-module
-root=$work/root
-mkdir -p "$root"
-run env SKOGAI_MODULE_ROOT="$root" "$new" new fresh
-check "new: exits 0, prints the folder" test "$rc" = 0 -a "$out" = "$root/fresh"
-check "new: links skogai-<name> to the runner" test "$(readlink "$root/skogai-fresh")" = "$hub/config/commands/module"
-check "new: name filled in everywhere" test -z "$(grep -rlF '{{name}}' "$root/fresh")"
-run "$root/skogai-fresh"
-check "new: help shows the README line" grep -qx 'skogai fresh: fresh: one line on what this module is (shown by `skogai fresh`).' <<<"$out"
-run "$root/skogai-fresh" health
-check "new: health passes" test "$rc" = 0 -a "$out" = "ok fresh-example"
-run "$root/skogai-fresh" test
-check "new: its tests run and pass" test "$rc" = 0 -a "$out" = "ok   example check passes"
-run "$root/skogai-fresh" --usage
-check "new: usage names health and test" test "$(grep -cE '    cmd (health|test) .*effect=read' <<<"$out")" = 2
+# skogai module new (built into the CLI): a fresh module from this hub's
+# module.template/, into a scratch root.
+if command -v skogai >/dev/null; then
+  new() { # new <commands dir with the runner> <args>
+    run env -u SKOGAI_JSON SKOGAI_COMMANDS="$1" skogai module new "${@:2}"
+  }
+  hubcmds=$hub/config/commands
+  root=$work/root
+  mkdir -p "$root"
+  new "$hubcmds" fresh --dir "$root"
+  check "new: exits 0, prints the folder" test "$rc" = 0 -a "$out" = "$root/fresh"
+  check "new: links skogai-<name> to the runner" test "$(readlink "$root/skogai-fresh")" = "$hub/config/commands/module"
+  check "new: name filled in everywhere" test -z "$(grep -rlF '{{name}}' "$root/fresh")"
+  run "$root/skogai-fresh"
+  check "new: help shows the README line" grep -qx 'skogai fresh: fresh: one line on what this module is (shown by `skogai fresh`).' <<<"$out"
+  run "$root/skogai-fresh" health
+  check "new: health passes" test "$rc" = 0 -a "$out" = "ok fresh-example"
+  run "$root/skogai-fresh" test
+  check "new: its tests run and pass" test "$rc" = 0 -a "$out" = "ok   example check passes"
+  run "$root/skogai-fresh" --usage
+  check "new: usage names health and test" test "$(grep -cE '    cmd (health|test) .*effect=read' <<<"$out")" = 2
 
-# Dropped in by hand: a copy of the template, then `new` only fills and links.
-cp -R "$hub/config/commands/module.template" "$root/dropped"
-part "$root/dropped/hello" '# Say hello from {{name}}
+  # Dropped in by hand: a copy of the template, then `new` only fills and links.
+  cp -R "$hub/config/commands/module.template" "$root/dropped"
+  part "$root/dropped/hello" '# Say hello from {{name}}
 echo "hello from {{name}}"'
-run env SKOGAI_MODULE_ROOT="$root" "$new" new dropped
-check "drop-in: kept and linked" test "$rc" = 0 -a -L "$root/skogai-dropped"
-run "$root/skogai-dropped" hello
-check "drop-in: own verb filled in" test "$out" = "hello from dropped"
-run "$root/skogai-dropped" test
-check "drop-in: tests pass" test "$rc" = 0
+  new "$hubcmds" dropped --dir "$root"
+  check "drop-in: kept and linked" test "$rc" = 0 -a -L "$root/skogai-dropped"
+  run "$root/skogai-dropped" hello
+  check "drop-in: own verb filled in" test "$out" = "hello from dropped"
+  run "$root/skogai-dropped" test
+  check "drop-in: tests pass" test "$rc" = 0
 
-run env SKOGAI_MODULE_ROOT="$root" "$new" new fresh
-check "new: an existing module is refused" test "$rc" = 1
-run env SKOGAI_MODULE_ROOT="$root" "$new" new help
-check "new: a reserved name is refused" test "$rc" = 1 -a ! -e "$root/help"
-run env SKOGAI_MODULE_ROOT="$root" "$new" new Bad_Name
-check "new: a bad name is usage" test "$rc" = 2 -a ! -e "$root/Bad_Name"
-run "$new" new
-check "new: no name is usage" test "$rc" = 2
+  new "$hubcmds" fresh --dir "$root"
+  check "new: an existing module is refused" test "$rc" = 2
+  new "$hubcmds" help --dir "$root"
+  check "new: a reserved name is refused" test "$rc" = 2 -a ! -e "$root/help"
+  new "$hubcmds" Bad_Name --dir "$root"
+  check "new: a bad name is usage" test "$rc" = 2 -a ! -e "$root/Bad_Name"
+  new "$hubcmds"
+  check "new: no name is usage" test "$rc" = 2
 
-# Beside the runner (no SKOGAI_MODULE_ROOT) the link is relative.
-cp -R "$hub/config/commands/." "$work/copy"
-run "$work/copy/skogai-module" new beside
-check "new beside the runner: relative link" test "$rc" = 0 -a "$(readlink "$work/copy/skogai-beside")" = module
-run "$work/copy/skogai-beside" test
-check "new beside the runner: tests pass" test "$rc" = 0
+  # Beside the runner (no --dir) the link is relative.
+  cp -R "$hub/config/commands/." "$work/copy"
+  new "$work/copy" beside
+  check "new beside the runner: relative link" test "$rc" = 0 -a "$(readlink "$work/copy/skogai-beside")" = module
+  run "$work/copy/skogai-beside" test
+  check "new beside the runner: tests pass" test "$rc" = 0
+fi
 
 echo "$fails of $count failed"
 [ "$fails" = 0 ]
