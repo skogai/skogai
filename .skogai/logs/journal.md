@@ -3400,3 +3400,47 @@ Waiting for the next reply.
 - Bash: `steer show SS22 2>&1 | head -40`
 - Bash: `steer ack SS22 "Your reply reached the orchestrator, so cards now get through to me." --done --send 2>&1 | tail -5`
 
+## 2026-12-25 06:18 · turn 8f78b1bf
+
+**User**
+
+> and steer.skogai.se is what I've used before with hub.skogai.se
+
+**Assistant**
+
+**Both agents are running, and Steer can reach an agent again.** I sent a test card, answered it myself, and the orchestrator received the reply on the first try and closed the card. Your phone will have buzzed for that one (SS22); there's nothing to do. Steer's health check for the agent terminals now passes, with no failures.
+
+## New commands
+- **`skogai herdr up`** starts any named agent that's missing and shows it as a named tab in your `skogai` space. It leaves running agents alone. If a reboot left only a shell, it starts the agent there again.
+- **`skogai herdr panes`** shows whether each one is up.
+
+| Tab | Runs | Job |
+|---|---|---|
+| `skogai-orchestrator` | Claude | Gets every Steer reply |
+| `skogai-recovery` | Antigravity | Helps when another agent gets stuck; it had dropped to a bare shell |
+
+To add more, edit [panes.json](config/commands/herdr/panes.json). The orchestrator's standing instructions are in [orchestrator.md](config/commands/herdr/orchestrator.md): it only does what a card asks, and needs separate approval for things like spending, deleting or publishing.
+
+The new tests pass. Running `up` a second time changed nothing, and your window's focus stayed put.
+
+## Good to know
+- **Closing either tab ends that agent.** Replies then get stuck again until you run `up`.
+- **`up` doesn't run at login.** After a reboot, run it yourself.
+- **Your address was right:** [steer.skogai.se](https://steer.skogai.se) is the normal way in, like [hub.skogai.se](https://hub.skogai.se). Both show the Cloudflare login; I didn't sign in to test past it.
+- **Old held deliveries:** the 143 are untouched and won't be resent on their own.
+- **D9, your "@sdhb" note:** it dropped off the owed list during this work. Its record hasn't changed, and I don't know why it disappeared. If it still matters, send it again.
+
+Nothing is committed yet; the changes are all in `config/commands/herdr/`.
+
+Want me to commit the `config/commands/herdr/` changes to `master` and add a login service that runs `skogai herdr up`?
+
+**Actions**
+
+- Bash: `cd ~/skogai/config/commands/herdr`
+- Bash: `cd ~/skogai/config/commands/herdr; sed -i 's/herdr-app do tab/herdr-app "do" tab/; s/herdr-app do pane/herdr-app "do" pa…`
+- Bash: `cd ~/.local/src/steer`
+- Bash: `cd ~/skogai/config/commands/herdr; shfmt -w up panes; mkdir -p tests`
+- Bash: `hc read skogai-orchestrator --lines 400 | grep -v '^\s*$' | grep -nE '^●|D9|steer (ack|done|reply)' | cut -c1-260 | head…`
+- Bash: `steer doctor --phase herdr 2>&1 | grep -E 'FAIL|skogai|Result' ; hc get skogai-recovery | jq -c '{status,foreground:.for…`
+- Bash: `steer doctor --phase core 2>&1 | grep -E 'recovery|agent|Result|FAIL'; steer owed; cd ~/.local/src/steer; sqlite3 -reado…`
+
