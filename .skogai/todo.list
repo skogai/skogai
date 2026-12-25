@@ -5,4 +5,4 @@
 - [ ] mise; prune dotfiles: only `~/.profile` left (~/.config/skogai/mise/dotfiles-prune.md)
 - [ ] skogai CLI: manage `~/.claude/settings.json` from one shared base plus per-machine hooks (laptop lacks graft-hooks.cjs, hc-osc7577, agent-hub)
 - [ ] skogai CLI: `skogai herdr` / `skogai update` install and update herdr-app the same way on every machine
-- [ ] laptop: `skogai update` over hc, for the missing bar plugins (`skogai repos install`)
+- [ ] laptop: `completions: herdr failed` during `skogai update` (mise install hook; harmless so far)
