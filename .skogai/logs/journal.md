@@ -3288,3 +3288,41 @@ With those answers I'll prepare the shared files. I'll ask again before switchin
 - Bash: `timeout 25 hc exec --on skogix-laptop --timeout 20 bash -c 'ls -la /etc/gitconfig 2>&1; fc-list : family | grep -iE "fir…`
 - Bash: `cd ~/.config/skogai && python3 -I - <<'E'`
 
+## 2026-12-25 06:13 · turn 836856f5
+
+**User**
+
+> use hc instead of hostnames
+
+**Assistant**
+
+I saved it: from now on I'll reach your other machines through hc instead of giving you plain `ssh` commands. The note also covers why hc can say "unreachable" when the laptop is only waiting for Tailscale approval.
+
+I still need your three answers for the laptop: which `keys.json` to use, which apps should open text and mail, and anything you'd change in the table.
+
+📝 Saved just for you · stays on this machine, out of the repo
+
+**Actions**
+
+- Bash: `hc machine ls | jq -c '.machines[]|{name,state,why}'; hc exec -i --on skogix-laptop --timeout 60 bash -s < /tmp/claude-1…`
+- Bash: `umask 077; D=/tmp/claude-1000/s/384260353706/scratchpad/laptop; mkdir -p $D; cd $D`
+- Bash: `cd /tmp/claude-1000/s/384260353706/scratchpad/laptop; G(){ git -C lap.git "$@"; }; B=$(G merge-base main gh-main); echo …`
+- Bash: `hc exec -i --on skogix-laptop --timeout 60 bash -s <<'E'`
+- Bash: `cd /tmp/claude-1000/s/384260353706/scratchpad/laptop; G(){ git -C lap.git "$@"; }; B=974277e`
+- Bash: `P=/tmp/claude-1000/s/384260353706/scratchpad; J1=$(ls -d $P/join.*); S=$P/join2; rm -rf $S; mkdir -p $S/lap/.config/mise…`
+- Bash: `umask 077; b=~/.local/state/mise/backups/laptop-2026-12-25.bundle; cp /tmp/claude-1000/s/384260353706/scratchpad/laptop/…`
+- AskUserQuestion
+- Bash: `set -e`
+- Bash: `cd /tmp/claude-1000/s/384260353706/scratchpad/realjoin; J=fd328d2b273ba4f05e1854f5789b7986acd435fa` (failed)
+- Bash: `mise reshim 2>&1 | tail -2; timeout 60 ~/.config/skogai/mise/health doctor 2>&1 | head -5`
+- Bash: `umask 077; D=/tmp/claude-1000/s/384260353706/scratchpad/laptop/live; mkdir -p $D; cd $D`
+- Bash: `cd /tmp/claude-1000/s/384260353706/scratchpad/laptop/live`
+- Bash: `cd /tmp/claude-1000/s/384260353706/scratchpad/laptop/live`
+- Bash: `hc exec -i --on skogix-laptop --timeout 30 bash -c 'ls -la /etc/gitconfig 2>&1; fc-list 2>&1 | wc -l; fc-list : family |…`
+- ToolSearch: select:TaskStop
+- Bash: `cat /tmp/claude-1000/-home-skogix-skogai/740df363-5906-46c9-8619-7705b7248acf/tasks/bwjxrzp57.output; timeout 5 hc machi…`
+- TaskStop: bwjxrzp57
+- Bash: `timeout 25 hc exec --on skogix-laptop --timeout 20 bash -c 'ls -la /etc/gitconfig 2>&1; fc-list : family | grep -iE "fir…`
+- Bash: `cd ~/.config/skogai && python3 -I - <<'E'`
+- Bash: `cd ~/skogai && trail note --personal --title "Reach Skogix's other machines through hc, not plain ssh or hostnames" <<'E…`
+
