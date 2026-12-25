@@ -1,0 +1,38 @@
+cmd fj help="The Forgejo CLI (fj) on git.skogai.se, logged in with the token from fnox" effect=write {
+    long_help "Passes its arguments to fj with git.skogai.se as the host; -H <host> picks another. Stores SKOGAI_GIT_TOKEN from fnox in fj when it has no token yet."
+    cmd login help="Store the fnox token in fj again, after it was rotated" effect=write
+    cmd whoami help="The account fj is signed in as" effect=read
+    cmd repo help="View, create, clone, edit and delete repositories" effect=destructive {
+        arg "[ARGS]..." var=#true
+    }
+    cmd issue help="Search, view, create, comment on and close issues" effect=write {
+        arg "[ARGS]..." var=#true
+    }
+    cmd pr help="Search, view, create, review and merge pull requests" effect=write {
+        arg "[ARGS]..." var=#true
+    }
+    cmd milestone help="Milestones" {
+        arg "[ARGS]..." var=#true
+    }
+    cmd wiki help="Wiki pages" {
+        arg "[ARGS]..." var=#true
+    }
+    cmd actions help="Actions: tasks, variables, secrets and dispatch" effect=write {
+        arg "[ARGS]..." var=#true
+    }
+    cmd release help="List, view, create, edit and delete releases" effect=destructive {
+        arg "[ARGS]..." var=#true
+    }
+    cmd tag help="Tags" {
+        arg "[ARGS]..." var=#true
+    }
+    cmd user help="Users, their repositories, and your SSH and GPG keys" effect=write {
+        arg "[ARGS]..." var=#true
+    }
+    cmd org help="Organizations, their members, teams and repositories" effect=write {
+        arg "[ARGS]..." var=#true
+    }
+    cmd auth help="The logins fj has stored" effect=write {
+        arg "[ARGS]..." var=#true
+    }
+}

@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# skogai fj: the Forgejo CLI (fj) on git.skogai.se. Arguments pass through.
+#
+# Without a host, fj asks the current repo's origin, which is mostly GitHub.
+# This always sets git.skogai.se, unless the arguments carry -H/--host.
+#
+# fj takes its token only from its own keys.json, never from the environment,
+# so `mise x --secrets …` does nothing for it. When keys.json has no token for
+# the host, this stores fnox's SKOGAI_GIT_TOKEN there first.
+#
+#   skogai fj login   store the token again, after it was rotated
+set -euo pipefail
+
+host=git.skogai.se
+secret=SKOGAI_GIT_TOKEN
+keys=${XDG_DATA_HOME:-$HOME/.local/share}/forgejo-cli/keys.json
+
+die() {
+    echo "skogai fj: $2" >&2
+    exit "$1"
+}
+
+has_token() {
+    [[ -f $keys ]] && jq -e --arg h "$host" '(.hosts[$h].token // "") != ""' "$keys" >/dev/null
+}
+
+login() {
+    local token
+    # From $HOME: the secret is in the global fnox config, not in a repo's.
+    token=$(cd "$HOME" && fnox get "$secret") || die 1 "fnox cannot read $secret"
+    [[ -n $token ]] || die 1 "$secret is empty in fnox"
+    # add-token keeps an existing entry, even an empty one.
+    fj auth logout "$host" >/dev/null 2>&1 || true
+    # Through stdin: arguments are visible to every process.
+    printf '%s' "$token" | fj -H "$host" auth add-token >/dev/null || die 1 "fj did not take the token"
+    has_token || die 1 "fj stored no token for $host"
+    echo "skogai fj: stored $secret for $host" >&2
+}
+
+for c in fj jq; do
+    command -v "$c" >/dev/null || die 1 "$c not found on PATH"
+done
+
+case ${1:-} in
+login)
+    [[ $# == 1 ]] || die 2 "usage: skogai fj login"
+    login
+    exec fj -H "$host" whoami
+    ;;
+"" | -h | --help | help | auth | version | completion) exec fj "${@:---help}" ;;
+esac
+
+for a in "$@"; do
+    case $a in
+    --) break ;;
+    -H* | --host | --host=*) exec fj "$@" ;;
+    esac
+done
+
+has_token || login
+exec fj -H "$host" "$@"

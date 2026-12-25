@@ -1,4 +1,4 @@
-- [ ] forgejo client setup: `fj` login for git.skogai.se + SSH key loaded for the `upstream` remote (server runs since 2026-11-28)
+- [x] forgejo client setup: `fj` login for git.skogai.se + SSH key loaded for the `upstream` remote (server runs since 2026-11-28). Done 2026-12-25: `skogai fj`
 - [ ] skillshare; fix link warnings (`skillshare status`: claude target mismatch, missing source links)
 - [ ] mise; revisit decisions (skogai2/config): #4 done (both machines on main), close it, #7 confirm track + fnox, #12 leaked tokens (later), #13 leftovers; #5 decided, close it
 - [~] mise; bootstrap: testbox ran 2026-12-25 (dotfiles, pacman, 84/85 tools ok). Left: gh before repos, age key step, AUR helper, qmd trust block, user services (~/.config/skogai/mise/testbox.md)
