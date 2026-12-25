@@ -2639,3 +2639,40 @@ Want me to check the seven broken worktrees and delete the ones with no unsaved 
 - Bash: `export XDG_RUNTIME_DIR=/run/user/$(id -u); timeout 100 systemctl --user start skogai-health.service; echo "health exit $…`
 - Bash: `cd ~/skogai; skogai commands 2>&1 | tail -20; skogai doctor --json 2>/dev/null | grep -iA6 shadow | head -20; cd .skogai…`
 
+## 2026-12-25 03:39 · turn 3fa657a2
+
+**User**
+
+> go ahead
+
+**Assistant**
+
+Both are done. The root disk is at **80% with 49 GB free**, down from 92% when we started.
+
+- **Broken worktrees:** all seven are deleted, and none are left in `~/dev`. Nearly every file matched something already in its repo's history. The only new ones were three marketplace experiment files, identical to the copies on the `skogix-experiments` branch. Two small ignored config files (`openwiki`, `claude-mem`) went too, with nothing worth keeping in them.
+- **`skogharness`:** its GitHub repo was gone, so I recreated it as private at [skogai/skogharness](https://github.com/skogai/skogharness). All three branches are there, with `master` as the default.
+- **`journal`:** I didn't make a new repo for this one. It's an empty clone, and `Skogix/journal` on GitHub is private and empty too.
+
+The changes I made to my notes earlier are committed now, so `~/skogai` is clean.
+
+**What's left, in the order I'd do it:**
+1. **Old secrets on `sda1`:** check whether any of those logins still work and revoke them, since that disk isn't encrypted. This matters most.
+2. **Uncommitted work in `~/.local/src`:** mainly `skogai-ui` (22 files) and `skogpunk` (9). About ten other repos have a few small changes each.
+3. **Cloudflare #19:** go through the old Access apps and policies, such as `gptme`, `3003` and `skogmail`.
+4. **Keep the disk from filling again:** your `cleanup` alias works well, but only when you remember to run it. A weekly timer for the package cache would help.
+
+For the secrets, I can list which services the eight credential-looking files belong to without showing any values. For #19, I can put together a removal list for you to approve, without changing anything.
+
+Want me to do those two checks next: read the eight old credential files on `sda1` to name the services, and draft the Cloudflare removal list?
+
+**Actions**
+
+- Bash: `cd ~/dev; for d in dash-skogai/add-skogai-md dot-skogai/add-skogai-md openwiki/add-skogai-md skogai-runner/worktree-luck…`
+- Bash: `cd ~/.local/src; for d in journal skogharness/skogharness; do echo "== $d"; git -C $d remote -v | sed 's#//[^@]*@#//#' |…`
+- Bash: `S=/tmp/claude-1000/s/351757240256/scratchpad/wt; mkdir -p $S; cat > $S/c.sh <<'E'`
+- Bash: `cd ~/.local/src/skogharness/skogharness; cat .envrc | sed -E 's/=.{12,}/=<long value>/'; git log --all --format= --name-…`
+- Bash: `S=/tmp/claude-1000/s/351757240256/scratchpad/wt; cd ~/dev/leandro-plugins-registry/t3-eaf38bb9-cc555596d7737600/experime…`
+- Bash: `cd ~/.local/src/skogharness/skogharness; gh repo create skogai/skogharness --private --description "SkogHarness, restore…`
+- Bash: `gh repo edit skogai/skogharness --default-branch master; gh repo view skogai/skogharness --json visibility,defaultBranch…`
+- Bash: `rm -rf /home/skogix/dev/dash-skogai/add-skogai-md /home/skogix/dev/dot-skogai/add-skogai-md /home/skogix/dev/openwiki/ad…`
+
