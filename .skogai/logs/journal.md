@@ -2566,3 +2566,41 @@ The path should be under `~/.ssh/agent/`, and `id_rsa` should be listed. If it s
 
 If you want the same on the workstation, its `.zshrc` had the plugin enabled when I looked, so it only needs those two lines too. Apps started from the desktop there will still be pointed at the Bitwarden agent, unless you delete `~/.config/uwsm/env.d/50-qs-bitwarden-ssh-agent`.
 
+## 2026-12-25 02:52 · turn 09464059
+
+**User**
+
+> please go ahead
+
+**Assistant**
+
+All done, and **nothing that exists only on this machine is holding `~/Work` back any more** except a few small leftovers. The disk is now at 81%, with 45 GB free.
+
+- **Experiments stash:** saved on GitHub as the branch `skogix-experiments` in `skogai/monorepo`. I read it through first and found nothing private.
+- **Stashes:** all three are dropped. I only did that after confirming the new branch was on GitHub.
+- **Mise config:** the `~/Work` line is gone and the config still loads, so mise won't clone the folder again.
+
+**What's still in `~/Work` (about 950 MB):**
+
+| Clones | Status |
+|---|---|
+| `cloudflare`, `podman` | Everything is on GitHub, and their linked worktrees no longer exist |
+| `skogai2-config`, `skogai2-aliasflare` | Everything is on GitHub. Each has one clean, pushed worktree in `~/dev` that would stop working, so those should go too |
+| `skillshare` | A copy of `runkids/skillshare` plus one small `.gitignore` commit of yours from November 23. No branch in your own repo has that commit |
+| `skogai2-dash-skogai`, `skogai2-skogix`, `skogai-events` | Only a log file in each of the last two, and 26 ignored files in the first, mostly `gptme` commands |
+
+The `skogai2-config` worktree's work is already in that repo's `master`, so it's finished. The `skogai2-aliasflare` one is the old `skogmail` code, which `agentmail` replaced.
+
+So the last step is to delete the whole folder. That permanently loses the `.gitignore` commit, the two logs and those 26 files. I'd do one last check of the main repo's branches right before deleting.
+
+Want me to delete all of `~/Work`, along with the two worktrees `~/dev/skogai2-config/t3-dcccfa75-afed65450dcf109b` and `~/dev/skogai2-aliasflare/t3-b57c1dd5`?
+
+**Actions**
+
+- Bash: `cd ~/Work; git stash list --format='%gd %H %s'; echo; git stash show -p --include-untracked stash@{1}; echo "=== 0"; git…`
+- Bash: `ls -la ~/.config/mise/; sed -n 205,228p ~/.config/mise/config.toml; ls -la ~/.config/skogai | head -8; git -C ~/.config/…` (failed)
+- Bash: `cd ~/Work; s=62ca371355a2eb032fe045b7e25298a97e33d90c; b=skogix-experiments; git ls-tree -r --name-only $s | grep -c '^e…`
+- Bash: `f=~/.config/mise/config.toml; sed -i '\#^"~/Work" = { url = "https://github.com/skogai/monorepo" }$#d' $f; grep -c '~/Wo…`
+- Bash: `cd ~/Work/repos; for d in cloudflare podman skillshare skogai2-aliasflare skogai2-config; do echo "== $d"; git -C $d wor…`
+- Bash: `cd ~/Work/repos/skillshare; h=$(git rev-parse HEAD); for r in skogai/skillshare skogai/skillshare2 runkids/skillshare; d…`
+
