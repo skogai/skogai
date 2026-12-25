@@ -11,4 +11,4 @@
 - [Podman remote connections](podman-remote-connections.md) — laptop → workstation/skogix-1080 podman connections, mldsa known_hosts + agent gotchas
 - [Owner mail must arrive](owner-mail-must-arrive.md) — personal skogsund.se mail to Gmail outranks all other mail goals; count by messageId, not log rows
 - [Podman repo: workstation only](podman-repo-workstation-only.md) — other machines in its docs are not live right now
-- [Always commit](always-commit.md) — commit my finished work without asking; machine changes go through the skogai CLI
+- [Always commit](always-commit.md) — commit, merge to master and release finished work without asking; machine changes go through the skogai CLI
