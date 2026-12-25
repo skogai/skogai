@@ -9,7 +9,7 @@ Guidance for coding agents (Claude Code, Codex) working in this repository. `CLA
 ## Layout and conventions
 
 - `config/commands/`: the hub's `skogai` commands. `skogai-<name>` is either a script or a link that runs the module folder `<name>/`, where each executable is a verb. Make one with `skogai module new <name>`; list all with `skogai commands`.
-- `PROJECT.md` is the goal and `DECISIONS.md` the settled choices; read the latter before proposing an alternative.
+- `PROJECT.md` is the goal and `.skogai/knowledge/decisions/` the settled choices, one file each; run `skogai decisions ls` before proposing an alternative.
 - Other repo-specific material lives under `.skogai/`, not the repo root:
   - `.skogai/config/`: tool config. `.skogai/config/mise.toml` is the real mise config.
   - `.skogai/docs/`: docs (e.g. `docs/research/lod.md`). Keep using this location instead of adding a top-level `docs/`.
@@ -56,7 +56,7 @@ The seven default labels, each named after its role. See `docs/agents/triage-lab
 
 ### Domain docs
 
-Single-context: root `GLOSSARY.md`, with decisions in `DECISIONS.md` instead of ADRs. See `docs/agents/domain.md`.
+Single-context: root `GLOSSARY.md`, with decisions in `.skogai/knowledge/decisions/` (`skogai decisions`) instead of `docs/adr/`. See `docs/agents/domain.md`.
 
 ### External peers
 

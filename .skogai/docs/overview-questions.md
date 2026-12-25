@@ -1,6 +1,6 @@
 # SkogAI overview questions
 
-Questions to the owner about where SkogAI is going, with the answers from 2026-12-12 in the owner's own words. The resulting order of work is in [DECISIONS.md](../../DECISIONS.md).
+Questions to the owner about where SkogAI is going, with the answers from 2026-12-12 in the owner's own words. The resulting order of work is in [the roadmap decision](../knowledge/decisions/roadmap-testable-setup-first.md).
 
 ## Status on 2026-12-12
 
@@ -59,5 +59,5 @@ The original plans put the fresh-machine guide first (hub #7), the checks in the
 
 ## Original T3 plans
 
-- Roadmap and CLI contract in [DECISIONS.md](../../DECISIONS.md) and [PROJECT.md](../../PROJECT.md).
+- Roadmap and CLI contract in [the decision records](../knowledge/decisions/) and [PROJECT.md](../../PROJECT.md).
 - **Bootstrap** · [#7 Doc: fresh-machine setup, one step per reason](t3-thread://v2/62238dbe-cd63-4068-b3c0-37412c65c181/mcp:launch:1188c5eb4d972f1c54708c909d7464971dcbe062b21a7320e93402142e10ca1a) · [#8 doctor: mise reads .skogai/config/mise.toml](t3-thread://v2/62238dbe-cd63-4068-b3c0-37412c65c181/mcp:launch:1bd4ca0c9abfb25744f7453c9f5ff95ee17bfad42ca29118fca881fa576c0017) · [#9 doctor: mise version and installed tools](t3-thread://v2/62238dbe-cd63-4068-b3c0-37412c65c181/mcp:launch:7e73d8a2c480810a862f475d146bb0661d5f2f325bb64f74bddad0066e01723d) · [#10 doctor: submodules initialised and on their tracked branch](t3-thread://v2/62238dbe-cd63-4068-b3c0-37412c65c181/mcp:launch:7af16e57301ca0590ff023a385b4dab2d1896f0bc627e3412a4fbc34ef93ab84) · [#11 doctor: fnox age key present and secrets decryptable](t3-thread://v2/62238dbe-cd63-4068-b3c0-37412c65c181/mcp:launch:a9c713bd5bb579b6266209311e42e99805c445a13af217924a8f415fab9d13cd) · [#12 doctor: shell has mise activated and skogai completions](t3-thread://v2/62238dbe-cd63-4068-b3c0-37412c65c181/mcp:launch:5474aee4855dade8f8cb4e08251d80953eca1337788b8fe3d6482ab487a70001) · [#13 Prove bootstrap in a clean container](t3-thread://v2/62238dbe-cd63-4068-b3c0-37412c65c181/mcp:launch:59792c004a093212db52fb91c6d297d2b492349cceb1c7e6909dba09baecf5d8)

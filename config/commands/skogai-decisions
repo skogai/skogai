@@ -12,6 +12,8 @@ die() {
     echo "skogai decisions: $*" >&2; exit "$code"
 }
 for t in yq jq; do command -v "$t" >/dev/null || die 1 "$t not found on PATH (install it with mise)"; done
+# The Python yq has the same name and other flags.
+[[ $(yq --version 2>&1) == *mikefarah* ]] || die 1 "$(command -v yq) is not mikefarah/yq (install it with mise: mise use -g yq)"
 
 script_dir=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)
 

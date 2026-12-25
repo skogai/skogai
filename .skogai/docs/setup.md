@@ -166,7 +166,7 @@ skogai doctor --strict   # exits 0 (not built yet: #8–#12)
   that runs mise. Only needed for secrets with `provider = "bitwarden"`. See
   `research/fnox-secrets.md`.
 - **Agent identity:** `SKOGAI_AGENT=skogix` in the global mise config `[env]`
-  (DECISIONS.md, agent mail). Not needed for bootstrap.
+  (decision `agent-mail-identity`). Not needed for bootstrap.
 
 ## Open questions
 

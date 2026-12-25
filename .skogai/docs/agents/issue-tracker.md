@@ -15,7 +15,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 The repo is `skogai/skogai` (the `origin` remote; `gh` does not use the self-hosted `upstream` remote). Inside a submodule under `.skogai/src/`, `gh` targets that submodule's own repo.
 
-Planned work is grouped in GitHub milestones (`gh issue create --milestone "<title>"`); their order is in `DECISIONS.md`.
+Planned work is grouped in GitHub milestones (`gh issue create --milestone "<title>"`); their order is in the decision `roadmap-testable-setup-first` (`skogai decisions show`).
 
 ## Pull requests as a triage surface
 

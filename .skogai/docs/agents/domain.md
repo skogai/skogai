@@ -2,12 +2,12 @@
 
 How the engineering skills should consume this repo's domain documentation when exploring the codebase.
 
-This repo is **single-context**: one `GLOSSARY.md` at the root once the first term is resolved, and decisions in the root `DECISIONS.md`.
+This repo is **single-context**: one `GLOSSARY.md` at the root once the first term is resolved, and decisions in `.skogai/knowledge/decisions/`.
 
 ## Before exploring, read these
 
 - **`GLOSSARY.md`** at the repo root.
-- **`DECISIONS.md`** at the repo root: the settled choices. It takes the place of `docs/adr/`. When a skill says to read or write an ADR, use this file and add new entries at the bottom as `## <date> <title>`.
+- **`.skogai/knowledge/decisions/`**: the settled choices, one file each. It takes the place of `docs/adr/`. When a skill says to read or write an ADR, use `skogai decisions ls`, `show`, `new` and `supersede`.
 
 If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached through the grilling flows, `/triage`, `/wayfinder`, and `/improve-architecture`, or directly) creates them lazily when terms or decisions actually get resolved.
 
@@ -16,7 +16,7 @@ If any of these files don't exist, **proceed silently**. Don't flag their absenc
 ```
 /
 ├── GLOSSARY.md
-├── DECISIONS.md
+├── .skogai/knowledge/decisions/
 └── docs -> .skogai/docs
 ```
 
@@ -28,6 +28,6 @@ If the concept you need isn't in the glossary yet, that's a signal: either you'r
 
 ## Flag decision conflicts
 
-If your output contradicts an entry in `DECISIONS.md`, surface it explicitly rather than silently overriding:
+If your output contradicts a decision record, surface it explicitly rather than silently overriding:
 
-> _Contradicts "2026-12-04 Agent mail identity", but worth reopening because…_
+> _Contradicts `agent-mail-identity` (2026-12-04), but worth reopening because…_
