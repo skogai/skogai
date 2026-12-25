@@ -9,6 +9,10 @@
 # the host, this stores fnox's SKOGAI_GIT_TOKEN there first.
 #
 #   skogai fj login   store the token again, after it was rotated
+#
+# Completion: skogai-fj.usage.kdl and skogai-fj.usage.d/, generated from fj's
+# help by skogai-fj.usage.py; run it after an fj upgrade. Live values come from
+# `skogai fj __complete` below.
 set -euo pipefail
 
 host=git.skogai.se
@@ -37,11 +41,94 @@ login() {
     echo "skogai fj: stored $secret for $host" >&2
 }
 
+# complete <kind> -- <words>: candidates as `value:description` for the last of
+# the words typed so far. TAB must stay quiet and quick and change nothing, so
+# this never logs in, gives up after 2 seconds and prints no errors.
+# `after:<sub>=<kind>,…` is the kind that goes with the subcommand in the words.
+complete() {
+    local kind=$1 at=(-H "$host") in=() pos=() w word org
+    shift 2
+    word=${*: -1}
+    shift 2 # skogai fj
+    while (($#)); do
+        w=$1
+        shift
+        case $w in
+        -H | --host) at=(-H "${1:-}") ;;
+        --host=*) at=(-H "${w#*=}") ;;
+        -C | --cwd) cd "${1:-.}" || return 0 ;;
+        --cwd=*) cd "${w#*=}" || return 0 ;;
+        -r | --repo | -R | --remote) in+=("$w" "${1:-}") ;;
+        --repo=* | --remote=*) in+=("$w") ;;
+        -*) continue ;;
+        *)
+            pos+=("$w")
+            continue
+            ;;
+        esac
+        case $w in --*=*) ;; *) (($# == 0)) || shift ;; esac
+    done
+    if [[ $kind == after:* ]]; then
+        for w in "${pos[@]:2}"; do
+            [[ ",${kind#after:}," =~ ,"$w"=([a-z-]+), ]] || continue
+            kind=${BASH_REMATCH[1]}
+            break
+        done
+    fi
+    case $kind in
+    hosts) jq -r '.hosts | keys[]' "$keys" && return ;;
+    remotes) git remote && return ;;
+    branches) git for-each-ref --format='%(refname:short)' refs/heads && return ;;
+    esac
+    [[ ${at[1]} != "$host" ]] || has_token || return 0
+    ask() { timeout 2 fj "${at[@]}" "$@" </dev/null; }
+    names() { sed -n 's/^- //p' | plain; }
+    # A `:` in a value would start its description.
+    plain() { sed 's/[[:space:]]*$//; /^$/d; s/:/\\:/g'; }
+    numbered() { sed -nE 's/^#([0-9]+): (.*)$/\1:\2/p'; }
+    # `org <group> [<verb>] <verb> <org> …`: the organization already typed.
+    org=${pos[3]:-}
+    [[ ${pos[1]:-} != team || ! ${pos[2]:-} =~ ^(repo|member)$ ]] || org=${pos[4]:-}
+    case $kind in
+    repos)
+        ask user repos | names
+        # Someone else's, once the owner is typed.
+        if [[ $word == */* ]]; then ask user repos "${word%%/*}" | names; fi
+        ;;
+    org-repos) ask org repo list "$org" | names | sed 's|.*/||' ;;
+    orgs) ask org list | names ;;
+    teams) ask org team list "$org" | names ;;
+    org-labels) ask org label list "$org" | plain ;;
+    users) ask user search "$word" | names ;;
+    issues) ask issue search "${in[@]}" | numbered ;;
+    prs) ask pr search "${in[@]}" | numbered ;;
+    releases) ask release list "${in[@]}" | plain ;;
+    tags) ask tag list "${in[@]}" | plain ;;
+    milestones) ask milestone search "${in[@]}" | sed -nE 's/ \((open|closed)\) [0-9]+ open, [0-9]+ closed$//p' | plain ;;
+    wiki-pages) ask wiki contents "${in[@]}" | names ;;
+    esac
+}
+
+if [[ ${1:-} == __spec ]]; then
+    [[ ${2:-} =~ ^[a-z]+$ ]] || die 2 "usage: skogai fj __spec <command>"
+    exec cat "$(dirname "$(readlink -f "$0")")/skogai-fj.usage.d/$2.kdl"
+fi
+
 for c in fj jq; do
     command -v "$c" >/dev/null || die 1 "$c not found on PATH"
 done
 
 case ${1:-} in
+__complete)
+    [[ $# -ge 4 ]] || die 2 "usage: skogai fj __complete <kind> -- <words>"
+    # usage offers file names when a completer finds nothing, unless it fails.
+    # A kind ending in `+` stands beside subcommands, and failing would hide them.
+    found=$(complete "${2%+}" "${@:3}" 2>/dev/null |
+        WORD=${*: -1} awk 'BEGIN { w = tolower(ENVIRON["WORD"]) } index(tolower($0), w) == 1 && !seen[$0]++') || true
+    [[ -z $found ]] || printf '%s\n' "$found"
+    [[ -n $found || $2 == *+ ]] || exit 1
+    exit 0
+    ;;
 login)
     [[ $# == 1 ]] || die 2 "usage: skogai fj login"
     login

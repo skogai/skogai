@@ -1,0 +1,33 @@
+// Generated from fj's help by skogai-fj.usage.py; do not edit.
+flag "-H --host" global=#true {
+    arg "<host>" {
+        complete run="skogai fj __complete hosts -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+flag "-C --cwd" global=#true help="Sets the working directory to <CWD>" {
+    arg "<cwd>" {
+        complete type="dir"
+    }
+}
+flag "--style" global=#true {
+    arg "<style>" {
+        choices "fancy" "minimal"
+    }
+}
+cmd "login" help="Log in to an instance" effect=write
+cmd "logout" help="Deletes login info for an instance" effect=write {
+    arg "<host>" {
+        complete run="skogai fj __complete hosts -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "add-token" help="Add an application token for an instance" effect=write {
+    arg "[token]" help="The key to add. If not present, the key will be read in from stdin" {
+        complete type="none"
+    }
+}
+cmd "use-ssh" help="Enable or disable using SSH by default for certain instances" effect=write {
+    arg "[use_ssh]" {
+        choices "true" "false"
+    }
+}
+cmd "list" help="List all instances you're currently logged into" effect=read

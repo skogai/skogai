@@ -1,0 +1,401 @@
+// Generated from fj's help by skogai-fj.usage.py; do not edit.
+flag "-H --host" global=#true {
+    arg "<host>" {
+        complete run="skogai fj __complete hosts -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+flag "-C --cwd" global=#true help="Sets the working directory to <CWD>" {
+    arg "<cwd>" {
+        complete type="dir"
+    }
+}
+flag "--style" global=#true {
+    arg "<style>" {
+        choices "fancy" "minimal"
+    }
+}
+cmd "create" help="Create a new issue on a repo" effect=write {
+    flag "--body" help="The text body of the issue" {
+        arg "<body>" {
+            complete type="none"
+        }
+    }
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "--body-file" help="The file to read the text body of the issue from" {
+        arg "<body_file>" {
+            complete type="file"
+        }
+    }
+    flag "--template" help="The template to use when creating an issue" {
+        arg "<template>" {
+            complete type="none"
+        }
+    }
+    flag "--no-template" help="Don't use a template for this issue"
+    flag "--milestone" help="Add this issue to the given milestone" {
+        arg "<milestone>" {
+            complete run="skogai fj __complete milestones -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" help="The repo to create this issue on" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "--web" help="Open the issue creation page in your web browser"
+    arg "<title>" help="Title of the issue" {
+        complete type="none"
+    }
+}
+cmd "edit" help="Edit an issue" effect=read {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<issue>" {
+        complete run="skogai fj __complete issues+ -- {{ words | shell_join }}" descriptions=#true
+    }
+    flag "-a --add" help="The labels to add" {
+        arg "<add>" {
+            complete type="none"
+        }
+    }
+    flag "-r --rm" help="The labels to remove" {
+        arg "<rm>" {
+            complete type="none"
+        }
+    }
+    flag "-u --unset"
+    arg "[command]" {
+        complete type="none"
+    }
+    arg "[args]..." var=#true {
+        complete run="skogai fj __complete after:milestone=milestones+ -- {{ words | shell_join }}" descriptions=#true
+    }
+    cmd "title" help="Edit an issue's title" effect=write {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "[new_title]" {
+            complete type="none"
+        }
+    }
+    cmd "body" help="Edit an issue's text content" effect=write {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "[new_body]" {
+            complete type="none"
+        }
+    }
+    cmd "comment" help="Edit a comment on an issue" effect=write {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "<idx>" {
+            complete type="none"
+        }
+        arg "[new_body]" {
+            complete type="none"
+        }
+    }
+    cmd "labels" help="Edit an issue's labels" effect=write {
+        flag "-a --add" help="The labels to add" {
+            arg "<add>" {
+                complete type="none"
+            }
+        }
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-r --rm" help="The labels to remove" {
+            arg "<rm>" {
+                complete type="none"
+            }
+        }
+    }
+    cmd "milestone" help="Edit an issue's milestone" effect=write {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-u --unset"
+        arg "[new_milestone]" {
+            complete run="skogai fj __complete milestones -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+}
+cmd "comment" help="Add a comment on an issue" effect=write {
+    flag "--body-file" help="The file to read the text content of the comment from" {
+        arg "<body_file>" {
+            complete type="file"
+        }
+    }
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<issue>" help="The issue to comment on" {
+        complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+    }
+    arg "[body]" help="The text content of the comment" {
+        complete type="none"
+    }
+}
+cmd "assign" help="Assign users to an issue" effect=write {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<issue>" help="The issue to assign users to" {
+        complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+    }
+    arg "[users]" var=#true help="The usernames of the users to assign to this issue" {
+        complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "unassign" help="Unassign users from an issue" effect=write {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<issue>" help="The issue to unassign users from" {
+        complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+    }
+    arg "[users]" var=#true help="The usernames of the users to unassign from this issue" {
+        complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "close" help="Close an issue" effect=write {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-w --with-msg" help="A comment to leave on the issue before closing it" {
+        arg "[with_msg]" {
+            complete type="none"
+        }
+    }
+    arg "<issue>" help="The issue to close" {
+        complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "search" help="Search for an issue in a repo" effect=read {
+    flag "-r --repo" help="The repo to search in" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-l --labels" {
+        arg "<labels>" {
+            complete type="none"
+        }
+    }
+    flag "-c --creator" {
+        arg "<creator>" {
+            complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-a --assignee" {
+        arg "<assignee>" {
+            complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-s --state" help="Filter issues by state. Default: open" {
+        arg "<state>" {
+            choices "open" "closed" "all"
+        }
+    }
+    flag "-p --page" help="[default: 1]" {
+        arg "<page>" {
+            complete type="none"
+        }
+    }
+    flag "--all" help="Display all issues"
+    flag "-m --milestones" help="Comma-separated list of milestones to filter by" {
+        arg "<milestones>" {
+            complete run="skogai fj __complete milestones -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "[query]" {
+        complete type="none"
+    }
+}
+cmd "view" help="View an issue's info" effect=read {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<id>" help="The issue to view" {
+        complete run="skogai fj __complete issues+ -- {{ words | shell_join }}" descriptions=#true
+    }
+    arg "[command]" {
+        complete type="none"
+    }
+    arg "[args]..." var=#true {
+        complete type="none"
+    }
+    cmd "body" help="View an issue's title and body. The default" effect=read {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+    }
+    cmd "comment" help="View a specific comment" effect=read {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "<idx>" {
+            complete type="none"
+        }
+    }
+    cmd "comments" help="List every comment" effect=read {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+    }
+    cmd "assignees" help="List the users assigned to this issue" effect=read {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+    }
+}
+cmd "templates" help="List the issue templates in a repo" effect=read {
+    flag "-r --repo" help="The repo to view the templates of" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+}
+cmd "browse" help="Open an issue in your browser" effect=read {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<id>" {
+        complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "depend" help="Manage issues this issue depends on" effect=read {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "add" help="Add one or more dependencies" effect=write {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "<issue>" help="The issue to operate on" {
+            complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+        }
+        arg "[target]" var=#true help="One or more issues to add as dependencies" {
+            complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "remove" help="Remove one or more dependencies" effect=write {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "<issue>" help="The issue to operate on" {
+            complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+        }
+        arg "[target]" var=#true help="One or more issues to remove from dependencies" {
+            complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "list" help="List dependencies" effect=read {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "<issue>" help="The issue whose dependencies to list" {
+            complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+}
+cmd "block" help="Manage issues this issue blocks" effect=read {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "add" help="Add one or more blocking relationships" effect=write {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "<issue>" help="The issue to operate on" {
+            complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+        }
+        arg "[target]" var=#true help="One or more issues this issue should block" {
+            complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "remove" help="Remove one or more blocking relationships" effect=write {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "<issue>" help="The issue to operate on" {
+            complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+        }
+        arg "[target]" var=#true help="One or more issues to unblock" {
+            complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "list" help="List blockers" effect=read {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "<issue>" help="The issue whose blockers to list" {
+            complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+}

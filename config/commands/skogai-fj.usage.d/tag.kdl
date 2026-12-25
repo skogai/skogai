@@ -1,0 +1,88 @@
+// Generated from fj's help by skogai-fj.usage.py; do not edit.
+flag "-H --host" global=#true {
+    arg "<host>" {
+        complete run="skogai fj __complete hosts -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+flag "-C --cwd" global=#true help="Sets the working directory to <CWD>" {
+    arg "<cwd>" {
+        complete type="dir"
+    }
+}
+flag "--style" global=#true {
+    arg "<style>" {
+        choices "fancy" "minimal"
+    }
+}
+cmd "create" help="Create a new tag" effect=write {
+    flag "-b --body" help="Text of the tag's message" {
+        arg "[body]" {
+            complete type="none"
+        }
+    }
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-B --branch" {
+        arg "<branch>" {
+            complete run="skogai fj __complete branches -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" help="The repo to operate on" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<name>" {
+        complete type="none"
+    }
+}
+cmd "delete" help="Delete a tag" effect=destructive {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" help="The repo to operate on" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<name>" {
+        complete run="skogai fj __complete tags -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "list" help="List all the tags on a repo" effect=read {
+    flag "-p --page" help="[default: 1]" {
+        arg "<page>" {
+            complete type="none"
+        }
+    }
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" help="The repo to operate on" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+}
+cmd "view" help="View a tag's info" effect=read {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" help="The repo to operate on" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<name>" {
+        complete run="skogai fj __complete tags -- {{ words | shell_join }}" descriptions=#true
+    }
+}

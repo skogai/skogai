@@ -6,6 +6,7 @@ set -u
 
 hub=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 work=$(mktemp -d)
+real_path=$PATH
 fails=0 count=0 out="" rc=0
 export WORK=$work XDG_DATA_HOME=$work/data PATH=$work/bin:$PATH
 keys=$work/data/forgejo-cli/keys.json
@@ -37,6 +38,9 @@ case "$*" in
 *add-token*) new=$(jq --arg t "$(cat)" '.hosts["git.skogai.se"] //= {token: $t}' "$k") && echo "$new" >"$k" ;;
 "auth logout"*) new=$(jq '.hosts |= with_entries(select(.key != "git.skogai.se"))' "$k") && echo "$new" >"$k" ;;
 *fail*) exit 7 ;;
+*"user repos") printf '%s\n' '- skogai/cli' '- skogai/config' 'Showing 1—2 of 2 results (1/1)' ;;
+*"issue search"*) printf '%s\n' '1 issue' '#1: Say: hi (by skogix)' ;;
+*"milestone search"*) printf '%s\n' '1 milestones' 'First: one (open) 0 open, 0 closed' ;;
 esac
 STUB
 cat >"$work/bin/fnox" <<'STUB'
@@ -67,7 +71,21 @@ echo '{"hosts":{"git.skogai.se":{"token":"old"}}}' >"$keys"
 run login
 check "login replaces a stored token" token_is sekrit
 
+run __complete repos -- skogai fj repo view skogai/co
+check "repos complete" [ "$out" = skogai/config ]
+run __complete issues -- skogai fj issue view -R up ""
+check "issues carry their title" [ "$out" = "1:Say: hi (by skogix)" ]
+check "a typed remote is used" last "-H git.skogai.se issue search -R up"
+run __complete after:milestone=milestones+ -- skogai fj issue edit 1 milestone ""
+check "a value after a subcommand completes" [ "$out" = 'First\: one' ]
+run __complete repos -- skogai fj repo view zzz
+check "nothing found fails, or TAB offers files" [ "$rc" = 1 ]
+run __complete repos+ -- skogai fj repo labels zzz
+check "beside subcommands it does not fail" [ "$rc" = 0 ]
+
 echo '{"hosts":{}}' >"$keys"
+run __complete repos -- skogai fj repo view ""
+check "TAB never logs in" [ ! -s "$work/calls" ]
 touch "$work/locked"
 run whoami
 check "no secret is exit 1" [ "$rc" = 1 ]
@@ -76,7 +94,19 @@ check "auth needs no token" last "auth list"
 
 if command -v usage >/dev/null; then
   { printf 'name skogai\nbin skogai\n' && cat "$hub/config/commands/skogai-fj.usage.kdl"; } >"$work/spec.kdl"
-  check "the usage sidecar parses" usage generate md -f "$work/spec.kdl" --out-file "$work/spec.md"
+  usage lint "$work/spec.kdl" >"$work/lint" 2>&1
+  rc=$?
+  check "the usage sidecar has no errors" [ "$rc" = 0 ]
+  { printf 'name fj\nbin fj\ncmd issue {\n' && "$hub/config/commands/skogai-fj" __spec issue && echo '}'; } >"$work/issue.kdl"
+  usage lint "$work/issue.kdl" >"$work/lint" 2>&1
+  rc=$?
+  check "a mounted part has no errors" [ "$rc" = 0 ]
+  # The parser has to follow a subcommand that comes after a value.
+  out=$(usage complete-word -f "$work/issue.kdl" -- fj issue edit 1 labels --a 2>"$work/err")
+  check "flags complete after a value" [ "${out%%[[:space:]]*}" = --add ]
+fi
+if PATH=$real_path command -v fj >/dev/null; then
+  check "the sidecar matches the installed fj" env PATH="$real_path" "$hub/config/commands/skogai-fj.usage.py" --check
 fi
 
 echo "$((count - fails))/$count passed"

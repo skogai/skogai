@@ -1,0 +1,172 @@
+// Generated from fj's help by skogai-fj.usage.py; do not edit.
+flag "-H --host" global=#true {
+    arg "<host>" {
+        complete run="skogai fj __complete hosts -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+flag "-C --cwd" global=#true help="Sets the working directory to <CWD>" {
+    arg "<cwd>" {
+        complete type="dir"
+    }
+}
+flag "--style" global=#true {
+    arg "<style>" {
+        choices "fancy" "minimal"
+    }
+}
+cmd "tasks" help="List the tasks on a repo" effect=read {
+    flag "-p --page" help="The page to show. One page always includes up to 20 tasks [default: 1]" {
+        arg "<page>" {
+            complete type="none"
+        }
+    }
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" help="The repo to operate on" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+}
+cmd "variables" help="List and manage variables" effect=read {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" help="The repo to operate on" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "list" help="List variables" effect=read {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-v --verbose" help="Also print owner_id and repo_id"
+        flag "-r --repo" help="The repo to operate on" {
+            arg "<repo>" {
+                complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+    }
+    cmd "create" help="Create a new variable" effect=write {
+        flag "-f --force" help="Override existing variables"
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-r --repo" help="The repo to operate on" {
+            arg "<repo>" {
+                complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "<name>" help="The name of the new variable" {
+            complete type="none"
+        }
+        arg "[data]" help="The data to save into the variable. Omit to invoke editor" {
+            complete type="none"
+        }
+    }
+    cmd "delete" help="Delete a variable" effect=destructive {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-r --repo" help="The repo to operate on" {
+            arg "<repo>" {
+                complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "<name>" help="The variable to delete" {
+            complete type="none"
+        }
+    }
+}
+cmd "secrets" help="List and manage secrets" effect=read {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" help="The repo to operate on" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "list" help="List secrets" effect=read {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-r --repo" help="The repo to operate on" {
+            arg "<repo>" {
+                complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+    }
+    cmd "create" help="Create a new actions secret" effect=write {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-r --repo" help="The repo to operate on" {
+            arg "<repo>" {
+                complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "<name>" help="The name of the new secret" {
+            complete type="none"
+        }
+        arg "<data>" help="The data to save into the secret" {
+            complete type="none"
+        }
+    }
+    cmd "delete" help="Delete an actions secret" effect=destructive {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-r --repo" help="The repo to operate on" {
+            arg "<repo>" {
+                complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "<name>" help="The secret to delete" {
+            complete type="none"
+        }
+    }
+}
+cmd "dispatch" help="Dispatch a workflow" effect=write {
+    flag "-I --inputs" help="Values to give as inputs to the run" {
+        arg "<inputs>" {
+            complete type="none"
+        }
+    }
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" help="The repo to operate on" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<name>" help="Name of the workflow to dispatch" {
+        complete type="none"
+    }
+    arg "<ref>" help="Git revision to dispatch the workflow on" {
+        complete run="skogai fj __complete branches -- {{ words | shell_join }}" descriptions=#true
+    }
+}

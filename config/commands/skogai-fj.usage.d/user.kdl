@@ -1,0 +1,201 @@
+// Generated from fj's help by skogai-fj.usage.py; do not edit.
+flag "-H --host" global=#true {
+    arg "<host>" {
+        complete run="skogai fj __complete hosts -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+flag "-C --cwd" global=#true help="Sets the working directory to <CWD>" {
+    arg "<cwd>" {
+        complete type="dir"
+    }
+}
+flag "--style" global=#true {
+    arg "<style>" {
+        choices "fancy" "minimal"
+    }
+}
+cmd "search" help="Search for a user by username" effect=read {
+    flag "-p --page" {
+        arg "<page>" {
+            complete type="none"
+        }
+    }
+    arg "<query>" help="The name to search for" {
+        complete type="none"
+    }
+}
+cmd "view" help="View a user's profile page" effect=read {
+    arg "[user]" help="The name of the user to view" {
+        complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "browse" help="Open a user's profile page in your browser" effect=read {
+    arg "[user]" help="The name of the user to open in your browser" {
+        complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "follow" help="Follow a user" effect=write {
+    arg "<user>" help="The name of the user to follow" {
+        complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "unfollow" help="Unfollow a user" effect=write {
+    arg "<user>" help="The name of the user to unfollow" {
+        complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "following" help="List everyone a user's follows" effect=read {
+    arg "[user]" help="The name of the user whose follows to list" {
+        complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "followers" help="List a user's followers" effect=read {
+    arg "[user]" help="The name of the user whose followers to list" {
+        complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "block" help="Block a user" effect=write {
+    arg "<user>" help="The name of the user to block" {
+        complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "unblock" help="Unblock a user" effect=write {
+    arg "<user>" help="The name of the user to unblock" {
+        complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "repos" help="List a user's repositories" effect=read {
+    flag "--starred" help="List starred repos instead of owned repos"
+    flag "--sort" help="Method by which to sort the list" {
+        arg "<sort>" {
+            choices "name" "modified" "created" "stars" "forks"
+        }
+    }
+    flag "--page" help="Page of repos to get [default: 1]" {
+        arg "<page>" {
+            complete type="none"
+        }
+    }
+    arg "[user]" help="The name of the user whose repos to list" {
+        complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "orgs" help="List the organizations a user is a member of" effect=read {
+    arg "[user]" help="The name of the user to view org membership of" {
+        complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "activity" help="List a user's recent activity" effect=read {
+    arg "[user]" help="The name of the user to view org membership of" {
+        complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "edit" help="Edit your user settings" effect=read {
+    cmd "bio" help="Set your bio" effect=write {
+        arg "[content]" help="The new description. Leave this out to open your editor" {
+            complete type="none"
+        }
+    }
+    cmd "name" help="Set your full name" effect=write {
+        flag "-u --unset" help="Remove your name from your profile"
+        arg "[name]" help="The new name" {
+            complete type="none"
+        }
+    }
+    cmd "pronouns" help="Set your pronouns" effect=write {
+        flag "-u --unset" help="Remove your pronouns from your profile"
+        arg "[pronouns]" help="The new pronouns" {
+            complete type="none"
+        }
+    }
+    cmd "location" help="Set your location" effect=write {
+        flag "-u --unset" help="Remove your location from your profile"
+        arg "[location]" help="The new location" {
+            complete type="none"
+        }
+    }
+    cmd "activity" help="Set your activity visibility" effect=write {
+        flag "-v --visibility" help="The visibility of your activity" {
+            arg "<visibility>" {
+                choices "hidden" "public"
+            }
+        }
+    }
+    cmd "email" help="Manage the email addresses associated with your account" effect=write {
+        flag "-v --visibility" help="Set the visibility of your email address" {
+            arg "<visibility>" {
+                choices "hidden" "public"
+            }
+        }
+        flag "-a --add" help="Add a new email address" {
+            arg "<add>" {
+                complete type="none"
+            }
+        }
+        flag "-r --rm" help="Remove an email address" {
+            arg "<rm>" {
+                complete type="none"
+            }
+        }
+    }
+    cmd "website" help="Set your linked website" effect=write {
+        flag "-u --unset" help="Remove your website from your profile"
+        arg "[url]" help="Your website URL" {
+            complete type="none"
+        }
+    }
+}
+cmd "key" help="Manage SSH keys" effect=read {
+    cmd "list" help="List your SSH keys" effect=read {
+        flag "-v --verbose" help="Show detailed information about every key"
+    }
+    cmd "view" help="View an SSH key" effect=read {
+        arg "<id>" help="The ID of the key to view as shown in `user key list`" {
+            complete type="none"
+        }
+    }
+    cmd "delete" help="Delete an SSH key" effect=destructive {
+        arg "<id>" help="The ID of the key to delete as shown in `user key list`" {
+            complete type="none"
+        }
+    }
+    cmd "upload" help="Upload an SSH key" effect=write {
+        flag "-t --title" help="The title of the key. If omitted, will try to guess from the file content" {
+            arg "<title>" {
+                complete type="none"
+            }
+        }
+        flag "-f --force" help="If provided, will skip checks against accidentally uploading private keys"
+        flag "-r --read-only" help="If provided, the new key will only have read access"
+        arg "[keyfile]" help="Path to the key file or '-' to read from stdin. If omitted, will try to guess" {
+            complete type="file"
+        }
+    }
+}
+cmd "gpg" help="Manage GPG keys" effect=read {
+    cmd "list" help="List your GPG keys" effect=read {
+        flag "-v --verbose" help="Show detailed information about every key"
+    }
+    cmd "view" help="View a GPG key" effect=read {
+        arg "<id>" help="The ID of the GPG key to view as shown in `user gpg list`" {
+            complete type="none"
+        }
+    }
+    cmd "delete" help="Delete a GPG key. This will un-verify all commits signed with that key!" effect=destructive {
+        flag "-f --force" help="Don't ask for confirmation"
+        arg "<id>" help="The ID of the GPG key to delete as shown in `user gpg list`" {
+            complete type="none"
+        }
+    }
+    cmd "upload" help="Upload a GPG key" effect=write {
+        flag "-n --no-verify" help="Skip the verification step. With this disabled, you can only add keys with emails associated with your account"
+        arg "<key>" help="The key to add. This can be anything the GPG CLI recognizes such as an email associated with the key or the key ID" {
+            complete type="file"
+        }
+    }
+    cmd "verify" help="Verifies a GPG key" effect=read {
+        arg "<id>" help="The ID of the GPG key to verify as shown in `user gpg list`" {
+            complete type="none"
+        }
+    }
+}

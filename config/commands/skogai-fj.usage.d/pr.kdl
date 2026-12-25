@@ -1,0 +1,369 @@
+// Generated from fj's help by skogai-fj.usage.py; do not edit.
+flag "-H --host" global=#true {
+    arg "<host>" {
+        complete run="skogai fj __complete hosts -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+flag "-C --cwd" global=#true help="Sets the working directory to <CWD>" {
+    arg "<cwd>" {
+        complete type="dir"
+    }
+}
+flag "--style" global=#true {
+    arg "<style>" {
+        choices "fancy" "minimal"
+    }
+}
+cmd "search" help="Search a repository's pull requests" effect=read {
+    flag "-l --labels" {
+        arg "<labels>" {
+            complete type="none"
+        }
+    }
+    flag "-c --creator" {
+        arg "<creator>" {
+            complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-a --assignee" {
+        arg "<assignee>" {
+            complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-s --state" help="Filter PRs by state. Default: open" {
+        arg "<state>" {
+            choices "open" "closed" "all"
+        }
+    }
+    flag "-r --repo" help="The repo to search in" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-p --page" help="[default: 1]" {
+        arg "<page>" {
+            complete type="none"
+        }
+    }
+    flag "--all" help="Display all pull requests"
+    flag "-m --milestones" help="Comma-separated list of milestones to filter by" {
+        arg "<milestones>" {
+            complete run="skogai fj __complete milestones -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "[query]" {
+        complete type="none"
+    }
+}
+cmd "create" help="Create a new pull request" effect=write {
+    flag "--base" help="The branch to merge onto" {
+        arg "<base>" {
+            complete run="skogai fj __complete branches -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "--head" help="The branch to pull changes from" {
+        arg "<head>" {
+            complete type="none"
+        }
+    }
+    flag "--body" help="The text body of the pull request" {
+        arg "<body>" {
+            complete type="none"
+        }
+    }
+    flag "--body-file" {
+        arg "<body_file>" {
+            complete type="file"
+        }
+    }
+    flag "-A --autofill" help="Automatically populate the PR's title and body from its commits"
+    flag "-r --repo" help="The repo to create this pull request on" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-w --web" help="Open the PR creation page in your web browser"
+    flag "-a --agit" help="Open the PR using AGit workflow"
+    flag "--milestone" help="Add this PR to the given milestone" {
+        arg "<milestone>" {
+            complete run="skogai fj __complete milestones -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "[title]" help="What to name the new pull request" {
+        complete type="none"
+    }
+}
+cmd "view" help="View the contents of a pull request" effect=read {
+    arg "[id]" help="The pull request to view" {
+        complete run="skogai fj __complete prs+ -- {{ words | shell_join }}" descriptions=#true
+    }
+    flag "-p --patch" help="Get the diff in patch format"
+    flag "-e --editor" help="View the diff in your text editor"
+    flag "-o --oneline" help="View one commit per line"
+    arg "[command]" {
+        complete type="none"
+    }
+    arg "[args]..." var=#true {
+        complete type="none"
+    }
+    cmd "body" help="View the title and body of a pull request" effect=read
+    cmd "comment" help="View a comment on a pull request" effect=read {
+        arg "<idx>" help="The index of the comment to view, 0-indexed" {
+            complete type="none"
+        }
+    }
+    cmd "comments" help="View all comments on a pull request" effect=read
+    cmd "labels" help="View the labels applied to a pull request" effect=read
+    cmd "assignees" help="List the users assigned to this pull request" effect=read
+    cmd "diff" help="View the diff between the base and head branches of a pull request" effect=read {
+        flag "-p --patch" help="Get the diff in patch format"
+        flag "-e --editor" help="View the diff in your text editor"
+    }
+    cmd "files" help="View the files changed in a pull request" effect=read
+    cmd "commits" help="View the commits in a pull request" effect=read {
+        flag "-o --oneline" help="View one commit per line"
+    }
+}
+cmd "status" help="View the mergability and CI status of a pull request" effect=read {
+    flag "--wait" help="Wait for all checks to finish before exiting"
+    arg "[id]" help="The pull request to view" {
+        complete run="skogai fj __complete prs -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "checkout" help="Checkout a pull request in a new branch" effect=write {
+    flag "--branch-name" help="The name to give the newly created branch" {
+        arg "<name>" {
+            complete type="none"
+        }
+    }
+    flag "-S --ssh" help="Pull the commits using SSH instead of HTTP(S)" {
+        arg "[ssh]" {
+            choices "true" "false"
+        }
+    }
+    flag "-I --identity-file" help="An SSH key file to use when cloning over SSH" {
+        arg "<identity_file>" {
+            complete type="file"
+        }
+    }
+    arg "<id>" help="The pull request to check out" {
+        complete run="skogai fj __complete prs -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "comment" help="Add a comment on a pull request" effect=write {
+    flag "--body-file" help="The file to read the text content of the comment from" {
+        arg "<body_file>" {
+            complete type="file"
+        }
+    }
+    arg "[pr]" help="The pull request to comment on" {
+        complete run="skogai fj __complete prs -- {{ words | shell_join }}" descriptions=#true
+    }
+    arg "[body]" help="The text content of the comment" {
+        complete type="none"
+    }
+}
+cmd "assign" help="Assign users to a pull request" effect=write {
+    flag "-p --pr" {
+        arg "<pr>" {
+            complete run="skogai fj __complete prs -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "[users]" var=#true help="The usernames of the users to assign to this PR" {
+        complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "unassign" help="Unassign users from a pull request" effect=write {
+    flag "-p --pr" {
+        arg "<pr>" {
+            complete run="skogai fj __complete prs -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "[users]" var=#true help="The usernames of the users to unassign from this PR" {
+        complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "depend" help="Manage issues this pull request depends on" effect=read {
+    cmd "add" help="Add one or more dependencies" effect=write {
+        flag "-p --pr" help="The pull request to operate on" {
+            arg "<pr>" {
+                complete run="skogai fj __complete prs -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "[target]" var=#true help="One or more issues to add as dependencies" {
+            complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "remove" help="Remove one or more dependencies" effect=write {
+        flag "-p --pr" help="The pull request to operate on" {
+            arg "<pr>" {
+                complete run="skogai fj __complete prs -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "[target]" var=#true help="One or more issues to remove from dependencies" {
+            complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "list" help="List dependencies" effect=read {
+        flag "-p --pr" help="The pull request whose dependencies to list" {
+            arg "<pr>" {
+                complete run="skogai fj __complete prs -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+    }
+}
+cmd "block" help="Manage issues this pull request blocks" effect=read {
+    cmd "add" help="Add one or more blocking relationships" effect=write {
+        flag "-p --pr" help="The pull request to operate on" {
+            arg "<pr>" {
+                complete run="skogai fj __complete prs -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "[target]" var=#true help="One or more issues this pull request should block" {
+            complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "remove" help="Remove one or more blocking relationships" effect=write {
+        flag "-p --pr" help="The pull request to operate on" {
+            arg "<pr>" {
+                complete run="skogai fj __complete prs -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "[target]" var=#true help="One or more issues to unblock" {
+            complete run="skogai fj __complete issues -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "list" help="List blockers" effect=read {
+        flag "-p --pr" help="The pull request whose blockers to list" {
+            arg "<pr>" {
+                complete run="skogai fj __complete prs -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+    }
+}
+cmd "edit" help="Edit the contents of a pull request" effect=read {
+    arg "[pr]" help="The pull request to edit" {
+        complete run="skogai fj __complete prs+ -- {{ words | shell_join }}" descriptions=#true
+    }
+    flag "-a --add" help="The labels to add" {
+        arg "<add>" {
+            complete type="none"
+        }
+    }
+    flag "-r --rm" help="The labels to remove" {
+        arg "<rm>" {
+            complete type="none"
+        }
+    }
+    flag "-u --unset"
+    arg "[command]" {
+        complete type="none"
+    }
+    arg "[args]..." var=#true {
+        complete run="skogai fj __complete after:milestone=milestones+ -- {{ words | shell_join }}" descriptions=#true
+    }
+    cmd "title" help="Edit the title" effect=write {
+        arg "[new_title]" help="New PR title" {
+            complete type="none"
+        }
+    }
+    cmd "body" help="Edit the text body" effect=write {
+        arg "[new_body]" help="New PR body" {
+            complete type="none"
+        }
+    }
+    cmd "comment" help="Edit a comment" effect=write {
+        arg "<idx>" help="The index of the comment to edit, 0-indexed" {
+            complete type="none"
+        }
+        arg "[new_body]" help="New comment body" {
+            complete type="none"
+        }
+    }
+    cmd "labels" help="Edit the applied labels" effect=write {
+        flag "-a --add" help="The labels to add" {
+            arg "<add>" {
+                complete type="none"
+            }
+        }
+        flag "-r --rm" help="The labels to remove" {
+            arg "<rm>" {
+                complete type="none"
+            }
+        }
+    }
+    cmd "milestone" help="Edit a PR's milestone" effect=write {
+        flag "-u --unset"
+        arg "[new_milestone]" {
+            complete run="skogai fj __complete milestones -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+}
+cmd "close" help="Close a pull request, without merging" effect=write {
+    flag "-w --with-msg" help="A comment to add before closing" {
+        arg "[with_msg]" {
+            complete type="none"
+        }
+    }
+    arg "[pr]" help="The pull request to close" {
+        complete run="skogai fj __complete prs -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "merge" help="Merge a pull request" effect=write {
+    flag "-M --method" help="The merge style to use" {
+        arg "<method>" {
+            choices "merge" "rebase" "rebase-merge" "squash" "manual" "fast-forward-only"
+        }
+    }
+    flag "-d --delete" help="Option to delete the corresponding branch afterwards"
+    flag "-t --title" help="The title of the merge or squash commit to be created" {
+        arg "<title>" {
+            complete type="none"
+        }
+    }
+    flag "-m --message" help="The body of the merge or squash commit to be created" {
+        arg "[message]" {
+            complete type="none"
+        }
+    }
+    arg "[pr]" help="The pull request to merge" {
+        complete run="skogai fj __complete prs -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "browse" help="Open a pull request in your browser" effect=read {
+    arg "[id]" help="The pull request to open in your browser" {
+        complete run="skogai fj __complete prs -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "review" help="Manage reviews on a pull request" effect=write {
+    arg "[id]" help="The pull request to act on" {
+        complete run="skogai fj __complete prs+ -- {{ words | shell_join }}" descriptions=#true
+    }
+    flag "-c --comments" help="List inline comments in reviews on a pull request"
+    flag "-a --all" help="Include all reviews, including stale and dismissed ones"
+    flag "-t --team" help="The team names to request a review from" {
+        arg "<team_reviewers>" {
+            complete type="none"
+        }
+    }
+    arg "[command]" {
+        complete type="none"
+    }
+    arg "[args]..." var=#true {
+        complete run="skogai fj __complete after:request=users+ -- {{ words | shell_join }}" descriptions=#true
+    }
+    cmd "list" help="List reviews on a pull request" effect=read {
+        flag "-c --comments" help="List inline comments in reviews on a pull request"
+        flag "-a --all" help="Include all reviews, including stale and dismissed ones"
+    }
+    cmd "request" help="Request reviewer on a pull request" effect=write {
+        flag "-t --team" help="The team names to request a review from" {
+            arg "<team_reviewers>" {
+                complete type="none"
+            }
+        }
+        arg "[reviewers]" var=#true help="The usernames of the users to request a review from" {
+            complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+}

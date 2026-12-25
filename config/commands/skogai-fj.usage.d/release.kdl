@@ -1,0 +1,233 @@
+// Generated from fj's help by skogai-fj.usage.py; do not edit.
+flag "-H --host" global=#true {
+    arg "<host>" {
+        complete run="skogai fj __complete hosts -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+flag "-C --cwd" global=#true help="Sets the working directory to <CWD>" {
+    arg "<cwd>" {
+        complete type="dir"
+    }
+}
+flag "--style" global=#true {
+    arg "<style>" {
+        choices "fancy" "minimal"
+    }
+}
+cmd "create" help="Create a new release" effect=write {
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-T --create-tag" help="Create a new corresponding tag for this release. Defaults to release's name" {
+        arg "[create_tag]" {
+            complete type="none"
+        }
+    }
+    flag "-r --repo" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-t --tag" help="Pre-existing tag to use" {
+        arg "<tag>" {
+            complete run="skogai fj __complete tags -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-a --attach" help="Include a file as an attachment" {
+        arg "<attach>" {
+            complete type="file"
+        }
+    }
+    flag "-b --body" help="Text of the release body" {
+        arg "[body]" {
+            complete type="none"
+        }
+    }
+    flag "-B --branch" {
+        arg "<branch>" {
+            complete run="skogai fj __complete branches -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-d --draft"
+    flag "-p --prerelease"
+    arg "<name>" {
+        complete type="none"
+    }
+}
+cmd "edit" help="Edit a release's info" effect=write {
+    flag "-n --rename" {
+        arg "<rename>" {
+            complete type="none"
+        }
+    }
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-t --tag" help="Corresponding tag for this release" {
+        arg "<tag>" {
+            complete run="skogai fj __complete tags -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-b --body" help="Text of the release body" {
+        arg "[body]" {
+            complete type="none"
+        }
+    }
+    flag "-d --draft" {
+        arg "<draft>" {
+            choices "true" "false"
+        }
+    }
+    flag "-p --prerelease" {
+        arg "<prerelease>" {
+            choices "true" "false"
+        }
+    }
+    arg "<name>" {
+        complete run="skogai fj __complete releases -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "delete" help="Delete a release" effect=destructive {
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-t --by-tag"
+    flag "-r --repo" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<name>" {
+        complete run="skogai fj __complete releases -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "list" help="List all the releases on a repo" effect=read {
+    flag "-p --include-prerelease"
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-d --include-draft"
+    flag "-r --repo" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+}
+cmd "view" help="View a release's info" effect=read {
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-t --by-tag"
+    flag "-r --repo" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<name>" {
+        complete run="skogai fj __complete releases -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "browse" help="Open a release in your browser" effect=read {
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "[name]" {
+        complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "asset" help="Commands on a release's attached files" effect=read {
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "create" help="Create a new attachment on a release" effect=write {
+        flag "-R --remote" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-r --repo" {
+            arg "<repo>" {
+                complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "<release>" {
+            complete run="skogai fj __complete releases -- {{ words | shell_join }}" descriptions=#true
+        }
+        arg "<path>" {
+            complete type="file"
+        }
+        arg "[name]" {
+            complete type="none"
+        }
+    }
+    cmd "delete" help="Remove an attachment from a release" effect=destructive {
+        flag "-R --remote" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-r --repo" {
+            arg "<repo>" {
+                complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "<release>" {
+            complete run="skogai fj __complete releases -- {{ words | shell_join }}" descriptions=#true
+        }
+        arg "<asset>" {
+            complete type="none"
+        }
+    }
+    cmd "download" help="Download an attached file" effect=write {
+        flag "-o --output" {
+            arg "<output>" {
+                complete type="file"
+            }
+        }
+        flag "-R --remote" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-r --repo" {
+            arg "<repo>" {
+                complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        arg "<release>" {
+            complete run="skogai fj __complete releases -- {{ words | shell_join }}" descriptions=#true
+        }
+        arg "<asset>" {
+            complete type="none"
+        }
+    }
+}

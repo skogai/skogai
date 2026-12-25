@@ -1,0 +1,123 @@
+// Generated from fj's help by skogai-fj.usage.py; do not edit.
+flag "-H --host" global=#true {
+    arg "<host>" {
+        complete run="skogai fj __complete hosts -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+flag "-C --cwd" global=#true help="Sets the working directory to <CWD>" {
+    arg "<cwd>" {
+        complete type="dir"
+    }
+}
+flag "--style" global=#true {
+    arg "<style>" {
+        choices "fancy" "minimal"
+    }
+}
+cmd "search" help="Search for milestones" effect=read {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "--state" help="Filter milestones by state [default: open]" {
+        arg "<state>" {
+            choices "open" "closed" "all"
+        }
+    }
+    flag "-r --repo" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "--title" help="Filter milestones by title" {
+        arg "<title>" {
+            complete type="none"
+        }
+    }
+}
+cmd "create" help="Create a new milestone" effect=write {
+    flag "--description" help="Description of the milestone to create. Omit to invoke editor" {
+        arg "[description]" {
+            complete type="none"
+        }
+    }
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "--state" help="State of the milestone to create" {
+        arg "<state>" {
+            choices "open" "closed"
+        }
+    }
+    arg "<title>" help="Title of the milestone to create" {
+        complete type="none"
+    }
+}
+cmd "view" help="View a milestone" effect=read {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<title>" help="Title or ID of the milestone to view" {
+        complete run="skogai fj __complete milestones -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "edit" help="Edit a milestone" effect=write {
+    flag "--description" help="New description for the milestone" {
+        arg "<description>" {
+            complete type="none"
+        }
+    }
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "--state" help="New state for the milestone" {
+        arg "<state>" {
+            choices "open" "closed"
+        }
+    }
+    flag "--new-title" help="New title for the milestone" {
+        arg "<new_title>" {
+            complete type="none"
+        }
+    }
+    arg "<title>" help="Title of the milestone to edit" {
+        complete run="skogai fj __complete milestones -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "delete" help="Delete a milestone" effect=destructive {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<title>" help="Title or ID of the milestone to delete" {
+        complete run="skogai fj __complete milestones -- {{ words | shell_join }}" descriptions=#true
+    }
+}

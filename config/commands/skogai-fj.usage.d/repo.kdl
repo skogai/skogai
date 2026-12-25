@@ -1,0 +1,562 @@
+// Generated from fj's help by skogai-fj.usage.py; do not edit.
+flag "-H --host" global=#true {
+    arg "<host>" {
+        complete run="skogai fj __complete hosts -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+flag "-C --cwd" global=#true help="Sets the working directory to <CWD>" {
+    arg "<cwd>" {
+        complete type="dir"
+    }
+}
+flag "--style" global=#true {
+    arg "<style>" {
+        choices "fancy" "minimal"
+    }
+}
+cmd "create" help="Create a new repository" effect=write {
+    flag "-d --description" {
+        arg "<description>" {
+            complete type="none"
+        }
+    }
+    flag "-P --private"
+    flag "-r --remote" help="Creates a new remote with the given name for the new repo" {
+        arg "<remote>" {
+            complete type="none"
+        }
+    }
+    flag "-p --push" help="Pushes the current branch to the default branch on the new repo"
+    flag "-S --ssh" help="Use SSH for the new remote instead of HTTP(S)" {
+        arg "[ssh]" {
+            choices "true" "false"
+        }
+    }
+    flag "--format" help="Specify the repository's object format. Default: sha1" {
+        arg "<format>" {
+            choices "sha1" "sha256"
+        }
+    }
+    arg "<repo>" {
+        complete type="none"
+    }
+}
+cmd "fork" help="Fork a repository onto your account" effect=write {
+    flag "--name" {
+        arg "<name>" {
+            complete type="none"
+        }
+    }
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<repo>" {
+        complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "migrate" help="Migrate or mirror an existing repository" effect=write {
+    flag "-m --mirror" help="Whether to mirror the repo instead of migrating it"
+    flag "-p --private" help="Whether the new migration should be private"
+    flag "-i --include" help="Comma-separated list of items to include. Defaults to nothing but git data" {
+        arg "<include>" {
+            complete type="none"
+        }
+    }
+    flag "-L --lfs-endpoint" help="The URL to fetch LFS files from" {
+        arg "<lfs_endpoint>" {
+            complete type="none"
+        }
+    }
+    flag "-s --service" help="The type of Git service the original repo is on. Defaults to `git`" {
+        arg "<service>" {
+            choices "git" "github" "gitlab" "forgejo" "gitea" "gogs" "onedev" "gitbucket" "codebase" "pagure" "bitbucket-dc"
+        }
+    }
+    flag "-t --token" help="If enabled, will read an access token in from stdin to use for fetching"
+    flag "-l --login" help="If enabled, will read a username and password from stdin to use for fetching"
+    arg "<repo>" help="URL of the repo to migrate" {
+        complete type="none"
+    }
+    arg "<name>" help="URL of the repo to migrate" {
+        complete type="none"
+    }
+}
+cmd "view" help="View a repo's info" effect=read {
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "[name]" {
+        complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "readme" help="View a repo's README" effect=read {
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "[name]" {
+        complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "clone" help="Clone a repo's code locally" effect=write {
+    flag "-S --ssh" help="Clone the repo over SSH instead of HTTP(S)" {
+        arg "[ssh]" {
+            choices "true" "false"
+        }
+    }
+    flag "-I --identity-file" help="An SSH key file to use when cloning over SSH" {
+        arg "<identity_file>" {
+            complete type="file"
+        }
+    }
+    arg "<repo>" {
+        complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+    }
+    arg "[path]" {
+        complete type="dir"
+    }
+}
+cmd "star" help="Add a star to a repo" effect=write {
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "[repo]" {
+        complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "unstar" help="Take away a star from a repo" effect=write {
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "[repo]" {
+        complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "star-status" help="Check your current starring status" effect=read {
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "--list" help="List all starred repos instead of checking status"
+    arg "[repo]" {
+        complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "watch" help="Subscribe to a repo" effect=write {
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "[repo]" {
+        complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "unwatch" help="Unsubscribe from a repo" effect=write {
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "[repo]" {
+        complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "watch-status" help="Check your current watch status" effect=read {
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "--list" help="List all watched repos instead of checking status"
+    arg "[repo]" {
+        complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "delete" help="Delete a repository" effect=destructive {
+    arg "<repo>" {
+        complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "browse" help="Open a repository's page in your browser" effect=read {
+    flag "-R --remote" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "[name]" {
+        complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "labels" help="Manage a repo's issue labels" effect=read {
+    arg "[repo]" {
+        complete run="skogai fj __complete repos+ -- {{ words | shell_join }}" descriptions=#true
+    }
+    flag "-a --archived" help="Show archived labels"
+    flag "-d --description" help="A description for the new label. If no argument is given, open the editor" {
+        arg "[description]" {
+            complete type="none"
+        }
+    }
+    flag "-e --exclusive" help="Make this label exclusive with other labels in the same namespace"
+    flag "-n --name" help="New name for the label" {
+        arg "<name>" {
+            complete type="none"
+        }
+    }
+    flag "-c --color" help="New color for the label" {
+        arg "<color>" {
+            complete type="none"
+        }
+    }
+    arg "[command]" {
+        complete type="none"
+    }
+    arg "[args]..." var=#true {
+        complete type="none"
+    }
+    cmd "view" help="Show a repo's labels" effect=read {
+        flag "-a --archived" help="Show archived labels"
+    }
+    cmd "create" help="Create a new label" effect=write {
+        flag "-d --description" help="A description for the new label. If no argument is given, open the editor" {
+            arg "[description]" {
+                complete type="none"
+            }
+        }
+        flag "-e --exclusive" help="Make this label exclusive with other labels in the same namespace"
+        flag "-a --archived" help="Create an archived label"
+        arg "<name>" help="Name of the new label. You may include a '/' here to namespace the label" {
+            complete type="none"
+        }
+        arg "<color>" help="Color of the new label in hexadecimal format" {
+            complete type="none"
+        }
+    }
+    cmd "delete" help="Delete a label" effect=destructive {
+        arg "<id>" help="The ID or name of the label to delete" {
+            complete type="none"
+        }
+    }
+    cmd "edit" help="Edit a label" effect=write {
+        flag "-n --name" help="New name for the label" {
+            arg "<name>" {
+                complete type="none"
+            }
+        }
+        flag "-c --color" help="New color for the label" {
+            arg "<color>" {
+                complete type="none"
+            }
+        }
+        flag "-d --description" help="New description for the label. If no argument is given, open the editor" {
+            arg "[description]" {
+                complete type="none"
+            }
+        }
+        flag "-e --exclusive" help="New exclusive status" {
+            arg "<exclusive>" {
+                choices "true" "false"
+            }
+        }
+        flag "-a --archived" help="New archived status" {
+            arg "<archived>" {
+                choices "true" "false"
+            }
+        }
+        arg "<id>" help="The ID or name of the label to edit" {
+            complete type="none"
+        }
+    }
+}
+cmd "edit" help="Edit a repository's properties" effect=write {
+    flag "-a --archived" help="Archive or unarchive" {
+        arg "<archived>" {
+            choices "true" "false"
+        }
+    }
+    flag "--default-branch" help="Set the default branch" {
+        arg "<default_branch>" {
+            complete run="skogai fj __complete branches -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-d --description" help="Set the description" {
+        arg "<description>" {
+            complete type="none"
+        }
+    }
+    flag "--enable-prune" help="Remove obsolete remote-tracking references when mirroring" {
+        arg "<enable_prune>" {
+            choices "true" "false"
+        }
+    }
+    flag "--mirror-interval" help="Set the interval for push mirrors. Use a string like 8h30m0s" {
+        arg "<mirror_interval>" {
+            complete type="none"
+        }
+    }
+    flag "--name" help="Set the repo's name" {
+        arg "<name>" {
+            complete type="none"
+        }
+    }
+    flag "-p --private" help="Set this repository's private status" {
+        arg "<private>" {
+            choices "true" "false"
+        }
+    }
+    flag "-t --template" help="Set if this repository should be a template repository" {
+        arg "<template>" {
+            choices "true" "false"
+        }
+    }
+    flag "-w --website" help="Set a URL for this repository's website" {
+        arg "<website>" {
+            complete type="none"
+        }
+    }
+    flag "-A --avatar" help="Path of the image to set the repository's avatar to" {
+        arg "<avatar>" {
+            complete type="file"
+        }
+    }
+    flag "-u --unset-avatar" help="Remove the repo's currently set avatar"
+    arg "[repo]" {
+        complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "units" help="Manage a repo's units" effect=read {
+    arg "[repo]" {
+        complete run="skogai fj __complete repos+ -- {{ words | shell_join }}" descriptions=#true
+    }
+    flag "-e --enable" help="Enable or disable issues" {
+        arg "<enable>" {
+            choices "true" "false"
+        }
+    }
+    flag "--allow-fast-forward-only-merge" help="Allow fast-forward only merging" {
+        arg "<allow_fast_forward_only_merge>" {
+            choices "true" "false"
+        }
+    }
+    flag "--allow-manual-merge" help="Allow manual merging" {
+        arg "<allow_manual_merge>" {
+            choices "true" "false"
+        }
+    }
+    flag "--allow-merge-commits" help="Allow merge commits" {
+        arg "<allow_merge_commits>" {
+            choices "true" "false"
+        }
+    }
+    flag "--allow-rebase" help="Allow rebase merging" {
+        arg "<allow_rebase>" {
+            choices "true" "false"
+        }
+    }
+    flag "--allow-rebase-explicit" help="Allow rebase merging with explicit merge commits" {
+        arg "<allow_rebase_explicit>" {
+            choices "true" "false"
+        }
+    }
+    flag "--allow-rebase-update" help="help-arg-repo-units-prs-allow-rebase_update" {
+        arg "<allow_rebase_update>" {
+            choices "true" "false"
+        }
+    }
+    flag "--allow-squash-merge" help="Allow squash merging" {
+        arg "<allow_squash_merge>" {
+            choices "true" "false"
+        }
+    }
+    flag "--autodetect-manual-merge" help="Automatically detect manual merges" {
+        arg "<autodetect_manual_merge>" {
+            choices "true" "false"
+        }
+    }
+    flag "--default-allow-maintainer-edit" help="Allow maintainer edits by default" {
+        arg "<default_allow_maintainer_edit>" {
+            choices "true" "false"
+        }
+    }
+    flag "--default-delete-branch-after-merge" help="Delete branch after merge by default" {
+        arg "<default_delete_branch_after_merge>" {
+            choices "true" "false"
+        }
+    }
+    flag "--default-merge-style" help="Default merge style" {
+        arg "<default_merge_style>" {
+            choices "merge" "rebase" "rebase-merge" "squash" "fast-forward-only"
+        }
+    }
+    flag "--default-update-style" help="Default update style" {
+        arg "<default_update_style>" {
+            choices "rebase" "merge"
+        }
+    }
+    flag "--ignore-whitespace-conflicts" help="Ignore whitespace merge conflicts" {
+        arg "<ignore_whitespace_conflicts>" {
+            choices "true" "false"
+        }
+    }
+    flag "--branch" help="Set the branch used for the wiki" {
+        arg "<branch>" {
+            complete run="skogai fj __complete branches -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "--external-url" help="Set the URL for an external wiki" {
+        arg "<external_url>" {
+            complete type="none"
+        }
+    }
+    flag "--globally-editable" help="Set the globally editable state of the wiki" {
+        arg "<globally_editable>" {
+            choices "true" "false"
+        }
+    }
+    arg "[command]" {
+        complete type="none"
+    }
+    arg "[args]..." var=#true {
+        complete type="none"
+    }
+    cmd "issues" help="Manage the issues unit" effect=write {
+        flag "-e --enable" help="Enable or disable issues" {
+            arg "<enable>" {
+                choices "true" "false"
+            }
+        }
+    }
+    cmd "prs" help="Manage the pull requests unit" effect=write {
+        flag "-e --enable" help="Enable or disable pull requests" {
+            arg "<enable>" {
+                choices "true" "false"
+            }
+        }
+        flag "--allow-fast-forward-only-merge" help="Allow fast-forward only merging" {
+            arg "<allow_fast_forward_only_merge>" {
+                choices "true" "false"
+            }
+        }
+        flag "--allow-manual-merge" help="Allow manual merging" {
+            arg "<allow_manual_merge>" {
+                choices "true" "false"
+            }
+        }
+        flag "--allow-merge-commits" help="Allow merge commits" {
+            arg "<allow_merge_commits>" {
+                choices "true" "false"
+            }
+        }
+        flag "--allow-rebase" help="Allow rebase merging" {
+            arg "<allow_rebase>" {
+                choices "true" "false"
+            }
+        }
+        flag "--allow-rebase-explicit" help="Allow rebase merging with explicit merge commits" {
+            arg "<allow_rebase_explicit>" {
+                choices "true" "false"
+            }
+        }
+        flag "--allow-rebase-update" help="help-arg-repo-units-prs-allow-rebase_update" {
+            arg "<allow_rebase_update>" {
+                choices "true" "false"
+            }
+        }
+        flag "--allow-squash-merge" help="Allow squash merging" {
+            arg "<allow_squash_merge>" {
+                choices "true" "false"
+            }
+        }
+        flag "--autodetect-manual-merge" help="Automatically detect manual merges" {
+            arg "<autodetect_manual_merge>" {
+                choices "true" "false"
+            }
+        }
+        flag "--default-allow-maintainer-edit" help="Allow maintainer edits by default" {
+            arg "<default_allow_maintainer_edit>" {
+                choices "true" "false"
+            }
+        }
+        flag "--default-delete-branch-after-merge" help="Delete branch after merge by default" {
+            arg "<default_delete_branch_after_merge>" {
+                choices "true" "false"
+            }
+        }
+        flag "--default-merge-style" help="Default merge style" {
+            arg "<default_merge_style>" {
+                choices "merge" "rebase" "rebase-merge" "squash" "fast-forward-only"
+            }
+        }
+        flag "--default-update-style" help="Default update style" {
+            arg "<default_update_style>" {
+                choices "rebase" "merge"
+            }
+        }
+        flag "--ignore-whitespace-conflicts" help="Ignore whitespace merge conflicts" {
+            arg "<ignore_whitespace_conflicts>" {
+                choices "true" "false"
+            }
+        }
+    }
+    cmd "actions" help="Manage the actions unit" effect=write {
+        flag "-e --enable" help="Enable or disable actions" {
+            arg "<enable>" {
+                choices "true" "false"
+            }
+        }
+    }
+    cmd "wiki" help="Manage the wiki unit" effect=write {
+        flag "-e --enable" help="Enable or disable the wiki" {
+            arg "<enable>" {
+                choices "true" "false"
+            }
+        }
+        flag "--branch" help="Set the branch used for the wiki" {
+            arg "<branch>" {
+                complete run="skogai fj __complete branches -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "--external-url" help="Set the URL for an external wiki" {
+            arg "<external_url>" {
+                complete type="none"
+            }
+        }
+        flag "--globally-editable" help="Set the globally editable state of the wiki" {
+            arg "<globally_editable>" {
+                choices "true" "false"
+            }
+        }
+    }
+    cmd "packages" help="Manage the packages unit" effect=write {
+        flag "-e --enable" help="Enable or disable the package registry" {
+            arg "<enable>" {
+                choices "true" "false"
+            }
+        }
+    }
+    cmd "projects" help="Manage the projects unit" effect=write {
+        flag "-e --enable" help="Enable or disable the project board" {
+            arg "<enable>" {
+                choices "true" "false"
+            }
+        }
+    }
+    cmd "releases" help="Manage the releases unit" effect=write {
+        flag "-e --enable" help="Enable or disable releases" {
+            arg "<enable>" {
+                choices "true" "false"
+            }
+        }
+    }
+}

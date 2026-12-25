@@ -1,38 +1,189 @@
-cmd fj help="The Forgejo CLI (fj) on git.skogai.se, logged in with the token from fnox" effect=write {
+// Generated from fj's help by skogai-fj.usage.py; do not edit.
+cmd "fj" help="The Forgejo CLI (fj) on git.skogai.se, logged in with the token from fnox" effect=write {
     long_help "Passes its arguments to fj with git.skogai.se as the host; -H <host> picks another. Stores SKOGAI_GIT_TOKEN from fnox in fj when it has no token yet."
-    cmd login help="Store the fnox token in fj again, after it was rotated" effect=write
-    cmd whoami help="The account fj is signed in as" effect=read
-    cmd repo help="View, create, clone, edit and delete repositories" effect=destructive {
-        arg "[ARGS]..." var=#true
+    cmd "login" help="Store the fnox token in fj again, after it was rotated" effect=write
+    flag "-H --host" {
+        arg "<host>" {
+            complete run="skogai fj __complete hosts -- {{ words | shell_join }}" descriptions=#true
+        }
     }
-    cmd issue help="Search, view, create, comment on and close issues" effect=write {
-        arg "[ARGS]..." var=#true
+    flag "-C --cwd" help="Sets the working directory to <CWD>" {
+        arg "<cwd>" {
+            complete type="dir"
+        }
     }
-    cmd pr help="Search, view, create, review and merge pull requests" effect=write {
-        arg "[ARGS]..." var=#true
+    flag "--style" {
+        arg "<style>" {
+            choices "fancy" "minimal"
+        }
     }
-    cmd milestone help="Milestones" {
-        arg "[ARGS]..." var=#true
+    cmd "repo" help="create, fork, migrate, view, readme, clone, star, unstar, star-status, watch, unwatch, watch-status, delete, browse, labels, edit, units" effect=destructive {
+        mount run="skogai fj __spec repo"
     }
-    cmd wiki help="Wiki pages" {
-        arg "[ARGS]..." var=#true
+    cmd "issue" help="create, edit, comment, assign, unassign, close, search, view, templates, browse, depend, block" effect=write {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        mount run="skogai fj __spec issue"
     }
-    cmd actions help="Actions: tasks, variables, secrets and dispatch" effect=write {
-        arg "[ARGS]..." var=#true
+    cmd "pr" help="search, create, view, status, checkout, comment, assign, unassign, depend, block, edit, close, merge, browse, review" effect=write {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        mount run="skogai fj __spec pr"
     }
-    cmd release help="List, view, create, edit and delete releases" effect=destructive {
-        arg "[ARGS]..." var=#true
+    cmd "milestone" help="search, create, view, edit, delete" effect=destructive {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-r --repo" {
+            arg "<repo>" {
+                complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        mount run="skogai fj __spec milestone"
     }
-    cmd tag help="Tags" {
-        arg "[ARGS]..." var=#true
+    cmd "wiki" help="contents, view, clone, browse" effect=write {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-r --repo" help="The repo to operate on" {
+            arg "<repo>" {
+                complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        mount run="skogai fj __spec wiki"
     }
-    cmd user help="Users, their repositories, and your SSH and GPG keys" effect=write {
-        arg "[ARGS]..." var=#true
+    cmd "actions" help="tasks, variables, secrets, dispatch" effect=destructive {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-r --repo" help="The repo to operate on" {
+            arg "<repo>" {
+                complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        mount run="skogai fj __spec actions"
     }
-    cmd org help="Organizations, their members, teams and repositories" effect=write {
-        arg "[ARGS]..." var=#true
+    cmd "whoami" effect=read {
+        flag "-H --host" global=#true {
+            arg "<host>" {
+                complete run="skogai fj __complete hosts -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-C --cwd" global=#true help="Sets the working directory to <CWD>" {
+            arg "<cwd>" {
+                complete type="dir"
+            }
+        }
+        flag "--style" global=#true {
+            arg "<style>" {
+                choices "fancy" "minimal"
+            }
+        }
+        flag "-r --remote" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
     }
-    cmd auth help="The logins fj has stored" effect=write {
-        arg "[ARGS]..." var=#true
+    cmd "auth" help="login, logout, add-token, use-ssh, list" effect=write {
+        mount run="skogai fj __spec auth"
+    }
+    cmd "release" help="create, edit, delete, list, view, browse, asset" effect=destructive {
+        flag "-R --remote" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-r --repo" {
+            arg "<repo>" {
+                complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        mount run="skogai fj __spec release"
+    }
+    cmd "tag" help="create, delete, list, view" effect=destructive {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-r --repo" help="The repo to operate on" {
+            arg "<repo>" {
+                complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        mount run="skogai fj __spec tag"
+    }
+    cmd "user" help="search, view, browse, follow, unfollow, following, followers, block, unblock, repos, orgs, activity, edit, key, gpg" effect=destructive {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        mount run="skogai fj __spec user"
+    }
+    cmd "org" help="list, view, create, edit, activity, members, visibility, team, label, repo" effect=destructive {
+        flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+            arg "<remote>" {
+                complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        mount run="skogai fj __spec org"
+    }
+    cmd "version" effect=read {
+        flag "-H --host" global=#true {
+            arg "<host>" {
+                complete run="skogai fj __complete hosts -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-C --cwd" global=#true help="Sets the working directory to <CWD>" {
+            arg "<cwd>" {
+                complete type="dir"
+            }
+        }
+        flag "--style" global=#true {
+            arg "<style>" {
+                choices "fancy" "minimal"
+            }
+        }
+        flag "--check" help="Checks for updates"
+        flag "-v --verbose"
+    }
+    cmd "completion" effect=read {
+        flag "-H --host" global=#true {
+            arg "<host>" {
+                complete run="skogai fj __complete hosts -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        flag "-C --cwd" global=#true help="Sets the working directory to <CWD>" {
+            arg "<cwd>" {
+                complete type="dir"
+            }
+        }
+        flag "--style" global=#true {
+            arg "<style>" {
+                choices "fancy" "minimal"
+            }
+        }
+        flag "--bin-name" {
+            arg "<bin_name>" {
+                complete type="none"
+            }
+        }
+        arg "<shell>" {
+            choices "bash" "elvish" "fish" "power-shell" "zsh" "nushell"
+        }
     }
 }

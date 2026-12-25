@@ -1,0 +1,404 @@
+// Generated from fj's help by skogai-fj.usage.py; do not edit.
+flag "-H --host" global=#true {
+    arg "<host>" {
+        complete run="skogai fj __complete hosts -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+flag "-C --cwd" global=#true help="Sets the working directory to <CWD>" {
+    arg "<cwd>" {
+        complete type="dir"
+    }
+}
+flag "--style" global=#true {
+    arg "<style>" {
+        choices "fancy" "minimal"
+    }
+}
+cmd "list" help="List all organizations" effect=read {
+    flag "-p --page" help="Which page of the results to view [default: 1]" {
+        arg "<page>" {
+            complete type="none"
+        }
+    }
+    flag "-o --only-member-of" help="Only list organizations you are a member of"
+}
+cmd "view" help="View info about an organization" effect=read {
+    arg "<name>" help="The name of the organization to view" {
+        complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "create" help="Create a new organization" effect=write {
+    flag "-f --full-name" help="The display name for the organization" {
+        arg "<full_name>" {
+            complete type="none"
+        }
+    }
+    flag "-d --description" help="The organization's description" {
+        arg "<description>" {
+            complete type="none"
+        }
+    }
+    flag "-e --email" help="Contact email for the organization" {
+        arg "<email>" {
+            complete type="none"
+        }
+    }
+    flag "-l --location" help="The organizations's location" {
+        arg "<location>" {
+            complete type="none"
+        }
+    }
+    flag "-w --website" help="The organization's website" {
+        arg "<website>" {
+            complete type="none"
+        }
+    }
+    flag "-v --visibility" help="The visibility of the organization" {
+        arg "<visibility>" {
+            choices "private" "limited" "public"
+        }
+    }
+    flag "-a --admin-can-change-team-access" help="Whether the admin of a repo can change org teams' access to it" {
+        arg "<admin_can_change_team_access>" {
+            choices "true" "false"
+        }
+    }
+    arg "<name>" help="The username for the organization" {
+        complete type="none"
+    }
+}
+cmd "edit" help="Edit an organization's information" effect=write {
+    flag "-f --full-name" help="The display name for the organization" {
+        arg "<full_name>" {
+            complete type="none"
+        }
+    }
+    flag "-d --description" help="The organization's description" {
+        arg "<description>" {
+            complete type="none"
+        }
+    }
+    flag "-e --email" help="Contact email for the organization" {
+        arg "<email>" {
+            complete type="none"
+        }
+    }
+    flag "-l --location" help="The organizations's location" {
+        arg "<location>" {
+            complete type="none"
+        }
+    }
+    flag "-w --website" help="The organization's website" {
+        arg "<website>" {
+            complete type="none"
+        }
+    }
+    flag "-v --visibility" help="The visibility of the organization" {
+        arg "<visibility>" {
+            choices "private" "limited" "public"
+        }
+    }
+    flag "-a --admin-can-change-team-access" help="Whether the admin of a repo can change org teams' access to it" {
+        arg "<admin_can_change_team_access>" {
+            choices "true" "false"
+        }
+    }
+    arg "<name>" help="The name of the organization to edit" {
+        complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "activity" help="Edit an organization's information" effect=read {
+    arg "<name>" help="The name of the organization to edit" {
+        complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "members" help="List the members of an organization" effect=read {
+    flag "-p --page" help="Which page of the results to view [default: 1]" {
+        arg "<page>" {
+            complete type="none"
+        }
+    }
+    arg "<org>" help="The name of the organization to view the members of" {
+        complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "visibility" help="View and change the visibility of your membership in an organization" effect=write {
+    flag "-s --set" help="Set a new visibility for yourself" {
+        arg "<set>" {
+            choices "private" "public"
+        }
+    }
+    arg "<org>" help="The name of the organization to view your visibility in" {
+        complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "team" help="list, view, create, edit, delete, repo, member" effect=read {
+    cmd "list" help="View all the teams in an organization" effect=read {
+        arg "<org>" help="The name of the organization to list the teams in" {
+            complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "view" help="View info about a single team" effect=read {
+        flag "-p --list-permissions"
+        arg "<org>" help="The name of the organization the team is part of" {
+            complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+        }
+        arg "<name>" help="The name of the team to view" {
+            complete run="skogai fj __complete teams -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "create" help="Create a new team" effect=write {
+        flag "-c --can-create-repos" help="Allow members of this team to create repos in the organization"
+        flag "-i --include-all-repos" help="Give this team access to every repo"
+        flag "-A --admin" help="Give this team administrator abilities in the organization"
+        flag "-d --description" help="A description of what the team does" {
+            arg "<description>" {
+                complete type="none"
+            }
+        }
+        flag "-r --read-permissions" help="A comma-separated list of read permissions to give this team" {
+            arg "<read_permissions>" {
+                complete type="none"
+            }
+        }
+        flag "-w --write-permissions" help="A comma-separated list of read+write permissions to give this team" {
+            arg "<write_permissions>" {
+                complete type="none"
+            }
+        }
+        arg "<org>" help="The name of the organization to create the team in" {
+            complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+        }
+        arg "<name>" help="The name of the new team" {
+            complete type="none"
+        }
+    }
+    cmd "edit" help="Edit a team's information and permissions" effect=write {
+        flag "-n --new-name" {
+            arg "<new_name>" {
+                complete type="none"
+            }
+        }
+        flag "-c --can-create-repos" help="Allow members of this team to create repos in the organization" {
+            arg "<can_create_repos>" {
+                choices "true" "false"
+            }
+        }
+        flag "-i --include-all-repos" help="Give this team access to every repo" {
+            arg "<include_all_repos>" {
+                choices "true" "false"
+            }
+        }
+        flag "-A --admin" help="Give this team administrator abilities in the organization" {
+            arg "<admin>" {
+                choices "true" "false"
+            }
+        }
+        flag "-d --description" help="A description of what the team does" {
+            arg "<description>" {
+                complete type="none"
+            }
+        }
+        flag "-r --read-permissions" help="A comma-separated list of read permissions to give this team" {
+            arg "<read_permissions>" {
+                complete type="none"
+            }
+        }
+        flag "-w --write-permissions" help="A comma-separated list of read+write permissions to give this team" {
+            arg "<write_permissions>" {
+                complete type="none"
+            }
+        }
+        arg "<org>" help="The name of the organization the team is in" {
+            complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+        }
+        arg "<name>" help="The name of the team to edit" {
+            complete run="skogai fj __complete teams -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "delete" help="Delete a team from an organization" effect=destructive {
+        arg "<org>" help="The name of the organization the team is in" {
+            complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+        }
+        arg "<name>" help="The name of the team to delete" {
+            complete run="skogai fj __complete teams -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "repo" help="list, add, rm" effect=read {
+        cmd "list" help="List all the repos this team can access" effect=read {
+            flag "-p --page" help="Which page of the results to view [default: 1]" {
+                arg "<page>" {
+                    complete type="none"
+                }
+            }
+            arg "<org>" help="The name of the organization the team is in" {
+                complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+            }
+            arg "<team>" help="The name of the team to view the repos of" {
+                complete run="skogai fj __complete teams -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        cmd "add" help="Add access to an existing repo to a team" effect=write {
+            arg "<org>" help="The name of the organization the team is in" {
+                complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+            }
+            arg "<team>" help="The name of the team to add a repo to" {
+                complete run="skogai fj __complete teams -- {{ words | shell_join }}" descriptions=#true
+            }
+            arg "<repo>" help="The name of the repo to add to the team" {
+                complete run="skogai fj __complete org-repos -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        cmd "rm" help="Remove access to a repo from a team" effect=destructive {
+            arg "<org>" help="The name of the organization the team is in" {
+                complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+            }
+            arg "<team>" help="The name of the team to remove the repo from" {
+                complete run="skogai fj __complete teams -- {{ words | shell_join }}" descriptions=#true
+            }
+            arg "<repo>" help="The name of the repo to remove from the team" {
+                complete run="skogai fj __complete org-repos -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+    }
+    cmd "member" help="list, add, rm" effect=read {
+        cmd "list" help="List all the members of a team" effect=read {
+            flag "-p --page" help="Which page of the results to view [default: 1]" {
+                arg "<page>" {
+                    complete type="none"
+                }
+            }
+            arg "<org>" help="The name of the organization the team is in" {
+                complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+            }
+            arg "<team>" help="The name of the team to view the members of" {
+                complete run="skogai fj __complete teams -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        cmd "add" help="Add someone to a team" effect=write {
+            arg "<org>" help="The name of the organization the team is in" {
+                complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+            }
+            arg "<team>" help="The name of the team to add a user to" {
+                complete run="skogai fj __complete teams -- {{ words | shell_join }}" descriptions=#true
+            }
+            arg "<user>" help="The name of the user to add to the team" {
+                complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+        cmd "rm" help="Remove someone from a team" effect=destructive {
+            arg "<org>" help="The name of the organization the team is in" {
+                complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+            }
+            arg "<team>" help="The name of the team to remove the user from" {
+                complete run="skogai fj __complete teams -- {{ words | shell_join }}" descriptions=#true
+            }
+            arg "<user>" help="The name of the user to remove from the team" {
+                complete run="skogai fj __complete users -- {{ words | shell_join }}" descriptions=#true
+            }
+        }
+    }
+}
+cmd "label" help="list, add, edit, rm" effect=read {
+    cmd "list" help="List all the issue labels an organization uses" effect=read {
+        arg "<org>" help="The name of the organization to list the labels of" {
+            complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "add" help="Add a new issue label to an organization" effect=write {
+        flag "-d --description" help="A description of what the label is for" {
+            arg "<description>" {
+                complete type="none"
+            }
+        }
+        flag "-e --exclusive" help="If this label is named `{scope}/{name}`, make it exclusive with other labels with the same scope"
+        arg "<org>" help="The name of the organization the label should be added to" {
+            complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+        }
+        arg "<name>" help="The name of the label to add" {
+            complete type="none"
+        }
+        arg "<color>" help="The hexcode of the label to add" {
+            complete type="none"
+        }
+    }
+    cmd "edit" help="Edit an issue label an organization uses" effect=write {
+        flag "-n --new-name" help="Set a new name for the label" {
+            arg "<new_name>" {
+                complete type="none"
+            }
+        }
+        flag "-c --color" help="Set a new hexcode for the label" {
+            arg "<color>" {
+                complete type="none"
+            }
+        }
+        flag "-d --description" help="Set a description of what the label is for" {
+            arg "<description>" {
+                complete type="none"
+            }
+        }
+        flag "-e --exclusive" help="Set whether this label is exclusive with others of the same scope"
+        flag "-a --archived" help="Set whether this label is archived" {
+            arg "<archived>" {
+                choices "true" "false"
+            }
+        }
+        arg "<org>" help="The name of the organization the label is in" {
+            complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+        }
+        arg "<name>" help="The name of the label to edit" {
+            complete run="skogai fj __complete org-labels -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "rm" help="Remove an issue label from an organization" effect=destructive {
+        arg "<org>" help="The name of the organization the label is in" {
+            complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+        }
+        arg "<label>" help="The name of the label to remove from the organization" {
+            complete run="skogai fj __complete org-labels -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+}
+cmd "repo" help="list, create" effect=read {
+    cmd "list" help="List all the repos owned by this organization" effect=read {
+        flag "-p --page" help="Which page of the results to view [default: 1]" {
+            arg "<page>" {
+                complete type="none"
+            }
+        }
+        arg "<org>" help="The name of the organization to list the repos of" {
+            complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "create" help="Create a new repository in this organization" effect=write {
+        flag "-d --description" {
+            arg "<description>" {
+                complete type="none"
+            }
+        }
+        flag "-P --private"
+        flag "-r --remote" help="Creates a new remote with the given name for the new repo" {
+            arg "<remote>" {
+                complete type="none"
+            }
+        }
+        flag "-p --push" help="Pushes the current branch to the default branch on the new repo"
+        flag "-S --ssh" help="Use SSH for the new remote instead of HTTP(S)" {
+            arg "[ssh]" {
+                choices "true" "false"
+            }
+        }
+        flag "--format" help="Specify the repository's object format. Default: sha1" {
+            arg "<format>" {
+                choices "sha1" "sha256"
+            }
+        }
+        arg "<org>" help="The name of the organization to create the repo in" {
+            complete run="skogai fj __complete orgs -- {{ words | shell_join }}" descriptions=#true
+        }
+        arg "<repo>" {
+            complete type="none"
+        }
+    }
+}

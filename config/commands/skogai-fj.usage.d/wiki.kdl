@@ -1,0 +1,85 @@
+// Generated from fj's help by skogai-fj.usage.py; do not edit.
+flag "-H --host" global=#true {
+    arg "<host>" {
+        complete run="skogai fj __complete hosts -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+flag "-C --cwd" global=#true help="Sets the working directory to <CWD>" {
+    arg "<cwd>" {
+        complete type="dir"
+    }
+}
+flag "--style" global=#true {
+    arg "<style>" {
+        choices "fancy" "minimal"
+    }
+}
+cmd "contents" effect=read {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" help="The repo to operate on" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+}
+cmd "view" effect=read {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" help="The repo to operate on" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<page>" {
+        complete run="skogai fj __complete wiki-pages -- {{ words | shell_join }}" descriptions=#true
+    }
+}
+cmd "clone" effect=write {
+    flag "-p --path" {
+        arg "<path>" {
+            complete type="dir"
+        }
+    }
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" help="The repo to operate on" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-S --ssh" help="Clone the repo over SSH instead of HTTP(S)" {
+        arg "[ssh]" {
+            choices "true" "false"
+        }
+    }
+    flag "-I --identity-file" help="An SSH key file to use when cloning over SSH" {
+        arg "<identity_file>" {
+            complete type="file"
+        }
+    }
+}
+cmd "browse" effect=read {
+    flag "-R --remote" help="The local git remote that points to the repo to operate on" {
+        arg "<remote>" {
+            complete run="skogai fj __complete remotes -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    flag "-r --repo" help="The repo to operate on" {
+        arg "<repo>" {
+            complete run="skogai fj __complete repos -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    arg "<page>" {
+        complete run="skogai fj __complete wiki-pages -- {{ words | shell_join }}" descriptions=#true
+    }
+}
