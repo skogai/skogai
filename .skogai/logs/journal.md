@@ -3107,3 +3107,19 @@ The dotfiles are still unpublished, so the `workstation` branch on GitHub is sti
 
 Do you want me to publish the workstation's current dotfiles to its own branch (`workstation` in `skogai/.dotfiles`)?
 
+## 2026-12-25 05:41 · turn aa2e9ef9
+
+**User**
+
+> i thought it was running with that as origin anyway?
+
+**Assistant**
+
+It is, but it only saves locally. That branch is the workstation's origin, but sync is set to `manual` in `~/.config/mise/config.local.toml` (since Dec 4). The watcher saves every change on this machine, and nothing reaches GitHub until someone runs `mise dot sync`. The last time was Dec 18, which is why GitHub still has the broken version while your local one is fine.
+
+The shared `config.toml` says `sync = "sync"`, but the local file overrides it, so it's easy to think it's automatic.
+
+I'd run `mise dot sync` once now and keep `manual` until the two branches are joined. After that, switching both machines to automatic makes sense, since they'd share one branch.
+
+Should I run `mise dot sync` now, which pushes the workstation's saved dotfiles to the `workstation` branch in `skogai/.dotfiles`?
+
