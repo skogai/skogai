@@ -2324,3 +2324,216 @@ If you ever want GCR's agent gone, use the Omarchy menu's remove option or run `
 - mcp__atuin__atuin_output: 01a2aa72cdaa709cb2abdcf9ee9d6462
 - mcp__atuin__atuin_history: null
 
+## 2026-12-25 01:09 · turn d5a818c5
+
+**User**
+
+> `gnome-keyring (gnome-keyring-gitAUR) (optional) – credential storage via Secret Service (GNOME)`
+>
+> ive seen it as optional for claude-desktop a long time so simply assumed ;)
+>
+> anything obvious here?:
+>
+> ```
+> ➜  Work ssh ssh.skogai.se -vvv
+> debug1: OpenSSH_10.6p2, OpenSSL 4.1.1 1 Dec 2026
+> debug3: Running on Linux 7.3.10-6-omarchy #1 SMP PREEMPT_DYNAMIC Wed, 23 Dec 2026 09:56:18 +0000 x86_64
+> debug3: Started with: ssh ssh.skogai.se -vvv
+> debug1: Reading configuration data /home/skogix/.ssh/config
+> debug1: /home/skogix/.ssh/config line 1: Applying options for ssh.skogai.se
+> debug1: Reading configuration data /etc/ssh/ssh_config
+> debug3: /etc/ssh/ssh_config line 2: Including file /etc/ssh/ssh_config.d/20-omarchy-keepalive.conf depth 0
+> debug1: Reading configuration data /etc/ssh/ssh_config.d/20-omarchy-keepalive.conf
+> debug1: /etc/ssh/ssh_config.d/20-omarchy-keepalive.conf line 3: Applying options for *
+> debug3: /etc/ssh/ssh_config line 2: Including file /etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf depth 0
+> debug1: Reading configuration data /etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf
+> debug3: expanded UserKnownHostsFile '~/.ssh/known_hosts' -> '/home/skogix/.ssh/known_hosts'
+> debug3: expanded UserKnownHostsFile '~/.ssh/known_hosts2' -> '/home/skogix/.ssh/known_hosts2'
+> debug1: loaded pubkey from /home/skogix/.ssh/id_rsa: RSA SHA256:SAwTW8UcDfUsXxZCsCBG78yRdxu3iROO9K4aZrOQjWU
+> debug1: identity file /home/skogix/.ssh/id_rsa type 0
+> debug1: no identity pubkey loaded from /home/skogix/.ssh/id_rsa
+> debug1: no pubkey loaded from /home/skogix/.ssh/id_ecdsa
+> debug1: identity file /home/skogix/.ssh/id_ecdsa type -1
+> debug1: no identity pubkey loaded from /home/skogix/.ssh/id_ecdsa
+> debug1: no pubkey loaded from /home/skogix/.ssh/id_ecdsa_sk
+> debug1: identity file /home/skogix/.ssh/id_ecdsa_sk type -1
+> debug1: no identity pubkey loaded from /home/skogix/.ssh/id_ecdsa_sk
+> debug1: no pubkey loaded from /home/skogix/.ssh/id_ed25519
+> debug1: identity file /home/skogix/.ssh/id_ed25519 type -1
+> debug1: no identity pubkey loaded from /home/skogix/.ssh/id_ed25519
+> debug1: no pubkey loaded from /home/skogix/.ssh/id_ed25519_sk
+> debug1: identity file /home/skogix/.ssh/id_ed25519_sk type -1
+> debug1: no identity pubkey loaded from /home/skogix/.ssh/id_ed25519_sk
+> debug1: no pubkey loaded from /home/skogix/.ssh/id_mldsa44_ed25519
+> debug1: identity file /home/skogix/.ssh/id_mldsa44_ed25519 type -1
+> debug1: no identity pubkey loaded from /home/skogix/.ssh/id_mldsa44_ed25519
+> debug3: channel_clear_timeouts: clearing
+> debug1: Executing proxy command: exec cloudflared access ssh --hostname ssh.skogai.se
+> debug3: timeout: 10000 ms remain after connect
+> debug1: Local version string SSH-2.0-OpenSSH_10.6
+> debug1: Remote protocol version 2.0, remote software version OpenSSH_10.6
+> debug1: compat_banner: match: OpenSSH_10.6 pat OpenSSH* compat 0x04000000
+> debug2: fd 5 setting O_NONBLOCK
+> debug2: fd 4 setting O_NONBLOCK
+> debug1: Authenticating to ssh.skogai.se:22 as 'skogix'
+> debug3: record_hostkey: found key type ED25519 in file /home/skogix/.ssh/known_hosts:1
+> debug3: record_hostkey: found key type RSA in file /home/skogix/.ssh/known_hosts:2
+> debug3: record_hostkey: found key type ECDSA in file /home/skogix/.ssh/known_hosts:3
+> debug3: load_hostkeys_file: loaded 3 keys from ssh.skogai.se
+> debug1: load_hostkeys: fopen /home/skogix/.ssh/known_hosts2: No such file or directory
+> debug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts: No such file or directory
+> debug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts2: No such file or directory
+> debug3: order_hostkeyalgs: have matching best-preference key type ssh-ed25519-cert-v01@openssh.com, using HostkeyAlgorithms verbatim
+> debug3: send packet: type 20
+> debug1: SSH2_MSG_KEXINIT sent
+> debug3: receive packet: type 20
+> debug1: SSH2_MSG_KEXINIT received
+> debug2: local client KEXINIT proposal
+> debug2: KEX algorithms: mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,ext-info-c,kex-strict-c-v00@openssh.com
+> debug2: host key algorithms: ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,ssh-mldsa44-ed25519-cert,ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,webauthn-sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256,ssh-mldsa44-ed25519
+> debug2: ciphers ctos: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr
+> debug2: ciphers stoc: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr
+> debug2: MACs ctos: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1
+> debug2: MACs stoc: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1
+> debug2: compression ctos: none,zlib@openssh.com
+> debug2: compression stoc: none,zlib@openssh.com
+> debug2: languages ctos:
+> debug2: languages stoc:
+> debug2: first_kex_follows 0
+> debug2: reserved 0
+> debug2: peer server KEXINIT proposal
+> debug2: KEX algorithms: mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,ext-info-s,kex-strict-s-v00@openssh.com
+> debug2: host key algorithms: rsa-sha2-512,rsa-sha2-256,ecdsa-sha2-nistp256,ssh-ed25519
+> debug2: ciphers ctos: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr
+> debug2: ciphers stoc: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr
+> debug2: MACs ctos: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1
+> debug2: MACs stoc: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1
+> debug2: compression ctos: none,zlib@openssh.com
+> debug2: compression stoc: none,zlib@openssh.com
+> debug2: languages ctos:
+> debug2: languages stoc:
+> debug2: first_kex_follows 0
+> debug2: reserved 0
+> debug3: kex_choose_conf: will use strict KEX ordering
+> debug1: kex: algorithm: mlkem768x25519-sha256
+> debug1: kex: host key algorithm: ssh-ed25519
+> debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+> debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+> debug3: send packet: type 30
+> debug1: expecting SSH2_MSG_KEX_ECDH_REPLY
+> debug3: receive packet: type 31
+> debug1: SSH2_MSG_KEX_ECDH_REPLY received
+> debug1: Server host key: ssh-ed25519 SHA256:q9Ip5S+YCtllkxw8gjyZAixerpF7qHT+15EG0mQ+B/8
+> debug3: record_hostkey: found key type ED25519 in file /home/skogix/.ssh/known_hosts:1
+> debug3: record_hostkey: found key type RSA in file /home/skogix/.ssh/known_hosts:2
+> debug3: record_hostkey: found key type ECDSA in file /home/skogix/.ssh/known_hosts:3
+> debug3: load_hostkeys_file: loaded 3 keys from ssh.skogai.se
+> debug1: load_hostkeys: fopen /home/skogix/.ssh/known_hosts2: No such file or directory
+> debug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts: No such file or directory
+> debug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts2: No such file or directory
+> debug1: Host 'ssh.skogai.se' is known and matches the ED25519 host key.
+> debug1: Found key in /home/skogix/.ssh/known_hosts:1
+> debug3: send packet: type 21
+> debug1: ssh_packet_send2_wrapped: resetting send seqnr 3
+> debug2: ssh_set_newkeys: mode 1
+> debug1: rekey out after 134217728 blocks
+> debug1: SSH2_MSG_NEWKEYS sent
+> debug1: Sending SSH2_MSG_EXT_INFO
+> debug3: send packet: type 7
+> debug1: expecting SSH2_MSG_NEWKEYS
+> debug3: receive packet: type 21
+> debug1: ssh_packet_read_poll2: resetting read seqnr 3
+> debug1: SSH2_MSG_NEWKEYS received
+> debug2: ssh_set_newkeys: mode 0
+> debug1: rekey in after 134217728 blocks
+> debug2: KEX algorithms: mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,ext-info-c,kex-strict-c-v00@openssh.com
+> debug2: host key algorithms: ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,ssh-mldsa44-ed25519-cert,ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,webauthn-sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256,ssh-mldsa44-ed25519
+> debug2: ciphers ctos: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr
+> debug2: ciphers stoc: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr
+> debug2: MACs ctos: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1
+> debug2: MACs stoc: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1
+> debug2: compression ctos: none,zlib@openssh.com
+> debug2: compression stoc: none,zlib@openssh.com
+> debug2: languages ctos:
+> debug2: languages stoc:
+> debug2: first_kex_follows 0
+> debug2: reserved 0
+> debug3: send packet: type 5
+> debug3: receive packet: type 7
+> debug1: SSH2_MSG_EXT_INFO received
+> debug3: kex_input_ext_info: extension server-sig-algs
+> debug1: kex_ext_info_client_parse: server-sig-algs=<ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256,ssh-mldsa44-ed25519,webauthn-sk-ecdsa-sha2-nistp256@openssh.com>
+> debug3: kex_input_ext_info: extension publickey-hostbound@openssh.com
+> debug1: kex_ext_info_check_ver: publickey-hostbound@openssh.com=<0>
+> debug3: kex_input_ext_info: extension ping@openssh.com
+> debug1: kex_ext_info_check_ver: ping@openssh.com=<0>
+> debug3: kex_input_ext_info: extension agent-forward
+> debug1: kex_ext_info_check_ver: agent-forward=<0>
+> debug3: receive packet: type 6
+> debug2: service_accept: ssh-userauth
+> debug1: SSH2_MSG_SERVICE_ACCEPT received
+> debug3: send packet: type 50
+> debug3: receive packet: type 7
+> debug1: SSH2_MSG_EXT_INFO received
+> debug3: kex_input_ext_info: extension server-sig-algs
+> debug1: kex_ext_info_client_parse: server-sig-algs=<ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256,ssh-mldsa44-ed25519,webauthn-sk-ecdsa-sha2-nistp256@openssh.com>
+> debug3: receive packet: type 51
+> debug1: Authentications that can continue: publickey,password
+> debug3: start over, passed a different list publickey,password
+> debug3: preferred publickey,keyboard-interactive,password
+> debug3: authmethod_lookup publickey
+> debug3: remaining preferred: keyboard-interactive,password
+> debug3: authmethod_is_enabled publickey
+> debug1: Next authentication method: publickey
+> debug3: ssh_get_authentication_socket_path: path '/run/user/1000/gcr/ssh'
+> debug1: get_agent_identities: bound agent to hostkey
+> debug1: get_agent_identities: agent returned 1 keys
+> debug1: Will attempt key: /home/skogix/.ssh/id_rsa RSA SHA256:SAwTW8UcDfUsXxZCsCBG78yRdxu3iROO9K4aZrOQjWU agent
+> debug1: Will attempt key: /home/skogix/.ssh/id_ecdsa
+> debug1: Will attempt key: /home/skogix/.ssh/id_ecdsa_sk
+> debug1: Will attempt key: /home/skogix/.ssh/id_ed25519
+> debug1: Will attempt key: /home/skogix/.ssh/id_ed25519_sk
+> debug1: Will attempt key: /home/skogix/.ssh/id_mldsa44_ed25519
+> debug2: pubkey_prepare: done
+> debug1: Offering public key: /home/skogix/.ssh/id_rsa RSA SHA256:SAwTW8UcDfUsXxZCsCBG78yRdxu3iROO9K4aZrOQjWU agent
+> debug3: send packet: type 50
+> debug2: we sent a publickey packet, wait for reply
+> debug3: receive packet: type 60
+> debug1: Server accepts key: /home/skogix/.ssh/id_rsa RSA SHA256:SAwTW8UcDfUsXxZCsCBG78yRdxu3iROO9K4aZrOQjWU agent
+> debug3: sign_and_send_pubkey: using publickey-hostbound-v00@openssh.com with RSA SHA256:SAwTW8UcDfUsXxZCsCBG78yRdxu3iROO9K4aZrOQjWU
+> debug3: sign_and_send_pubkey: signing using rsa-sha2-512 SHA256:SAwTW8UcDfUsXxZCsCBG78yRdxu3iROO9K4aZrOQjWU
+> ```
+
+**Assistant**
+
+Yes, the last line. `ssh` has asked the GCR agent to sign with `id_rsa` and is still waiting for an answer:
+
+```
+Server accepts key: id_rsa ... agent
+signing using rsa-sha2-512        <- stops here
+```
+
+Everything before that worked, including the tunnel, the Access login, the host key and the server accepting your key. So **the original problem is fixed**, and what's left is on the machine you're running this from.
+
+GCR is most likely waiting for your passphrase in a **desktop dialog**. It may be behind another window or on another workspace, or on that machine's own screen if you're connected to it remotely. This also doesn't look like the workstation: there's no `id_ecdsa`, and the agent lists one key instead of three. That would explain why the key isn't unlocked there yet.
+
+If you find the dialog, enter the passphrase and tick the option to remember it, so it shouldn't ask every time.
+
+If there's no dialog, skip the agent and type the passphrase in the terminal:
+
+```sh
+ssh -o IdentityAgent=none ssh.skogai.se
+```
+
+If that works, the prompt is what's broken. On the same machine, restart the agent, try again and check its log:
+
+```sh
+systemctl --user restart gcr-ssh-agent.service
+ssh ssh.skogai.se
+journalctl --user -u gcr-ssh-agent.service -n 30
+```
+
+If it still hangs, paste me that log.
+
+And fair enough on the keyring: `gnome-keyring` is what pulls in GCR, so you had the right family and just the wrong culprit ;)
+
