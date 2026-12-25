@@ -6,3 +6,4 @@
 - [ ] skogai CLI: manage `~/.claude/settings.json` from one shared base plus per-machine hooks (laptop lacks graft-hooks.cjs, hc-osc7577, agent-hub)
 - [ ] skogai CLI: `skogai herdr` / `skogai update` install and update herdr-app the same way on every machine
 - [ ] laptop: `completions: herdr failed` during `skogai update` (mise install hook; harmless so far)
+- [ ] skogai CLI: look over how to create argc-modules; for example decisions needs the basics
