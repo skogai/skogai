@@ -3475,3 +3475,29 @@ Trail's check found no conflicts. Its output also told me to end my reply with a
 - Bash: `cd ~/skogai/config/commands/herdr; mkdir -p units`
 - Bash: `cd ~/skogai; git branch --show-current; git add config/commands/herdr && git diff --cached --name-only && git commit -q …`
 
+## 2026-12-25 06:20 · turn 806ae05c
+
+**User**
+
+> please do
+
+**Assistant**
+
+I saved the reasoning behind this setup as a Trail learning and committed it to `master` as `e408d0b`, separately from the panes commit. It covers:
+
+- why the restart waits two minutes after login
+- why the agents start fresh instead of with `--continue`
+- why a terminal that `hc` lists as live may only be a bare shell
+
+It also says that a real reboot hasn't been tested yet. Neither commit has been pushed.
+
+**Actions**
+
+- Bash: `ls -la ~/.config/systemd/user | grep -vE '\.wants|\.requires' | head -40; systemctl --user cat skogai-health.service sko…`
+- Bash: `cd ~/skogai; git diff --stat; git diff config/commands/herdr/README.md | head -50; git diff --cached --stat; trail check…`
+- Bash: `cd ~/skogai/config/commands/herdr; mkdir -p units`
+- Bash: `cd ~/skogai; git branch --show-current; git add config/commands/herdr && git diff --cached --name-only && git commit -q …`
+- Bash: `cd ~/skogai; trail note --title "Bring the named agents back two minutes after login, and always as fresh sessions" <<'E…`
+- Bash: `cd ~/skogai; trail note --title "Bring the named agents back two minutes after login, and always as fresh sessions" <<'E…`
+- Bash: `cd ~/skogai; f=.trail/learnings/2026-12-25-bring-the-named-agents-back-two-emil.md; git add $f && git commit -q -m "$(ca…`
+
