@@ -2819,3 +2819,52 @@ Not urgent, but I did see today that `.skogai/src/cli` has uncommitted changes t
 
 Do you want me to test `ssh.skogai.se` now and find out why it fails, without changing anything?
 
+## 2026-12-25 05:05 · turn 9f117386
+
+**User**
+
+> hi claude, could we look over @.skogai/todo.list overall?
+
+**Assistant**
+
+The list is mostly stale: about half of it is done, moot or a duplicate, and three pieces of real work remain. I haven't changed anything yet.
+
+| Item | What I found | Suggestion |
+|---|---|---|
+| Forgejo git setup | The server has been running since Nov 28. This machine's git access isn't finished: `fj` has no login, and SSH to `upstream` is refused because the ssh-agent has no keys loaded. | Reword to "forgejo: client login + SSH key" |
+| Atuin threads | Atuin 18.29 captures threads, including this one, and search and resume are built in. | Close, unless you meant something in `skogai` itself |
+| Skillshare | In use, with 17 targets. `claude` has a link mismatch, and a few source links point at missing files. | Reword to "fix skillshare link warnings" |
+| LMS autostart (two entries) | LM Studio is gone: no `lms` command and no `~/.lmstudio`. | Drop both, unless you plan to reinstall |
+| Mise: revisit decisions | 7 of 12 issues are closed, including the upgrade (#2). Open: #4, #5, #7, #12, #13. | Keep, update the text |
+| Mise: bootstrap and testbox | I found no record of a full fresh-machine run with packages, tools and services. | Keep as one item |
+| Mise: config, daemons, env | All three are in use and health checks pass, but the entries don't say what "done" means. | Close, or fold leftovers into the issues |
+| Prune dotfiles | Most entries were decided on Dec 12, but the checklist was never ticked. Three junk files are still tracked: `.zcompdump`, `.zshrc.bck` and `.zshrc.argc-completions.bak`. | Untrack those three, tick off the rest |
+
+**What I'd do, in order:**
+1. **Fresh-machine test:** run `bin/testbox` with podman. It's the biggest unknown, and "done" in the config repo's `PROJECT.md` depends on it.
+2. **Decide #12 (secrets), then #5 (config layout):** #12 holds up moving the remaining secrets. #5 has your own comment asking for input. I'd stay with env files only, since splitting by topic adds files without solving a current problem.
+3. **Quick chores:** Forgejo login, the three junk files and #13.
+
+**Not on the list:** your dotfiles were last published on Dec 18, and publishing is manual. Newer edits, including today's, exist only on this machine.
+
+Want me to rewrite `todo.list` with those suggestions, dropping the LMS entries and closing the atuin and mise config/daemons/env ones?
+
+**Actions**
+
+- Bash: `cd /home/skogix/skogai; git log --format='%h %ad %s' --date=short -8 -- .skogai/todo.list; ls; ls .skogai .skogai/docs; …`
+- Bash: `gh issue list -R skogai/config --state all --limit 40 --json number,title,state,milestone,updatedAt --jq '.[]|[.number,.…`
+- Bash: `mise --version; echo "--- lms"; command -v lms; systemctl --user list-unit-files --no-pager | grep -iE 'lms|lmstudio|llm…` (failed)
+- mcp__atuin__atuin_history: lms server
+- Bash: `cd /home/skogix/skogai; C=.skogai/src/config; git -C $C log -5 --format='%h %ad %s' --date=short; git -C $C remote -v | …` (failed)
+- Bash: `grep -nE '^\[|^#' ~/.config/mise/config.toml | head -90; echo "--- ws"; cat ~/.config/mise/config.workstation.toml ~/.co…`
+- Bash: `for n in 4 5 7 12 13; do gh issue view $n -R skogai2/config --json number,title,body,comments --jq '"## #\(.number) \(.t…`
+- Bash: `skillshare status 2>&1 | head -40; echo "--- threads"; atuin threads --help 2>&1 | head -30; atuin threads list 2>&1 | h…`
+- Bash: `cd ~/.config/skogai; git status -sb | head; git log -8 --format='%h %ad %s' --date=short; ls . mise; echo "--- PROJECT";…`
+- Bash: `cd ~/.config/skogai; ls mise/health bin 2>&1; timeout 90 ./mise/health 2>&1 | tail -50; echo "--- daemons"; systemctl --…`
+- mcp__atuin__atuin_history: lmstudio
+- Bash: `pacman -Qs 'lm-?studio|lmstudio'; ls -d ~/.lmstudio* ~/.cache/lm-studio /opt/*tudio* /mnt/sda2/*studio* 2>/dev/null; atu…`
+- Bash: `sed -n '255,340p' ~/.config/mise/config.toml; echo "--- prune paths still captured"; mise dot ls 2>&1 | head -40; mise d…`
+- Bash: `sed -n 70,100p ~/.config/skogai/mise/testbox.md; echo ---; cat ~/.config/containers/systemd/forgejo/README.md | head -60…`
+- mcp__atuin__atuin_history: testbox
+- Bash: `sed -E 's/(TOKEN[A-Z_]*|KEY[A-Z_]*|SECRET[A-Z_]*) *= *.*/\1 = <hidden>/' ~/.config/mise/config.toml | grep -nE '<hidden>…`
+
