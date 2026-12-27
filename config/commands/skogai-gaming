@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# @describe Free the machine for a game: stop the container services and close the heavy apps. A reboot brings everything back.
+# @meta version 0.1.0
+# @meta binname skogai gaming
+# @meta require-tools argc,systemctl,pgrep,pkill
+
+# shellcheck disable=SC2154 # argc_* are assigned by --argc-eval
+set -euo pipefail
+
+# @cmd Show what `on` would stop: running container services and open heavy apps
+# @meta effect read
+status() {
+    local units apps
+    units=$(stoppable_units)
+    apps=$(running_apps)
+    echo "services:"
+    indent "${units:-(none running)}"
+    echo "apps:"
+    indent "${apps:-(none open)}"
+    awk '/^MemAvailable/{a=$2}/^SwapTotal/{t=$2}/^SwapFree/{f=$2}
+        END{printf "memory: %d MiB available, %d MiB swap used\n", a/1024, (t-f)/1024}' /proc/meminfo
+}
+
+# @cmd Stop the container services and close the heavy apps; reboot to get them back
+# @meta effect destructive
+# @flag --dry-run    Print what would stop, change nothing
+on() {
+    local units apps
+    units=$(stoppable_units)
+    apps=$(running_apps)
+    if [[ -n ${argc_dry_run:-} ]]; then
+        status
+        return
+    fi
+    if [[ -n $apps ]]; then
+        echo "closing: $(tr '\n' ' ' <<<"$apps")" >&2
+        while read -r app; do pkill -x "$app" || true; done <<<"$apps"
+    fi
+    if [[ -n $units ]]; then
+        echo "stopping: $(tr '\n' ' ' <<<"$units")" >&2
+        # shellcheck disable=SC2086 # one unit name per word
+        systemctl --user stop "$units"
+    fi
+    echo "gaming mode on; reboot to bring everything back" >&2
+    awk '/^MemAvailable/{printf "memory: %d MiB available\n", $2/1024}' /proc/meminfo
+}
+
+# Running user services generated from a quadlet, minus the ones in gaming/keep.list.
+stoppable_units() {
+    local quadlets=${SKOGAI_GAMING_QUADLETS:-$HOME/.config/containers/systemd} unit src
+    systemctl --user list-units --type=service --state=running --no-legend --plain |
+        awk '{print $1}' | while read -r unit; do
+            src=$(systemctl --user show -p SourcePath --value "$unit")
+            [[ $src == "$quadlets"/* ]] || continue
+            kept "$unit" || echo "$unit"
+        done
+}
+
+# kept <unit>: true when a glob in keep.list matches it.
+kept() {
+    local pattern
+    while read -r pattern; do
+        # shellcheck disable=SC2053 # the pattern is a glob on purpose
+        [[ -n $pattern && $1 == $pattern ]] && return 0
+    done < <(list keep)
+    return 1
+}
+
+# The process names from apps.list that are running now.
+running_apps() {
+    local app
+    while read -r app; do
+        [[ -z $app ]] || ! pgrep -x "$app" >/dev/null || echo "$app"
+    done < <(list apps)
+}
+
+indent() { while read -r line; do echo "  $line"; done <<<"$1"; }
+
+# list <name>: gaming/<name>.list without comments and blank lines.
+list() {
+    local dir
+    dir=${SKOGAI_GAMING_DIR:-$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/gaming}
+    sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$dir/$1.list"
+}
+
+# argc exits 1 when it rejects a command line; skogai's contract says 2.
+argc_code=$(argc --argc-eval "$0" "$@") || exit
+[[ $argc_code != "command cat >&2"*$'\nexit 1' ]] || argc_code=${argc_code%1}2
+# Without a command argc prints the help and exits 0; that is a usage error too.
+[ $# -gt 0 ] || argc_code="{ ${argc_code%exit 0}} >&2; exit 2"
+eval "$argc_code"
