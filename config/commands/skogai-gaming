@@ -38,8 +38,9 @@ on() {
     fi
     if [[ -n $units ]]; then
         echo "stopping: $(tr '\n' ' ' <<<"$units")" >&2
-        # shellcheck disable=SC2086 # one unit name per word
-        systemctl --user stop "$units"
+        local -a unit_list
+        mapfile -t unit_list <<<"$units"
+        systemctl --user stop "${unit_list[@]}"
     fi
     echo "gaming mode on; reboot to bring everything back" >&2
     awk '/^MemAvailable/{printf "memory: %d MiB available\n", $2/1024}' /proc/meminfo

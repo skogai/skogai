@@ -19,7 +19,7 @@ log=$work/log
 cat >"$work/bin/systemctl" <<EOF
 #!/usr/bin/env bash
 case "\$*" in
-  *list-units*) printf '%s\n' 'app.service loaded active running x' 'skognet-net.service loaded active running x' 'other.service loaded active running x' ;;
+  *list-units*) printf '%s\n' 'app.service loaded active running x' 'db.service loaded active running x' 'skognet-net.service loaded active running x' 'other.service loaded active running x' ;;
   *"show -p SourcePath --value other.service") echo /etc/systemd/user/other.service ;;
   *"show -p SourcePath --value "*) echo "$work/quadlets/\${*: -1}.container" ;;
   *stop*) echo "systemctl \$*" >>"$log" ;;
@@ -55,7 +55,7 @@ check "dry run changes nothing" '[[ $rc == 0 && ! -s $log ]]'
 
 run on
 check "on closes chrome" 'grep -qx "pkill -x chrome" "$log"'
-check "on stops only app.service" 'grep -qx "systemctl --user stop app.service" "$log"'
+check "on stops both quadlet services, one argument each" 'grep -qx "systemctl --user stop app.service db.service" "$log"'
 
 run
 check "no command is a usage error" '[[ $rc == 2 ]]'
