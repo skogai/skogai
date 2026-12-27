@@ -15,7 +15,6 @@ Guidance for coding agents (Claude Code, Codex) working in this repository. `CLA
   - `.skogai/docs/`: docs (e.g. `docs/research/lod.md`). Keep using this location instead of adding a top-level `docs/`.
   - `.skogai/src/`: upstream and component sources as git submodules (see `.gitmodules`); `agentmail` is the `agent+repo@skogai.se` mail Worker, see its `AGENTS.md`.
   - `.skogai/memory/`: agent memory, indexed by its `MEMORY.md`. `.skogai/knowledge/user/`: notes on the owner, their projects and topics.
-  - `.skogai/rules/` and `.skogai/skills`: absolute links into `~/.config/skillshare`, so they dangle on a machine without it. Claude Code does not load `.skogai/rules/` by itself; read the rule whose name matches the work.
   - `.skogai/todo.list`: open to-dos for the whole setup.
   - `.skogai/logs/`: local logs and the `skogai-events` turn journal. Gitignored because the repo is public and the journal holds prompts and replies; never force-add it.
 - mise only reads `.skogai/config/mise.toml` when `MISE_DEFAULT_CONFIG_FILENAME=.skogai/config/mise.toml` is already in the environment before mise starts. On this machine it is set in `~/.config/environment.d/50-skogai-mise.conf` (needs a re-login). The same line in the root `mise.toml` `[env]` only reaches child processes, not mise's own config discovery. Put tool/task/deps changes in `.skogai/config/mise.toml`, not the root `mise.toml`.
