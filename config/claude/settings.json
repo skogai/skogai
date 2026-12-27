@@ -1,0 +1,72 @@
+{
+  "syncClaudeAiSkills": false,
+  "syncClaudeAiPlugins": false,
+  "env": {
+    "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+    "CLAUDE_CODE_DISABLE_POLICY_SKILLS": "1",
+    "CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL": "1"
+  },
+  "worktree": {
+    "baseRef": "head"
+  },
+  "enableWorkflows": true,
+  "outputStyle": "Proactive",
+  "feedbackDrafts": "notify",
+  "clawdFileProgressEnabled": true,
+  "dialogExpiry": "never",
+  "pluginConfigs": {
+    "cc-plugin-agents-md@builtin": {
+      "options": {
+        "instructionFiles": "claude-md-or-agents-md"
+      }
+    },
+    "skogai-events@skogai": {
+      "options": {
+        "journal": true,
+        "write_state": true,
+        "enabled": true,
+        "events": "*",
+        "log_path": ".skogai/logs/log.jsonl",
+        "journal_path": ".skogai/logs/journal.md",
+        "state_dir": ".skogai/state/",
+        "status_line": true,
+        "stage_on_stop": false,
+        "commit_on_stop": false,
+        "merge_on_stop": false,
+        "stage_on_prompt": false,
+        "commit_on_prompt": false,
+        "merge_on_prompt": false,
+        "publish_on_end": false
+      }
+    },
+    "cc-plugin-easel@builtin": {
+      "options": {
+        "autoCharts": true
+      }
+    }
+  },
+  "timeFormat": "24-hour",
+  "autoMemoryEnabled": true,
+  "autoMemoryDirectory": "$HOME/skogai/.skogai/memory",
+  "editorMode": "vim",
+  "preferredNotifChannel": "auto",
+  "autoCompactEnabled": true,
+  "switchModelsOnFlag": true,
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
+  "enabledPlugins": {
+    "cc-plugin-you-should-know@builtin": false,
+    "cc-plugin-diff@builtin": false,
+    "cc-plugin-telemetry@builtin": false,
+    "skogai-events@skogai": true
+  },
+  "extraKnownMarketplaces": {
+    "skogai": {
+      "source": {
+        "source": "github",
+        "repo": "skogai/cli"
+      },
+      "autoUpdate": true
+    }
+  }
+}
