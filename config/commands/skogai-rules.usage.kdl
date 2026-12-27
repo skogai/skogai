@@ -1,0 +1,16 @@
+cmd "rules" help="The owner's rules for every agent, one file each in config/rules" effect=write subcommand_required=#true {
+    long_help "The owner's rules for every agent, one file each in config/rules\n\n`install` delivers them: Claude Code gets a link per rule, the other agents a marked block in\ntheir global instruction file. rules/agents.json lists the agents; one that isn't on this machine\nis skipped. A rule with `paths` in its frontmatter is only for matching files. Another file with a\nrule's name in Claude Code's rules folder wins over the rule."
+    flag "--json" env="SKOGAI_JSON" help="Structured output"
+    cmd "ls" help="List the rules" effect=read
+    cmd "show" help="Print one rule" effect=read {
+        arg "<name>" help="File name without .md" {
+            complete run="skogai __complete argc --module rules -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "check" help="Check the rules and what each agent has of them (exit 0 with the verdict; --strict exits 3)" effect=read {
+        flag "--strict" help="Exit 3 when something is wrong"
+    }
+    cmd "install" help="Give every agent on this machine the current rules; `skogai update` runs this" effect=write {
+        flag "--dry-run" help="Say what would change"
+    }
+}

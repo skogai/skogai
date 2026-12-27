@@ -9,6 +9,7 @@ Guidance for coding agents (Claude Code, Codex) working in this repository. `CLA
 ## Layout and conventions
 
 - `config/commands/`: the hub's `skogai` commands. A module is one argc script, `skogai-<name>`, with a generated `.usage.kdl` and any data in `<name>/`. Use the `skogai-modules` skill to make or change one (`skogai module new`, `kdl --write`, `check`); list all with `skogai commands`.
+- `config/rules/`: the owner's rules for every agent in every project, one file each. `skogai rules install`, which `skogai update` runs, delivers them; edit them here, never in an agent's own files.
 - `PROJECT.md` is the goal and `.skogai/knowledge/decisions/` the settled choices, one file each; run `skogai decisions ls` before proposing an alternative.
 - Other repo-specific material lives under `.skogai/`, not the repo root:
   - `.skogai/config/`: tool config. `.skogai/config/mise.toml` is the real mise config.

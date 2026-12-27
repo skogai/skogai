@@ -1,0 +1,233 @@
+#!/usr/bin/env bash
+# @describe The owner's rules for every agent, one file each in config/rules
+#
+# `install` delivers them: Claude Code gets a link per rule, the other agents a marked block in
+# their global instruction file. rules/agents.json lists the agents; one that isn't on this machine
+# is skipped. A rule with `paths` in its frontmatter is only for matching files. Another file with a
+# rule's name in Claude Code's rules folder wins over the rule.
+# @meta version 0.1.0
+# @meta binname skogai rules
+# @meta require-tools argc,jq,yq
+# @meta inherit-flag-options
+# @flag --json $SKOGAI_JSON    Structured output
+
+# shellcheck disable=SC2154 # argc_* are assigned by --argc-eval
+set -euo pipefail
+# A rule that fails to parse must stop install, also inside $( ).
+shopt -s inherit_errexit
+
+die() {
+    echo "skogai rules: $2" >&2
+    exit "$1"
+}
+
+# @cmd List the rules
+# @meta effect read
+ls_() {
+    local all
+    all=$(rules)
+    if json; then
+        jq -c '.[]' <<<"$all"
+    else
+        jq -r '.[] | [.name, (if .paths then "paths" else "always" end), .description] | @tsv' <<<"$all" | column -t -s $'\t'
+    fi
+}
+
+# @cmd Print one rule
+# @meta effect read
+# @arg name![`_choice_rule`]    File name without .md
+show() { cat "$(rules_dir)/$argc_name.md"; }
+
+# @cmd Check the rules and what each agent has of them (exit 0 with the verdict; --strict exits 3)
+# @meta effect read
+# @flag --strict    Exit 3 when something is wrong
+check() {
+    local results
+    results=$({
+        rules | jq -c '.[] | {name, ok: (.description != ""), problem: (if .description == "" then "no description and no heading" else null end)}'
+        each_agent status_of
+    } | jq -cs .)
+    if json; then
+        jq -c '.[]' <<<"$results"
+    else
+        jq -r '.[] | if .ok then "ok   \(.name)" else "FAIL \(.name): \(.problem)" end' <<<"$results"
+    fi
+    if [[ -n ${argc_strict:-} ]] && jq -e 'any(.[]; .ok | not)' <<<"$results" >/dev/null; then exit 3; fi
+}
+
+# @cmd Give every agent on this machine the current rules; `skogai update` runs this
+# @meta effect write
+# @flag --dry-run    Say what would change
+install() {
+    # Every rule has to parse before any agent is touched.
+    rules >/dev/null
+    each_agent deliver
+}
+
+_choice_rule() {
+    find "$(rules_dir)" -maxdepth 1 -name '*.md' -printf '%f\n' | sed 's/\.md$//' | sort
+}
+
+# --- the rules ---------------------------------------------------------------
+
+# argc 1.25 does not apply a flag's $SKOGAI_JSON binding, so read the variable here too.
+json() {
+    local v=${argc_json:-${SKOGAI_JSON:-}}
+    [[ -n $v && $v != 0 && $v != false ]]
+}
+
+rules_dir() {
+    local dir=${SKOGAI_CONFIG_DIR:-${SKOGAI:-$HOME/skogai}/config}/rules
+    [[ -d $dir ]] || die 1 "no rules directory at $dir"
+    echo "$dir"
+}
+
+# A rule without its frontmatter and the blank lines around it.
+body() { awk 'NR == 1 && /^---$/ { fm = 1; next } fm { if (/^---$/) fm = 0; next } NF { seen = 1 } seen' "$1"; }
+
+# Every rule as {name, file, description, paths|null}. Without a description the heading is it.
+rules() {
+    local dir name fm heading
+    dir=$(rules_dir)
+    while read -r name; do
+        fm='{}'
+        if [[ $(head -n 1 "$dir/$name.md") == --- ]]; then
+            fm=$(yq --front-matter=extract -o json '.' "$dir/$name.md") || die 1 "$name: the frontmatter does not parse"
+        fi
+        heading=$(body "$dir/$name.md" | sed -n '1s/^#* //p')
+        jq -c --arg name "$name" --arg file "$dir/$name.md" --arg heading "$heading" \
+            '{$name, $file, description: (.description // $heading), paths: (.paths // null)}' <<<"$fm"
+    done < <(_choice_rule) | jq -cs .
+}
+
+# What an agent without a rules folder gets: the text of every rule, and a pointer to those that
+# are only for some files.
+block() {
+    local all rule file text
+    all=$(rules)
+    echo "$START"
+    while read -r rule; do
+        file=$(jq -r .file <<<"$rule")
+        text=$(body "$file")
+        [[ $text == "#"* ]] || printf '## %s\n\n' "$(jq -r .description <<<"$rule")"
+        printf '%s\n\n' "$text"
+    done < <(jq -c '.[] | select(.paths == null)' <<<"$all")
+    if jq -e 'any(.[]; .paths)' <<<"$all" >/dev/null; then
+        printf '## Rules for some files\n\nRead the rule before working on a matching file:\n\n'
+        jq -r '.[] | select(.paths) | "- \(.paths | map("`\(.)`") | join(", ")): `\(.file)`"' <<<"$all"
+        echo
+    fi
+    echo "$END"
+}
+
+# --- the agents --------------------------------------------------------------
+
+# shellcheck disable=SC2016 # the backticks are text
+START='<!-- skogai:rules start · made by `skogai rules install`, edit config/rules in skogai/skogai -->'
+END='<!-- skogai:rules end -->'
+
+# each_agent <function>: call it with the name, kind (links or block) and path of every agent here.
+each_agent() {
+    local name home kind path list
+    list=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/rules/agents.json
+    while IFS=$'\t' read -r name home kind path; do
+        [[ -d $HOME/$home ]] || continue
+        "$1" "$name" "$kind" "$HOME/$path"
+    done < <(jq -r '.[] | [.name, .home, (if .links then "links" else "block" end), (.links // .block)] | @tsv' "$list")
+}
+
+# pending <kind> <path>: one line per thing that differs from the rules, nothing when it is current.
+pending() {
+    local dir name link
+    if [[ $1 == block ]]; then
+        [[ $(current_block "$2") == "$(block)" ]] || echo "the block in $2"
+        return
+    fi
+    dir=$(rules_dir)
+    while read -r name; do
+        link=$2/$name.md
+        [[ $(readlink "$link" 2>/dev/null) == "$dir/$name.md" ]] || own_file "$link" "$dir/$name.md" || echo "$name"
+    done < <(_choice_rule)
+    stale_links "$2" | sed 's/$/ is a link to a removed rule/'
+}
+
+# own_file <path> <rule>: something else with the rule's name, which wins over the rule.
+own_file() { [[ -e $1 ]] && ! cmp -s "$1" "$2"; }
+
+# Links in a folder that point at a rule that is gone.
+stale_links() {
+    local dir
+    dir=$(rules_dir)
+    [[ -d $1 ]] || return 0
+    # -H: the folder itself may be a link.
+    find -H "$1" -maxdepth 1 -xtype l -lname "$dir/*" -printf '%f\n'
+}
+
+current_block() {
+    [[ -f $1 ]] || return 0
+    sed -n '/^<!-- skogai:rules start/,/^<!-- skogai:rules end/p' "$1"
+}
+
+status_of() {
+    pending "$2" "$3" | jq -cRs --arg name "$1" \
+        'split("\n") | map(select(. != "")) | {name: "agent \($name)", ok: (. == []), problem: (if . == [] then null else "not current: \(join(", "))" end)}'
+}
+
+deliver() {
+    local name=$1 kind=$2 path=$3 todo
+    todo=$(pending "$kind" "$path")
+    if [[ -z $todo ]]; then
+        echo "$name: current"
+    elif [[ -n ${argc_dry_run:-} ]]; then
+        echo "$name: would update $(paste -sd , <<<"$todo" | sed 's/,/, /g')"
+    else
+        "write_$kind" "$path"
+        echo "$name: updated"
+    fi
+}
+
+write_links() {
+    local dir name link
+    dir=$(rules_dir)
+    mkdir -p "$1" || die 4 "cannot create $1"
+    while read -r name; do rm -- "$1/$name"; done < <(stale_links "$1")
+    while read -r name; do
+        link=$1/$name.md
+        ! own_file "$link" "$dir/$name.md" || continue
+        ln -sfn "$dir/$name.md" "$link" || die 4 "cannot write $link"
+    done < <(_choice_rule)
+}
+
+# Put the block at the end of the file, or where it was; the rest is not touched.
+write_block() {
+    local file new tmp starts ends
+    file=$(readlink -m "$1")
+    new=$(block)
+    [[ -e $file ]] || : >"$file" || die 4 "cannot write $file"
+    starts=$(grep -c '^<!-- skogai:rules start' "$file" || true)
+    ends=$(grep -c '^<!-- skogai:rules end' "$file" || true)
+    [[ $starts == "$ends" && $starts -le 1 ]] || die 1 "$file has a broken skogai:rules block; remove it and run this again"
+    tmp=$(mktemp "$file.XXXXXX") || die 4 "cannot write next to $file"
+    chmod --reference="$file" "$tmp"
+    if ((starts)); then
+        NEW=$new awk '
+            /^<!-- skogai:rules start/ { print ENVIRON["NEW"]; skip = 1 }
+            !skip
+            /^<!-- skogai:rules end/ { skip = 0 }' "$file" >"$tmp"
+    else
+        {
+            cat "$file"
+            [[ ! -s $file ]] || echo
+            printf '%s\n' "$new"
+        } >"$tmp"
+    fi
+    mv "$tmp" "$file" || die 4 "cannot write $file"
+}
+
+command -v argc >/dev/null || die 1 "argc not found on PATH (mise use -g argc)"
+# argc exits 1 when it rejects a command line; skogai's contract says 2.
+argc_code=$(argc --argc-eval "$0" "$@") || exit
+[[ $argc_code != "command cat >&2"*$'\nexit 1' ]] || argc_code=${argc_code%1}2
+# Without a command argc prints the help and exits 0; that is a usage error too.
+[ $# -gt 0 ] || argc_code="{ ${argc_code%exit 0}} >&2; exit 2"
+eval "$argc_code"
