@@ -73,6 +73,11 @@ cat >"$tmp/bin/systemctl" <<'S'
 #!/usr/bin/env bash
 [[ $2 != is-enabled || -n ${TIMER_ON:-} ]]
 S
+cat >"$tmp/bin/steer" <<'S'
+#!/usr/bin/env bash
+echo "steer $*" >>"$LOG"
+exit 1
+S
 chmod +x "$tmp/bin/"*
 # install_check <what> <TIMER_ON value> <0 when hc must start "gone", else 1>
 install_check() {
@@ -87,4 +92,17 @@ install_check() {
 }
 install_check "install without the timer starts no agents" "" 1
 install_check "install with the timer starts them, and a stuck pane does not fail it" 1 0
+# Steer's own installer runs too (its failure is only a warning), but not for another Herdr App home
+steer_check() {
+  local ran=0
+  : >"$LOG"
+  HERDR_APP_HOME=$2 "$cmd" install >/dev/null 2>&1 || ran=failed
+  [[ $ran == failed ]] || ! grep -qxF 'steer init --herdr-mods' "$LOG" || ran=1
+  if [[ $ran == "$3" ]]; then echo "ok   $1"; else
+    echo "FAIL $1: $ran, got: $(tr '\n' ';' <"$LOG")"
+    fail=1
+  fi
+}
+steer_check "install runs Steer's installer" "" 1
+steer_check "install leaves Steer out of another home" "$tmp/home" 0
 exit "$fail"
