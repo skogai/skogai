@@ -24,7 +24,7 @@
 	branch = main
 [submodule ".skogai/src/config"]
 	path = .skogai/src/config
-	url = https://github.com/skogai/config.git
+	url = https://github.com/skogai2/config.git
 	branch = master
 [submodule ".skogai/src/claude-home"]
 	path = .skogai/src/claude-home
