@@ -33,3 +33,6 @@
 	path = .skogai/src/herdr
 	url = https://github.com/skogai/herdr.git
 	branch = main
+[submodule ".skogai/src/skogfleet"]
+	path = .skogai/src/skogfleet
+	url = https://github.com/skogai2/skogfleet.git
