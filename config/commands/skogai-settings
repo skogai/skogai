@@ -3,8 +3,9 @@
 #
 # settings/files.json lists the files. config/settings/<name>/ has what goes in each, in the
 # agent's own format: base.json for every machine, and <tool>.json for machines that have the tool,
-# by the test in config/settings/tools.json. `install` merges them and leaves everything they do
-# not name alone. A value you changed on this machine stays yours: `check` lists it,
+# by the test in config/settings/tools.json: 0 is here, 1 is not, and anything else, such as podman
+# in a sandbox, is unknown and leaves what the tool already has. `install` merges them and leaves
+# everything they do not name alone. A value you changed on this machine stays yours: `check` lists it,
 # `install --force` takes the hub's.
 # @meta version 0.2.0
 # @meta binname skogai settings
@@ -99,20 +100,22 @@ state_of() { echo "${SKOGAI_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/sko
 
 # --- the merge ---------------------------------------------------------------
 
-# wanted <name>: {settings, hooks, absent}, see settings/wanted.jq
+# wanted <name>: {settings, hooks, absent, unknown}, see settings/wanted.jq
 wanted() {
-    local dir file tool test here
+    local dir file tool test here code
     dir=$(settings_dir)
     for file in "$dir/$1"/*.json; do
         [[ -e $file ]] || die 1 "nothing for $1 in $dir/$1"
         tool=$(basename "$file" .json)
-        here=true
+        here=yes
         if [[ $tool != base ]]; then
             test=$(jq -r --arg tool "$tool" '.[$tool] // ""' "$dir/tools.json") || die 1 "$dir/tools.json does not parse"
             [[ -n $test ]] || die 1 "no test for $tool in $dir/tools.json"
-            bash -c "$test" >/dev/null 2>&1 </dev/null || here=false
+            code=0
+            bash -c "$test" >/dev/null 2>&1 </dev/null || code=$?
+            case $code in 0) ;; 1) here=no ;; *) here=unknown ;; esac
         fi
-        jq -c --arg tool "$tool" --argjson here "$here" '{$tool, $here, settings: .}' "$file" || die 1 "$file does not parse"
+        jq -c --arg tool "$tool" --arg here "$here" '{$tool, $here, settings: .}' "$file" || die 1 "$file does not parse"
     done | jq -s --arg home "$HOME" -f "$(data_dir)/wanted.jq"
 }
 

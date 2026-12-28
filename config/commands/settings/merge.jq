@@ -17,15 +17,23 @@ def drop_hook($gone):
 def add_hook($h): .hooks[$h.event] += [(if $h.matcher then {matcher: $h.matcher} else {} end) + {hooks: [$h.hook]}];
 def name: "hook \(.tool) \(.event)\(if .matcher then " (\(.matcher))" else "" end)";
 
-. as $wanted
-| ($live | flat_hooks) as $has
-| ($wanted.hooks | map(id)) as $ids
+($live | flat_hooks) as $has
+| ($before.settings // {}) as $was
 | ($before.hooks // []) as $had
+
+# A tool whose test could not run: keep what it already has here, add nothing.
+| .unknown as $unknown
+| .settings = reduce ($unknown.settings | leaves[]) as $u (.settings;
+    if at($u.path) == null and (($live | at($u.path)) != null or ($was | at($u.path)) != null) then setpath($u.path; $u.value) else . end)
+| .hooks += [$unknown.hooks[] | select(id as $id | any($has[], ($had[] | id); . == $id))]
+
+| . as $wanted
+| ($wanted.hooks | map(id)) as $ids
 
 # Values the hub names.
 | reduce ($wanted.settings | leaves[]) as $new ({settings: $live, changes: []};
     (.settings | at($new.path)) as $now
-    | ($before.settings // {} | at($new.path)) as $old
+    | ($was | at($new.path)) as $old
     | {what: ($new.path | join(".")), value: $now, base: $new.value} as $change
     | if $now == $new.value then .
       elif $now == $old or $force != "" then
@@ -33,7 +41,7 @@ def name: "hook \(.tool) \(.event)\(if .matcher then " (\(.matcher))" else "" en
       else .changes += [{action: "yours"} + $change] end)
 
 # Values the hub no longer names, and that are still what it said.
-| reduce ($before.settings // {} | leaves[]) as $old (.;
+| reduce ($was | leaves[]) as $old (.;
     if ($wanted.settings | at($old.path)) == null and (.settings | at($old.path)) == $old.value then
         .settings |= (delpaths([$old.path]) | prune($old.path[:-1]))
         | .changes += [{action: "remove", what: ($old.path | join(".")), value: $old.value, base: null}]

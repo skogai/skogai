@@ -112,7 +112,20 @@ is "a tool that is here adds its values" "$(jq -c '[.mcpServers | keys, .here.co
 rm "$work/home/here"
 c install cursor >/dev/null
 is "and a tool that is gone takes them along" "$(jq -c '.mcpServers | keys' "$cursor")" '["own"]'
+
+# A test that cannot run, such as podman in a sandbox, is not a tool that is gone.
+probe() { jq --arg test "$1" '.here = $test' "$base/../tools.json" >"$work/b" && cp "$work/b" "$base/../tools.json"; }
 mkdir -p "$work/home/.claude"
+probe true
+c install >/dev/null
+cp "$settings" "$work/probed.json"
+probe "exit 125"
+is "a test that cannot run removes nothing" "$(c install --json | actions),$(cmp "$settings" "$work/probed.json" && echo same),$(jq -c '.mcpServers | keys' "$cursor")" ',same,["here","own"]'
+probe false
+is "and the tool can still be found gone later" "$(c install --json | jq -r .action | sort | uniq -c | xargs)" "3 remove"
+probe "exit 125"
+is "nor does it add anything" "$(c install --json | actions)" ""
+rm -r "$work/home/.claude" && mkdir "$work/home/.claude"
 printf '{ broken' >"$cursor"
 c install >/dev/null 2>&1
 is "one broken file stops the others from being written" "$?,$(ls "$work/home/.claude")" "1,"
