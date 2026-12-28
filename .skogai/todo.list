@@ -1,38 +1,59 @@
-- [x] forgejo client setup: `fj` login for git.skogai.se + SSH key loaded for the `upstream` remote (server runs since 2026-11-28). Done 2026-12-25: `skogai fj`
-- [ ] skogai CLI: skills and rules for every agent, in place of skillshare (removed 2026-12-27). The 13 rules are in github.com/skogai/skillshare, extras/rules/; argc-conventions and runner-conventions are outdated
-- [ ] mise; revisit decisions (skogai2/config): #4 done (both machines on main), close it, #7 confirm track + fnox, #12 leaked tokens (later), #13 leftovers; #5 decided, close it
-- [~] mise; bootstrap: testbox ran 2026-12-25 (dotfiles, pacman, 84/85 tools ok). Left: gh before repos, age key step, AUR helper, qmd trust block, user services (~/.config/skogai/mise/testbox.md)
-- [ ] mise; prune dotfiles: only `~/.profile` left (~/.config/skogai/mise/dotfiles-prune.md)
-- [ ] skogai CLI: manage `~/.claude/settings.json` from one shared base plus per-machine hooks (laptop lacks graft-hooks.cjs, hc-osc7577, agent-hub)
-- [ ] skogai CLI: `skogai herdr` / `skogai update` install and update herdr-app the same way on every machine
-- [ ] laptop: `completions: herdr failed` during `skogai update` (mise install hook; harmless so far)
-- [x] skogai CLI: look over how to create argc-modules; for example decisions needs the basics
-- [x] repo,git; make the first commit of /skogai under the author's own identity and push it to skogai/dash-skogai
-- [x] git,permissions; add `safe.directory = /skogai` to the /etc/gitconfig source so every group member can use the repo
-- [ ] permissions,bootstrap; declare the skogai group, setgid bits, default ACLs and core.sharedRepository so a fresh machine gets /skogai as the decision describes
-- [x] permissions; add a check that finds paths under /skogai that lost group write or group skogai, and say how to repair them
-- [x] mise,layers; move tmp/mise out of tmp: decide where the machine layer's source lives and how it reaches /etc/mise
-- [x] mise,tools; pin every `latest` in config/mise.toml to an exact version
-- [ ] mise,bootstrap; make `mise bootstrap` the one command that builds a home from an empty directory with only ~/.ssh/authorized_keys in it
-- [ ] users,bootstrap; declare every user (people and agents) in one place with group, shell and login, including the nologin agents
-- [ ] identity,git; give every home its own ~/.config/git/config with name and address, since /etc/gitconfig has useConfigOnly
-- [ ] identity; decide the naming rule for agents (name, address, home name) so a new agent's identity follows from its name
-- [ ] fnox,secrets; generate an age key on every home, on that home, never copied, at the path fnox expects
-- [x] fnox,secrets; replace scripts/credentials/generate-user-age-key.sh with declared configuration, and agree on one key path
-- [ ] fnox,secrets; collect each home's public key in one recipient list that shared secrets are encrypted to
-- [ ] fnox,secrets; remove plain-text secret values from /etc/skogai, encrypted values only
-- [ ] fnox,etc; decide between /etc/skogai/config.toml and /etc/skogai/fnox.toml, which are near-copies, and keep one
-- [ ] dotfiles,claude-code; track ~/.claude/settings.json with `mise dot track --encrypt` and deploy it to every claude-code home
-- [ ] dotfiles,claude-code; decide which instructions, memory dir, plugins and output style every claude-code home gets, and declare them
+---
+type: todo
+---
+- [x] $mise.bootstrap:$cli.update; add a check that finds paths under /skogai that lost group write or group skogai, and say how to repair them
+- [x] $mise:$skogai.dash; move tmp/mise out of tmp: decide where the machine layer's source lives and how it reaches /etc/mise
+- [x] $mise.tools; pin every `latest` in config/mise.toml to an exact version
+- [x] $cli: look over how to create argc-modules; for example decisions needs the basics
+- [x] $skogai.dash; make the first commit of /skogai under the author's own identity and push it to skogai/dash-skogai
+- [x] cleanup,scripts; empty scripts/ as its contents become mise configuration
+- [x] forgejo client setup: `fj` login for git.skogai.se + SSH key loaded for the `upstream` remote
+- [~] $cli.rules; skills and rules for every agent, in place of skillshare
+  - [x] 1. skillshare removed 2026-12-27.
+  - [ ] 2. the 13 rules are in [@gh:skogai/skillshare:./extras/rules]
+  - [ ] 3. update argc-conventions and runner-conventions
+- [ ] $cli.$decisions; revisit decisions in $skogai2/config tasks
+- [ ] $skogai2/config; migrate over to $skogai/config
+- [~] $mise.bootstrap: testbox ran 2026-12-25 (dotfiles, pacman, 84/85 tools ok). Left: gh before repos, age key step, AUR helper, qmd trust block, user services (~/.config/skogai/mise/testbox.md)
+- [ ] $mise.dot; prune, only `~/.profile` left (~/.config/skogai/mise/dotfiles-prune.md)
+- [ ] $cli.update:$mise.bootstrap:$claude.home: manage `~/.claude/settings.json` from one shared base plus per-machine hooks (laptop lacks graft-hooks.cjs, hc-osc7577, agent-hub)
+- [ ] $cli.update;$herdr: install and update herdr-app the same way on every machine
+- [ ] $skogai.dash:$cli.update:$laptop: `completions: herdr failed` during `skogai update` (mise install hook; harmless so far)
+- [~] $skogai.dash:$skogai.git:permissions; add `safe.directory = /skogai` to the /etc/gitconfig source so every group member can use the repo
+- [ ] $mise.bootstrap; declare the skogai group, setgid bits, default ACLs and core.sharedRepository so a fresh machine gets /skogai as the decision describes
+- [ ] $mise.bootstrap:$skogai.dash; make `mise bootstrap` the one command that builds a home from an empty directory with only ~/.ssh/authorized_keys in it
+- [ ] $mise.users:$mise.bootstrap; declare every user (people and agents) in one place with group, shell and login, including the nologin agents
+- [ ] $mise.bootstrap:$cli.git; give every home its own ~/.config/git/config with name and address, since /etc/gitconfig has useConfigOnly
+- [ ] [@todo#agent#identity#home:"decide the naming rule for agents (name, address, home name) so a new agent's identity follows from its name"]
+- [ ] $fnox.$secrets; generate an age key on every home, on that home, never copied, at the path fnox expects
+- [~] $fnox.$secrets; replace scripts/credentials/generate-user-age-key.sh with declared configuration
+  - [ ] $vote#permissions#secrets:$mise.bootstrap:$fnox; "agree on one key paths, ownership etc"
+- [ ] $fnox.$secrets; collect each home's public key in one recipient list that shared secrets are encrypted to
+- [ ] $fnox.$secrets; remove plain-text secret values from /etc/skogai, encrypted values only
+- [ ] $fnox; decide between /etc/skogai/config.toml and /etc/skogai/fnox.toml, which are near-copies, and keep one
+- [ ] $vote#home#secrets#dash:$mise.dot:$mise.bootstrap:$mise.env:$skogai.home:$fnox; manage all agent settings/secrets
+  - [ ] 1. ownership model with $skogai.dash using [$mise#scope.<user/environment>.{bootstrap,env,dot}]
+    - [ ] 1. $skogai.dash owns global base settings and "deploys/sets up" $mise#system.<agent>.bootstrap for every agent
+        - [ ] how would $mise#system.dot work in this setup?
+    - [ ] 2. $mise#global.<agent> is the next level of customization for home folders/machines/environments with their own additions to envs,bootstrap and dotfiles
+  - [ ] 2. always use --encrypt on every settings file by default? [$example#fnox#mise.dot.track:"always setup files like {~/.claude/settings.json,/skogai/config/claude/settings.json,/etc/claude/settings.json,./.claude/settings.json} with `mise dot track --encrypt"]?
 - [ ] dotfiles,codex; the same for codex homes, from the same sources where the content is the same
 - [ ] dotfiles,sync; choose the origin repository for dotfile history and how each machine syncs with it
 - [ ] hc,reachability; let hc install itself on a new home and check that it answers with nobody logged in
 - [x] hc,templates; declare the hc templates (investigator, implementer, reviewer) in one place for every home
-- [ ] memory; decide where an agent's memory lives and how one store stays true across many homes
+- [ ] memory; decide where an agent's memory lives and how one store stays true across many homes ($gptme.util.memory)
 - [ ] tasks; decide whether todo.list stays a list or becomes gptodo tasks/, and use one format everywhere
 - [ ] claude,home; build the claude home from here end to end as the first agent and note everything that had to be done by hand
 - [x] claude,home; carry the kept parts of skogai2/claude-home into the new home: shared knowledge here, the rest in /claude
 - [ ] agents,template; turn what the claude home needed into a recipe that makes the next agent home from a name
 - [ ] docs; keep README.md true: each change to the layout or the layers updates it in the same commit
-- [x] cleanup,scripts; empty scripts/ as its contents become mise configuration
 - [ ] lazygit; why is the theme unreadable all of a sudden?
+- [ ] $gptme
+  - [ ] $gptme; set up dots home folder from scratch
+  - [ ] $gptme; gptme.skogai.se
+  - [ ] $gptme; essentially go over all the plugins, packages and potential use cases which can be brought over
+  - [ ] $gptme; dash-skogai -> agent homes
+- [ ] $cli.$todo; create a todo command
+- [ ] $notation; i still go back to skogai $notation as a habit and the todo setup is a great way to slowly bring it back i believe
+- [ ] $cli.$parse; look up the state of skogparse in general and see if it can be brought back to life
+    - [ ] $cli.$parse; look over if the prefix `- [ ]` can house skogai notation itself without everything breaking?;[$example:\"- [[@skogix] create a vote for how to decide which instructions, memory dir, plugins and output style every users home gets, and declare them\"]"]
