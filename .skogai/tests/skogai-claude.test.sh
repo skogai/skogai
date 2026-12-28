@@ -82,7 +82,7 @@ rm "$work/home/here"
 c install >/dev/null
 is "a tool that is gone loses its hooks" "$(jq -c .hooks "$settings")" '{"Stop":[{"hooks":[{"type":"command","command":"own"}]}]}'
 
-is "SKOGAI_JSON prints JSON" "$(HOME=$work/home SKOGAI_CONFIG_DIR=$base/.. SKOGAI_STATE_DIR=$work/state SKOGAI_JSON=1 PATH=$work/bin:$PATH "$cmd" check | wc -l)" 0
+is "SKOGAI_JSON prints JSON" "$(env -u CLAUDE_CONFIG_DIR HOME="$work/home" SKOGAI_CONFIG_DIR="$base/.." SKOGAI_STATE_DIR="$work/state" SKOGAI_JSON=1 PATH="$work/bin:$PATH" "$cmd" check | wc -l)" 0
 printf '{ broken' >"$settings"
 c install >/dev/null 2>&1
 is "broken settings are refused and left alone" "$?,$(cat "$settings")" "1,{ broken"
