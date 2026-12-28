@@ -1,10 +1,10 @@
 ---
 type: decision
-status: accepted
+status: superseded
 date: 2026-12-27
 deciders: [skogix]
 supersedes: []
-superseded_by: []
+superseded_by: [agent-settings-come-from-the-hub]
 concerns: []
 ---
 

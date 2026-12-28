@@ -1,0 +1,71 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/podman",
+            "args": [
+              "exec",
+              "-i",
+              "agent-hub",
+              "node",
+              "--no-warnings",
+              "cli.mjs",
+              "hook-check",
+              "--client=claude",
+              "--event=PreToolUse"
+            ],
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/podman",
+            "args": [
+              "exec",
+              "-i",
+              "agent-hub",
+              "node",
+              "--no-warnings",
+              "cli.mjs",
+              "hook-check",
+              "--client=claude",
+              "--event=Stop"
+            ],
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/podman",
+            "args": [
+              "exec",
+              "-i",
+              "agent-hub",
+              "node",
+              "--no-warnings",
+              "cli.mjs",
+              "hook-check",
+              "--client=claude",
+              "--event=UserPromptSubmit"
+            ],
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

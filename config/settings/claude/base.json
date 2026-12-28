@@ -68,9 +68,5 @@
       },
       "autoUpdate": true
     }
-  },
-  "statusLine": {
-    "type": "command",
-    "command": "test -x \"$HOME/.local/bin/steer\" && \"$HOME/.local/bin/steer\" quota --claude-statusline-stdin --write >/dev/null 2>&1 || true"
   }
 }

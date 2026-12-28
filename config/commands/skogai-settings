@@ -1,0 +1,188 @@
+#!/usr/bin/env bash
+# @describe The JSON settings of every agent, merged from the hub's config/settings
+#
+# settings/files.json lists the files. config/settings/<name>/ has what goes in each, in the
+# agent's own format: base.json for every machine, and <tool>.json for machines that have the tool,
+# by the test in config/settings/tools.json. `install` merges them and leaves everything they do
+# not name alone. A value you changed on this machine stays yours: `check` lists it,
+# `install --force` takes the hub's.
+# @meta version 0.2.0
+# @meta binname skogai settings
+# @meta require-tools argc,jq
+# @meta inherit-flag-options
+# @flag --json $SKOGAI_JSON    Structured output
+
+# shellcheck disable=SC2154 # argc_* are assigned by --argc-eval
+set -euo pipefail
+shopt -s inherit_errexit
+
+die() {
+    echo "skogai settings: $2" >&2
+    exit "$1"
+}
+
+# @cmd List the settings files and whether their agent is on this machine
+# @meta effect read
+ls_() {
+    local names name here
+    names=$(_choice_name)
+    while read -r name; do
+        here=false
+        [[ ! -d $(home_of "$name") ]] || here=true
+        jq -nc --arg name "$name" --arg file "$(file_of "$name")" --argjson here "$here" '{$name, $here, $file}'
+    done <<<"$names" | if json; then cat; else jq -r '[.name, (if .here then "here" else "absent" end), .file] | @tsv' | column -t -s $'\t'; fi
+}
+
+# @cmd Print what the hub wants in a file on this machine
+# @meta effect read
+# @arg name![`_choice_name`]    Name in `skogai settings ls`
+show() { wanted "$argc_name"; }
+
+# @cmd Compare the files with the hub (exit 0 with the verdict; --strict exits 3)
+# @meta effect read
+# @arg name[`_choice_name`]    Only this file
+# @flag --strict    Exit 3 when `install` has something to do
+check() {
+    local plans
+    plans=$(plan_all)
+    report "$plans"
+    if [[ -n ${argc_strict:-} ]] && pending "$plans"; then exit 3; fi
+}
+
+# @cmd Merge the hub's settings into the files; `skogai update` runs this
+# @meta effect write
+# @arg name[`_choice_name`]    Only this file
+# @flag --dry-run    Say what would change
+# @flag --force      Take the hub's value where this machine has its own
+install() {
+    local plans plan
+    # Every file has to parse before any is written.
+    plans=$(plan_all)
+    report "$plans"
+    [[ -z ${argc_dry_run:-} ]] || return 0
+    while read -r plan; do
+        [[ -z $plan ]] || write "$plan"
+    done <<<"$plans"
+}
+
+_choice_name() { jq -r '.[].name' "$(data_dir)/files.json"; }
+
+# --- where things are --------------------------------------------------------
+
+# argc 1.25 does not apply a flag's $SKOGAI_JSON binding, so read the variable here too.
+json() {
+    local v=${argc_json:-${SKOGAI_JSON:-}}
+    [[ -n $v && $v != 0 && $v != false ]]
+}
+
+data_dir() { echo "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/settings"; }
+
+settings_dir() {
+    local dir=${SKOGAI_CONFIG_DIR:-${SKOGAI:-$HOME/skogai}/config}/settings
+    [[ -d $dir ]] || die 1 "no settings at $dir"
+    echo "$dir"
+}
+
+# field <name> <key>: a value from files.json
+field() { jq -r --arg name "$1" --arg key "$2" '.[] | select(.name == $name) | .[$key] // ""' "$(data_dir)/files.json"; }
+
+# The agent's directory; its own environment variable for it comes first.
+home_of() {
+    local env
+    env=$(field "$1" home_env)
+    if [[ -n $env && -n ${!env:-} ]]; then echo "${!env}"; else echo "$HOME/$(field "$1" home)"; fi
+}
+
+# Where a link points, so that writing does not replace the link.
+file_of() { readlink -m "$(home_of "$1")/$(field "$1" file)"; }
+state_of() { echo "${SKOGAI_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/skogai}/$1-settings.json"; }
+
+# --- the merge ---------------------------------------------------------------
+
+# wanted <name>: {settings, hooks, absent}, see settings/wanted.jq
+wanted() {
+    local dir file tool test here
+    dir=$(settings_dir)
+    for file in "$dir/$1"/*.json; do
+        [[ -e $file ]] || die 1 "nothing for $1 in $dir/$1"
+        tool=$(basename "$file" .json)
+        here=true
+        if [[ $tool != base ]]; then
+            test=$(jq -r --arg tool "$tool" '.[$tool] // ""' "$dir/tools.json") || die 1 "$dir/tools.json does not parse"
+            [[ -n $test ]] || die 1 "no test for $tool in $dir/tools.json"
+            bash -c "$test" >/dev/null 2>&1 </dev/null || here=false
+        fi
+        jq -c --arg tool "$tool" --argjson here "$here" '{$tool, $here, settings: .}' "$file" || die 1 "$file does not parse"
+    done | jq -s --arg home "$HOME" -f "$(data_dir)/wanted.jq"
+}
+
+# One line per file whose agent is here: {name, settings, wanted, changes}, see settings/merge.jq
+plan_all() {
+    local names name home
+    names=${argc_name:-$(_choice_name)}
+    while read -r name; do
+        home=$(home_of "$name")
+        if [[ -d $home ]]; then
+            plan "$name"
+        elif [[ -n ${argc_name:-} ]]; then
+            echo "skogai settings: no $name here, $home is missing" >&2
+        fi
+    done <<<"$names"
+}
+
+plan() {
+    local file state live='{}' before='{}' want
+    file=$(file_of "$1")
+    state=$(state_of "$1")
+    if [[ -s $file ]]; then
+        live=$(jq -c . "$file") || die 1 "$file does not parse; nothing changed"
+        # Without settings there is nothing of yours in them, whatever was there before.
+        if [[ -s $state ]]; then before=$(jq -c . "$state") || die 1 "$state does not parse; remove it to start over"; fi
+    fi
+    want=$(wanted "$1")
+    jq -c --arg name "$1" --argjson live "$live" --argjson before "$before" --arg force "${argc_force:-}" \
+        -f "$(data_dir)/merge.jq" <<<"$want"
+}
+
+# write <plan>
+write() {
+    local name file state tmp
+    name=$(jq -r .name <<<"$1")
+    file=$(file_of "$name")
+    state=$(state_of "$name")
+    mkdir -p "$(dirname "$state")" || die 4 "cannot create $(dirname "$state")"
+    if pending "$1"; then
+        tmp=$(mktemp "$file.XXXXXX") || die 4 "cannot write next to $file"
+        if [[ -e $file ]]; then
+            cp -p "$file" "$state.before" || die 4 "cannot save the old settings to $state.before"
+            chmod --reference="$file" "$tmp"
+        fi
+        jq .settings <<<"$1" >"$tmp"
+        mv "$tmp" "$file" || die 4 "cannot write $file"
+    fi
+    # What the hub said this time, so the next run can tell its values from yours.
+    jq .wanted <<<"$1" >"$state.new" || die 4 "cannot write $state"
+    mv "$state.new" "$state" || die 4 "cannot write $state"
+}
+
+# pending <plans>: is there anything for install to do?
+pending() { jq -es 'any(.[].changes[]; .action != "yours")' <<<"$1" >/dev/null; }
+
+report() {
+    if json; then
+        jq -c '{name} + .changes[]' <<<"$1"
+    else
+        jq -r '.name as $name | if .changes == [] then "\($name): current" else .changes[]
+            | if .action == "yours" then "\($name): yours  \(.what): \(.value | tojson) here, \(.base | tojson) in the hub"
+              elif .action == "remove" then "\($name): remove \(.what)"
+              else "\($name): set    \(.what): \(.base | tojson)" end end' <<<"$1"
+    fi
+}
+
+command -v argc >/dev/null || die 1 "argc not found on PATH (mise use -g argc)"
+# argc exits 1 when it rejects a command line; skogai's contract says 2.
+argc_code=$(argc --argc-eval "$0" "$@") || exit
+[[ $argc_code != "command cat >&2"*$'\nexit 1' ]] || argc_code=${argc_code%1}2
+# Without a command argc prints the help and exits 0; that is a usage error too.
+[ $# -gt 0 ] || argc_code="{ ${argc_code%exit 0}} >&2; exit 2"
+eval "$argc_code"

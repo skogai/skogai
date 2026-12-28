@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.local/bin/hc-osc7577 --hook claude",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

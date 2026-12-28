@@ -1,0 +1,5 @@
+[
+  { "name": "claude", "home": ".claude", "home_env": "CLAUDE_CONFIG_DIR", "file": "settings.json" },
+  { "name": "opencode", "home": ".config/opencode", "file": "opencode.json" },
+  { "name": "cursor", "home": ".cursor", "file": "mcp.json" }
+]
