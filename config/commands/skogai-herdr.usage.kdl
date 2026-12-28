@@ -7,8 +7,8 @@ cmd "herdr" help="Named agent terminals in Herdr, and the Herdr App mod package 
         }
     }
     cmd "panes" help="Show whether each named agent terminal is up; exit 1 if one is not" effect=read
-    cmd "install" help="Install the herdr mod package into the Herdr App home, and start missing agents" effect=write {
-        long_help "Install the herdr mod package into the Herdr App home, and start missing agents\n\nThe home is $HERDR_APP_HOME, ~/.config/herdr-app by default. `skogai update` runs this. The named\nagents are started only where skogai-herdr-up.timer is enabled, so other machines get none; one\nthat will not start is a warning, not a failed install."
+    cmd "install" help="Install the herdr mod package and Steer's mods into the Herdr App home, and start missing agents" effect=write {
+        long_help "Install the herdr mod package and Steer's mods into the Herdr App home, and start missing agents\n\nThe home is $HERDR_APP_HOME, ~/.config/herdr-app by default. `skogai update` runs this. Steer's\npart is skipped without a `steer` command, and for another home, which Steer cannot use. The named\nagents are started only where skogai-herdr-up.timer is enabled, so other machines get none; one\nthat will not start is a warning, not a failed install."
     }
     cmd "check" help="Check the herdr prefix mod with herdr-app" effect=read
 }

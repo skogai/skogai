@@ -2,7 +2,7 @@
 # @describe Named agent terminals in Herdr, and the Herdr App mod package from the .skogai/src/herdr submodule
 #
 # herdr/panes.json lists the terminals; herdr/README.md says why their names matter.
-# @meta version 0.4.0
+# @meta version 0.5.0
 # @meta binname skogai herdr
 # @meta require-tools argc,jq
 # @env SKOGAI_HERDR_PANES    Another panes.json; task files are read beside it
@@ -92,9 +92,10 @@ panes() {
     exit "$rc"
 }
 
-# @cmd Install the herdr mod package into the Herdr App home, and start missing agents
+# @cmd Install the herdr mod package and Steer's mods into the Herdr App home, and start missing agents
 #
-# The home is $HERDR_APP_HOME, ~/.config/herdr-app by default. `skogai update` runs this. The named
+# The home is $HERDR_APP_HOME, ~/.config/herdr-app by default. `skogai update` runs this. Steer's
+# part is skipped without a `steer` command, and for another home, which Steer cannot use. The named
 # agents are started only where skogai-herdr-up.timer is enabled, so other machines get none; one
 # that will not start is a warning, not a failed install.
 # @meta effect write
@@ -103,6 +104,10 @@ install() {
     local src
     src=$(submodule)
     mise -C "$src" run install
+    if [[ ${HERDR_APP_HOME:-$HOME/.config/herdr-app} == "$HOME/.config/herdr-app" ]] && command -v steer >/dev/null; then
+        # Steer owns these files and refuses to replace ones it did not write. No stdin: init may ask questions.
+        steer init --herdr-mods </dev/null >/dev/null || echo "skogai herdr: Steer's Herdr mods were not installed, see above" >&2
+    fi
     if systemctl --user is-enabled --quiet "$TIMER" 2>/dev/null; then
         # The unit files are links into this repo, so a pull may have changed them.
         systemctl --user daemon-reload || echo "skogai herdr: could not reload the user units" >&2

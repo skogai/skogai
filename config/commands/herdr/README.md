@@ -6,11 +6,18 @@ Named agent terminals in Herdr, and the Herdr App mod package from the `.skogai/
 |---|---|
 | `skogai herdr up [NAME...]` | start the agents in `panes.json` that are missing, and show each as a named tab |
 | `skogai herdr panes` | is each named agent up; exits 1 if not |
-| `skogai herdr install` | run the submodule's `mise run install` into `$HERDR_APP_HOME` (default `~/.config/herdr-app`), then `up` where the timer below is enabled; `skogai update` runs this |
+| `skogai herdr install` | run the submodule's `mise run install` into `$HERDR_APP_HOME` (default `~/.config/herdr-app`), then `steer init --herdr-mods` where Steer is installed, then `up` where the timer below is enabled; `skogai update` runs this |
 | `skogai herdr check` | run the submodule's `mise run check` (`herdr-app check` on the prefix mod) |
 
-The installer is idempotent and refuses to overwrite different files or
-conflicting keys. Try it elsewhere with `HERDR_APP_HOME="$(mktemp -d)" skogai herdr install`.
+The installer is idempotent. It upgrades files from its own older versions and
+refuses to overwrite edited files or conflicting keys. Try it elsewhere with `HERDR_APP_HOME="$(mktemp -d)" skogai herdr install`.
+
+## Steer in the window
+
+Steer's repo owns its mods, themes and `steer` layout, so nothing here copies
+them; `install` only runs Steer's own installer. The submodule adds the way in:
+`ctrl-space` then `s` (deck), `d` (Quick Dump) or `S` (the Steer layout and
+back), and the keys of the `steer` layout. The entries are hidden without Steer.
 
 ## Named panes
 
