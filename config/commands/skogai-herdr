@@ -2,7 +2,7 @@
 # @describe Named agent terminals in Herdr, and the Herdr App mod package from the .skogai/src/herdr submodule
 #
 # herdr/panes.json lists the terminals; herdr/README.md says why their names matter.
-# @meta version 0.3.0
+# @meta version 0.4.0
 # @meta binname skogai herdr
 # @meta require-tools argc,jq
 # @env SKOGAI_HERDR_PANES    Another panes.json; task files are read beside it
@@ -18,18 +18,16 @@ die() {
 # @cmd Start the named agent terminals that are missing, and show each as a tab in the Herdr window
 #
 # Safe to run again: a live agent is left alone. A pane whose agent is gone and that sits at a bare
-# shell (what `hc --keep` leaves after a reboot) gets its command typed in again. Exit: 0 all up,
-# 1 one or more failed, 2 usage.
+# shell (what `hc --keep` leaves after a reboot) gets its command typed in again. A space that is
+# not in the open window is made. Exit: 0 all up, 1 one or more failed, 2 usage.
 # @meta effect write
 # @meta require-tools hc
 # @arg names*[`_choice_pane`]    Panes to start (default: every pane in panes.json)
 up() {
-    local conf names n space sid rc p cwd cmd task got addr fg line args l
+    local conf names n sid rc p cwd cmd task got addr fg line args l
     conf=$(conf)
     names=("${argc_names[@]}")
     ((${#names[@]})) || mapfile -t names < <(_choice_pane)
-    space=$(jq -r .space "$conf")
-    sid=$(window | jq -r --arg s "$space" 'first(.spaces[] | select(.name == $s and .machine == null) | .id) // empty' || true)
 
     rc=0
     for n in "${names[@]}"; do
@@ -37,6 +35,7 @@ up() {
         cwd=$(jq -r .cwd <<<"$p")
         cwd=${cwd/#\~/$HOME}
         mapfile -t cmd < <(jq -r '.argv[]' <<<"$p")
+        cmd=("${cmd[@]/#\~\//$HOME/}")
         task=$(jq -r '.task // empty' <<<"$p")
         [[ -z $task ]] || cmd+=("$(<"$(dirname "$conf")/$task")")
 
@@ -66,6 +65,7 @@ up() {
             addr=$(jq -r .address <<<"$got")
             echo "$n: started ($addr)"
         fi
+        sid=$(ensure_space "$(jq -r --argjson p "$p" '$p.space // .space' "$conf")" "$cwd")
         show_tab "$n" "$addr"
     done
     exit "$rc"
@@ -145,11 +145,33 @@ tab_of() {
     window | jq -r --arg t "$1" 'first(.spaces[].tabs[] | select(any(.terminals[]; .terminal == $t)) | "\(.id) \(first(.terminals[] | select(.terminal == $t)).pane)") // empty' || true
 }
 
+# The id of the local space named $1, if the window shows it.
+space_id() {
+    window | jq -r --arg s "$1" 'first(.spaces[] | select(.name == $s and .machine == null) | .id) // empty' || true
+}
+
+# ensure_space <name> <folder>: its id, making the space when the window is open without it.
+# A new space starts with one plain shell tab.
+ensure_space() {
+    local id _
+    window >/dev/null || return 0
+    id=$(space_id "$1")
+    if [[ -z $id ]]; then
+        herdr-app "do" space.new --name "$1" --folder "$2" --focus false >/dev/null || return 0
+        for _ in {1..20}; do
+            id=$(space_id "$1")
+            [[ -z $id ]] || break
+            sleep 0.25
+        done
+    fi
+    echo "$id"
+}
+
 # show_tab <name> <address>, in the space $sid.
 show_tab() {
     local name=$1 addr=$2 tab pane _
     [[ -n $sid ]] || {
-        echo "$name: no local space \"$space\" in the window, left hidden" >&2; return 0
+        echo "$name: its space is not in the window, left hidden" >&2; return 0
     }
     read -r tab pane < <(tab_of "$addr") || true
     if [[ -z ${tab:-} ]]; then
