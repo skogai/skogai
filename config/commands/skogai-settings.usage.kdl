@@ -1,0 +1,23 @@
+cmd "settings" help="The JSON settings of every agent, merged from the hub's config/settings" effect=write subcommand_required=#true {
+    long_help "The JSON settings of every agent, merged from the hub's config/settings\n\nsettings/files.json lists the files. config/settings/<name>/ has what goes in each, in the\nagent's own format: base.json for every machine, and <tool>.json for machines that have the tool,\nby the test in config/settings/tools.json. `install` merges them and leaves everything they do\nnot name alone. A value you changed on this machine stays yours: `check` lists it,\n`install --force` takes the hub's."
+    flag "--json" env="SKOGAI_JSON" help="Structured output"
+    cmd "ls" help="List the settings files and whether their agent is on this machine" effect=read
+    cmd "show" help="Print what the hub wants in a file on this machine" effect=read {
+        arg "<name>" help="Name in `skogai settings ls`" {
+            complete run="skogai __complete argc --module settings -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "check" help="Compare the files with the hub (exit 0 with the verdict; --strict exits 3)" effect=read {
+        flag "--strict" help="Exit 3 when `install` has something to do"
+        arg "[name]" help="Only this file" {
+            complete run="skogai __complete argc --module settings -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "install" help="Merge the hub's settings into the files; `skogai update` runs this" effect=write {
+        flag "--dry-run" help="Say what would change"
+        flag "--force" help="Take the hub's value where this machine has its own"
+        arg "[name]" help="Only this file" {
+            complete run="skogai __complete argc --module settings -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+}

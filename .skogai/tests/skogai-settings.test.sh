@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# skogai claude merges a base into a throwaway settings.json and keeps what is not from the base.
-# Run: bash .skogai/tests/skogai-claude.test.sh   (needs argc, jq)
+# skogai settings merges the hub's files into throwaway settings and keeps what is not from the hub.
+# Run: bash .skogai/tests/skogai-settings.test.sh   (needs argc, jq)
 set -uo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-cmd=$root/config/commands/skogai-claude
+cmd=$root/config/commands/skogai-settings
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 fails=0 count=0
@@ -21,19 +21,19 @@ for t in argc jq; do ln -s "$(mise which "$t" 2>/dev/null || command -v "$t")" "
 c() { env -u SKOGAI_JSON -u CLAUDE_CONFIG_DIR HOME="$work/home" SKOGAI_CONFIG_DIR="$work/config" SKOGAI_STATE_DIR="$work/state" PATH="$work/bin:$PATH" "$cmd" "$@"; }
 actions() { jq -r '"\(.action) \(.what)"' | paste -sd ,; }
 
-base=$work/config/claude settings=$work/home/.claude/settings.json
+base=$work/config/settings/claude settings=$work/home/.claude/settings.json
 mkdir -p "$base" "$work/home/.claude"
-cat >"$base/settings.json" <<'EOF'
+cat >"$base/base.json" <<'EOF'
 { "off": false, "dir": "$HOME/notes", "nested": { "a.b": 1, "gone": { "x": 1 } }, "theme": "dark", "list": ["a"] }
 EOF
-cat >"$base/hooks.json" <<'EOF'
-[
-  { "tool": "here", "if": "test -e \"$HOME/here\"", "hooks": [
-    { "event": "Stop", "hook": { "type": "command", "command": "$HOME/bin/here stop", "timeout": 5 } },
-    { "event": "PreToolUse", "matcher": "Bash", "hook": { "type": "command", "command": "here", "args": ["pre"] } } ] },
-  { "tool": "missing", "if": "false", "hooks": [
-    { "event": "Stop", "hook": { "type": "command", "command": "missing" } } ] }
-]
+cat >"$base/here.json" <<'EOF'
+{ "hooks": {
+  "Stop": [ { "hooks": [ { "type": "command", "command": "$HOME/bin/here stop", "timeout": 5 } ] } ],
+  "PreToolUse": [ { "matcher": "Bash", "hooks": [ { "type": "command", "command": "here", "args": ["pre"] } ] } ] } }
+EOF
+echo '{ "hooks": { "Stop": [ { "hooks": [ { "type": "command", "command": "missing" } ] } ] } }' >"$base/missing.json"
+cat >"$base/../tools.json" <<'EOF'
+{ "here": "test -e \"$HOME/here\"", "missing": "false" }
 EOF
 cat >"$settings" <<'EOF'
 { "mine": { "keep": null }, "theme": "light",
@@ -46,7 +46,7 @@ cp "$settings" "$work/first.json"
 
 c check --strict >/dev/null
 is "check --strict exits 3 before install" $? 3
-is "a machine's own value is yours, also the first time" "$(c check | grep -c '^yours  theme: "light" here, "dark" in the base$')" 1
+is "a machine's own value is yours, also the first time" "$(c check | grep -c '^claude: yours  theme: "light" here, "dark" in the hub$')" 1
 c install --dry-run >/dev/null
 is "dry run writes nothing" "$(cmp "$settings" "$work/first.json" && [[ ! -e $work/state ]] && echo same)" same
 
@@ -72,7 +72,7 @@ c install >/dev/null
 is "and stay after install" "$(cmp "$settings" "$work/edit.json" && echo same)" same
 
 # The base changes one value, drops a subtree and takes on a new value for one that is yours.
-jq '.nested = {"a.b": 2} | .list = ["c"]' "$base/settings.json" >"$work/b" && cp "$work/b" "$base/settings.json"
+jq '.nested = {"a.b": 2} | .list = ["c"]' "$base/base.json" >"$work/b" && cp "$work/b" "$base/base.json"
 is "a changed base updates what is still its own" "$(c install --json | actions)" "yours off,set nested.a.b,yours theme,yours list,remove nested.gone.x,yours hook here PreToolUse (Bash)"
 is "an emptied object goes too" "$(jq -c .nested "$settings")" '{"a.b":2}'
 
@@ -82,7 +82,7 @@ rm "$work/home/here"
 c install >/dev/null
 is "a tool that is gone loses its hooks" "$(jq -c .hooks "$settings")" '{"Stop":[{"hooks":[{"type":"command","command":"own"}]}]}'
 
-is "SKOGAI_JSON prints JSON" "$(HOME=$work/home SKOGAI_CONFIG_DIR=$base/.. SKOGAI_STATE_DIR=$work/state SKOGAI_JSON=1 PATH=$work/bin:$PATH "$cmd" check | wc -l)" 0
+is "SKOGAI_JSON prints JSON" "$(HOME=$work/home SKOGAI_CONFIG_DIR=$work/config SKOGAI_STATE_DIR=$work/state SKOGAI_JSON=1 PATH=$work/bin:$PATH "$cmd" ls | jq -c '[.name, .here]' | paste -sd " ")" '["claude",true] ["opencode",false] ["cursor",false]'
 printf '{ broken' >"$settings"
 c install >/dev/null 2>&1
 is "broken settings are refused and left alone" "$?,$(cat "$settings")" "1,{ broken"
@@ -90,15 +90,42 @@ rm "$settings"
 c install >/dev/null
 is "missing settings are made, private" "$(jq -r .theme "$settings"),$(stat -c %a "$settings")" "dark,600"
 mv "$settings" "$work/linked.json" && ln -s "$work/linked.json" "$settings"
-jq '.theme = "new"' "$base/settings.json" >"$work/b" && cp "$work/b" "$base/settings.json"
+jq '.theme = "new"' "$base/base.json" >"$work/b" && cp "$work/b" "$base/base.json"
 c install >/dev/null
 is "a linked file stays a link" "$(readlink "$settings"),$(jq -r .theme "$work/linked.json")" "$work/linked.json,new"
 rm -r "$work/home/.claude"
 c install >/dev/null 2>&1
 is "no Claude Code here is fine" "$?,$(ls "$work/home")" "0,"
 
-SKOGAI_CONFIG_DIR=$root/config HOME=$work/home SKOGAI_STATE_DIR=$work/state2 PATH=$work/bin:$PATH "$cmd" show >/dev/null
-is "the real base parses" $? 0
+# Other agents: a file whose values, not only hooks, belong to a tool.
+cursor=$work/home/.cursor/mcp.json
+mkdir -p "$work/home/.cursor" "$base/../cursor"
+cat >"$base/../cursor/here.json" <<'EOF'
+{ "mcpServers": { "here": { "command": "$HOME/bin/here" } } }
+EOF
+echo '{ "mcpServers": { "own": { "command": "own" } } }' >"$cursor"
+c install cursor >/dev/null
+is "a tool that is not here adds nothing" "$(jq -c '.mcpServers | keys' "$cursor")" '["own"]'
+touch "$work/home/here"
+c install cursor >/dev/null
+is "a tool that is here adds its values" "$(jq -c '[.mcpServers | keys, .here.command]' "$cursor")" "[[\"here\",\"own\"],\"$work/home/bin/here\"]"
+rm "$work/home/here"
+c install cursor >/dev/null
+is "and a tool that is gone takes them along" "$(jq -c '.mcpServers | keys' "$cursor")" '["own"]'
+mkdir -p "$work/home/.claude"
+printf '{ broken' >"$cursor"
+c install >/dev/null 2>&1
+is "one broken file stops the others from being written" "$?,$(ls "$work/home/.claude")" "1,"
+c check nope >/dev/null 2>&1
+is "an unknown name is a usage error" $? 2
+echo '{}' >"$base/untested.json"
+c check claude >/dev/null 2>&1
+is "a tool without a test is an error" $? 1
+
+for name in claude opencode cursor; do
+  SKOGAI_CONFIG_DIR=$root/config HOME=$work/home SKOGAI_STATE_DIR=$work/state2 PATH=$work/bin:$PATH "$cmd" show "$name" >/dev/null
+  is "the real files of $name parse" $? 0
+done
 
 echo "$fails of $count failed"
 ((fails == 0))

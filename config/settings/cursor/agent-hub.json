@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "agent-hub": {
+      "command": "/usr/bin/podman",
+      "args": [
+        "exec",
+        "-i",
+        "agent-hub",
+        "node",
+        "--no-warnings",
+        "mcp-stdio.mjs",
+        "--agent",
+        "cursor"
+      ]
+    }
+  }
+}

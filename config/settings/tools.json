@@ -1,0 +1,9 @@
+{
+  "atuin": "test -x \"$HOME/.local/share/mise/shims/atuin\"",
+  "omapets": "test -x \"$HOME/.config/omarchy/plugins/omapets/bin/omapets-hook\"",
+  "graft": "test -f \"$HOME/.claude/helpers/graft-hooks.cjs\"",
+  "agent-hub": "/usr/bin/podman container exists agent-hub",
+  "rex": "command -v rex",
+  "hc": "test -x \"$HOME/.local/bin/hc-osc7577\"",
+  "steer": "test -x \"$HOME/.local/bin/steer\""
+}

@@ -1,0 +1,18 @@
+{
+  "mcp": {
+    "agent-hub": {
+      "type": "local",
+      "command": [
+        "/usr/bin/podman",
+        "exec",
+        "-i",
+        "agent-hub",
+        "node",
+        "--no-warnings",
+        "mcp-stdio.mjs",
+        "--agent",
+        "opencode"
+      ]
+    }
+  }
+}

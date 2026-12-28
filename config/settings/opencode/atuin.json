@@ -1,0 +1,12 @@
+{
+  "mcp": {
+    "atuin": {
+      "type": "local",
+      "command": [
+        "$HOME/.local/share/mise/shims/atuin",
+        "mcp"
+      ],
+      "enabled": true
+    }
+  }
+}
