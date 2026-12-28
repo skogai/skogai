@@ -19,6 +19,23 @@
       "cwd": "~/.config/containers/systemd",
       "argv": ["claude", "--add-dir", "~/skogai/.skogai/src/cloudflare", "--strict-mcp-config"],
       "task": "infra-orchestrator.md"
-    }
+    },
+    { "name": "admiral-vane", "space": "fleet", "cwd": "~/dev/fleet", "template": "admiral" },
+    { "name": "flagship-marsh", "space": "fleet", "cwd": "~/dev/fleet", "template": "flagship-captain" },
+    { "name": "frigate-holt", "space": "fleet", "cwd": "~/dev/fleet", "template": "frigate-captain" },
+    { "name": "destroyer-rook", "space": "fleet", "cwd": "~/dev/fleet", "template": "destroyer-captain" },
+    { "name": "patrol-idriss", "space": "fleet", "cwd": "~/dev/fleet", "template": "patrol-captain" },
+    { "name": "sub-crane", "space": "fleet", "cwd": "~/dev/fleet", "template": "submarine-captain" },
+    { "name": "redcell-vaas", "space": "fleet", "cwd": "~/dev/fleet", "template": "red-cell-navigator" },
+    { "name": "xo-ashdown", "space": "fleet", "cwd": "~/dev/fleet", "template": "executive-officer" },
+    { "name": "pwo-okorie", "space": "fleet", "cwd": "~/dev/fleet", "template": "principal-warfare-officer" },
+    { "name": "no-marlowe", "space": "fleet", "cwd": "~/dev/fleet", "template": "navigation-officer" },
+    { "name": "meo-fen", "space": "fleet", "cwd": "~/dev/fleet", "template": "marine-engineering-officer" },
+    { "name": "weo-beynon", "space": "fleet", "cwd": "~/dev/fleet", "template": "weapons-engineering-officer" },
+    { "name": "logo-haidari", "space": "fleet", "cwd": "~/dev/fleet", "template": "logistics-officer" },
+    { "name": "cox-reardon", "space": "fleet", "cwd": "~/dev/fleet", "template": "coxswain" },
+    { "name": "rm-recce", "space": "fleet", "cwd": "~/dev/fleet", "template": "recce-marine" },
+    { "name": "rm-assault", "space": "fleet", "cwd": "~/dev/fleet", "template": "assault-marine" },
+    { "name": "rm-sapper", "space": "fleet", "cwd": "~/dev/fleet", "template": "sapper" }
   ]
 }

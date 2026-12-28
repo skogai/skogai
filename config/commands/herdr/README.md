@@ -5,7 +5,7 @@ Named agent terminals in Herdr, and the Herdr App mod package from the `.skogai/
 | verb | what |
 |---|---|
 | `skogai herdr up [NAME...]` | start the agents in `panes.json` that are missing, and show each as a named tab |
-| `skogai herdr panes` | is each named agent up; exits 1 if not |
+| `skogai herdr panes` | is each named agent up or asleep; exits 1 if not |
 | `skogai herdr install` | run the submodule's `mise run install` into `$HERDR_APP_HOME` (default `~/.config/herdr-app`), then `steer init --herdr-mods` where Steer is installed, then `up` where the timer below is enabled; `skogai update` runs this |
 | `skogai herdr check` | run the submodule's `mise run check` (`herdr-app check` on the prefix mod) |
 
@@ -22,7 +22,7 @@ back), and the keys of the `steer` layout. The entries are hidden without Steer.
 ## Named panes
 
 `panes.json` lists them: hc name, folder, command, and an optional first message
-file. The names matter, because Steer finds its agents by them:
+file, or a `template` instead of the command (see the crew below). The names matter, because Steer finds its agents by them:
 each Steer workspace sends its card replies to one orchestrator, and
 `skogai-recovery` is the rescuer of both.
 
@@ -40,6 +40,22 @@ by needing its own credentials or priorities; a repo alone does not.
 back in where a reboot left only a shell. The tabs go in the local space of that
 name, which `up` makes if the open window lacks it; closing a tab ends its agent. With no window open the agents
 still start; run `up` again to show them.
+
+### The fleet crew
+
+The 17 skogfleet crew members have a pane each in the `fleet` space, in `~/dev/fleet`. A pane with a
+`template` starts **asleep** (the `asleep` script): a small prompt that holds the name and uses almost
+no memory. Running agents for all of them would not fit on this machine, so wake only the ones you need.
+
+- **Wake:** press Enter in the pane, or `hc send rm-recce "<task>"`. The agent gets its hc template and
+  the task as its first message. After that the same `hc send` talks to the running agent.
+- **Back to sleep:** end the agent (`hc send rm-recce /exit`, or `/quit` in Codex and pi). An agent that
+  fails to start also falls back asleep, with its error still on the screen.
+- `hc run --name rm-recce` is refused, because the pane holds the name.
+- After a reboot everyone is asleep.
+
+The templates come from `npm run crew:install` in `.skogai/src/skogfleet`; a pane reads its template
+when it wakes, so a changed one needs no restart.
 
 `units/skogai-herdr-up.timer` runs it two minutes after login or boot, once `hc`
 has restored its own terminals, and then every 5 minutes, so a closed agent comes
