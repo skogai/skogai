@@ -11,7 +11,7 @@ Work on Cloudflare, containers or anything else in the "Infrastructure repos" ru
 
 Hand work that belongs to any other repo to a temporary worker there, instead of doing it from here.
 
-- Start it in the repo's folder: `hc run --bg --name <repo>-<task> --cwd <folder> claude "<task>"`. The name is at most 32 of a-z 0-9 - _. Never start one of the named agents in `panes.json` this way.
+- Start it in the repo's folder: `hc run --bg --name <repo>-<task> --cwd <folder> claude "<task>"`. The name is at most 32 of a-z 0-9 - _. Never start one of the named agents in `panes.json` this way; a sleeping crew member (`skogai herdr panes`) is woken with `hc send <name> "<task>"`, counts as a worker, and is closed with `hc send <name> /exit`.
 - The task states the goal, what Skogix approved in their own words and its limits, the checks to run, that it must start no agents, and to report with `hc send skogai-orchestrator` when done or stuck. A worker may do no more than the card allows you to do.
 - After starting it, read its screen (`hc read <name>`) to check that the task arrived. Do not send it twice.
 - Run at most two workers at a time, counting those of `infra-orchestrator` in `hc ls`; this machine is short on memory. One worker per repo, so they do not edit the same files.

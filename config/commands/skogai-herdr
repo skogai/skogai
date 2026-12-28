@@ -2,7 +2,7 @@
 # @describe Named agent terminals in Herdr, and the Herdr App mod package from the .skogai/src/herdr submodule
 #
 # herdr/panes.json lists the terminals; herdr/README.md says why their names matter.
-# @meta version 0.5.0
+# @meta version 0.6.0
 # @meta binname skogai herdr
 # @meta require-tools argc,jq
 # @env SKOGAI_HERDR_PANES    Another panes.json; task files are read beside it
@@ -19,12 +19,13 @@ die() {
 #
 # Safe to run again: a live agent is left alone. A pane whose agent is gone and that sits at a bare
 # shell (what `hc --keep` leaves after a reboot) gets its command typed in again. A space that is
-# not in the open window is made. Exit: 0 all up, 1 one or more failed, 2 usage.
+# not in the open window is made. A pane with a `template` starts asleep: a prompt that becomes the
+# agent on Enter or on `hc send NAME "task"`. Exit: 0 all up, 1 one or more failed, 2 usage.
 # @meta effect write
 # @meta require-tools hc
 # @arg names*[`_choice_pane`]    Panes to start (default: every pane in panes.json)
 up() {
-    local conf names n sid rc p cwd cmd task got addr fg line args l
+    local conf names n sid rc p cwd cmd task got addr fg line args l template
     conf=$(conf)
     names=("${argc_names[@]}")
     ((${#names[@]})) || mapfile -t names < <(_choice_pane)
@@ -34,8 +35,13 @@ up() {
         p=$(jq -c --arg n "$n" '.panes[] | select(.name == $n)' "$conf")
         cwd=$(jq -r .cwd <<<"$p")
         cwd=${cwd/#\~/$HOME}
-        mapfile -t cmd < <(jq -r '.argv[]' <<<"$p")
-        cmd=("${cmd[@]/#\~\//$HOME/}")
+        template=$(jq -r '.template // empty' <<<"$p")
+        if [[ $template ]]; then
+            cmd=("$(here)/herdr/asleep" "$n" "$template")
+        else
+            mapfile -t cmd < <(jq -r '.argv[]' <<<"$p")
+            cmd=("${cmd[@]/#\~\//$HOME/}")
+        fi
         task=$(jq -r '.task // empty' <<<"$p")
         [[ -z $task ]] || cmd+=("$(<"$(dirname "$conf")/$task")")
 
@@ -44,8 +50,11 @@ up() {
             if [[ $(jq -r '.status.app // empty' <<<"$got") ]]; then
                 echo "$n: already up ($addr)"
             else
-                fg=$(jq -r '.foreground | [.name, (.argv // [] | .[])] | join(" ")' <<<"$got")
-                if [[ $fg =~ (^|[/ ])(zsh|bash|fish|sh)$ ]]; then
+                # A terminal that has only just started has no foreground yet.
+                fg=$(jq -r '(.foreground // {argv}) | [.name, (.argv // [] | .[])] | join(" ")' <<<"$got")
+                if [[ $template && $fg == */herdr/asleep* ]]; then
+                    echo "$n: asleep ($addr)"
+                elif [[ $fg =~ (^|[/ ])(zsh|bash|fish|sh)$ ]]; then
                     printf -v line '%q ' "${cmd[@]}"
                     hc send "$addr" "${line% }" >/dev/null
                     echo "$n: restarted its agent in $addr"
@@ -55,7 +64,9 @@ up() {
                 fi
             fi
         else
-            args=(--bg --json --keep --no-parent --name "$n" --cwd "$cwd")
+            args=(--bg --json --no-parent --name "$n" --cwd "$cwd")
+            # Not kept: after a reboot the whole crew is asleep again, instead of resuming at once.
+            [[ $template ]] || args+=(--keep)
             while read -r l; do args+=(--label "$l"); done < <(jq -r '.labels[]?' <<<"$p")
             if ! got=$(hc run "${args[@]}" -- "${cmd[@]}"); then
                 echo "$n: hc could not start it" >&2
@@ -71,7 +82,7 @@ up() {
     exit "$rc"
 }
 
-# @cmd Show whether each named agent terminal is up; exit 1 if one is not
+# @cmd Show whether each named agent terminal is up or asleep; exit 1 if one is neither
 # @meta effect read
 # @meta require-tools hc
 panes() {
@@ -82,7 +93,11 @@ panes() {
         if ! got=$(hc get "$n" 2>/dev/null) || [[ $(jq -r .state <<<"$got") != live ]]; then
             state=missing rc=1
         elif [[ -z $(jq -r '.status.app // empty' <<<"$got") ]]; then
-            state="no agent" rc=1
+            if [[ $(jq -r '.foreground.argv // .argv // [] | join(" ")' <<<"$got") == */herdr/asleep* ]]; then
+                state="asleep $(jq -r .address <<<"$got")"
+            else
+                state="no agent" rc=1
+            fi
         else
             state=$(jq -r '"\(.status.state) \(.status.app) \(.address)"' <<<"$got")
         fi

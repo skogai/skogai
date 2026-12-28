@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# A named terminal waiting to become an agent: `skogai herdr up` starts one per pane with a template.
+# usage: asleep NAME TEMPLATE
+#
+# Enter, or a message from `hc send NAME "task"`, runs the template's command; when that ends, for
+# whatever reason, the terminal is asleep again with the last output still above.
+# Its first message is the template's text and the task, as `hc run TEMPLATE "task"` would send.
+set -euo pipefail
+
+name=$1
+file=${HERDR_CORE_CONFIG:-$HOME/.config/herdr-core}/templates/$2.md
+
+# The value of a frontmatter key.
+field() { awk -v k="$1:" '/^---$/ && ++n == 2 { exit } $1 == k { sub(/^[^:]*: */, ""); print; exit }' "$file"; }
+
+# Everything up to Enter; Enter inside a paste is part of the text. `read -e` stops at the first
+# line, and a terminal's own line editing at 4096 characters.
+read_task() {
+    local c paste=
+    task=
+    while IFS= read -r -s -N1 c; do
+        case $c in
+        $'\r' | $'\n')
+            [[ $paste ]] || return 0
+            task+=$'\n'
+            echo
+            ;;
+        $'\x7f') [[ -z $task ]] || {
+            task=${task%?}
+            printf '\b \b'
+        } ;;
+        *)
+            task+=$c
+            printf '%s' "$c"
+            ;;
+        esac
+        case $task in
+        *$'\e[200~') task=${task%$'\e[200~'} paste=1 ;;
+        *$'\e[201~') task=${task%$'\e[201~'} paste= ;;
+        esac
+    done
+    return 1
+}
+
+# One function, so bash has read this whole file before it waits: an update may replace it meanwhile.
+main() {
+    local cmd body about rc
+    [[ -f $file ]] || {
+        echo "$name: no template at $file" >&2; exit 1
+    }
+    while :; do
+        about=$(field description)
+        printf '\e[?2004h%s is asleep.\n%s\n\nEnter wakes it, or: hc send %s "<task>"\n' \
+            "$name" "${about#"Launch with --name $name. "}" "$name"
+        read_task || exit 0
+        printf '\e[?2004l\nwaking %s\n' "$name"
+
+        read -ra cmd <<<"$(field command)"
+        body=$(awk 'n >= 2 { print; next } /^---$/ { n++ }' "$file")
+        # A job of its own, so ctrl-c reaches the agent and not this script; ctrl-z is undone.
+        set -m
+        rc=0
+        "${cmd[@]}" "$body
+
+${task:-You have no task yet. For this first message, answer only: ready.}" || rc=$?
+        while [[ $(jobs -ps) ]]; do
+            rc=0
+            fg >/dev/null || rc=$?
+        done
+        set +m
+        # hc keeps the status an agent last reported until the terminal ends or something clears it.
+        # shellcheck disable=SC1003
+        printf '\e]7501;state=clear\e\\'
+        stty sane 2>/dev/null || true
+        printf '\n%s ended (exit %s). ' "${cmd[0]}" "$rc"
+    done
+}
+main

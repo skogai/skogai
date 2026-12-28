@@ -3,7 +3,7 @@ title: Fleet dashboard follows the captain by name and never saves live data
 author: Emil
 date: 2026-12-28
 branch: master
-cost: { minutes: 26, tokens: 341585 }
+cost: { minutes: 38, tokens: 497495 }
 id: l-9bb88723
 scope: repo
 status: active
@@ -14,6 +14,11 @@ touches:
   - ".skogai/src/skogfleet"
   - ".skogai/memory/.memory.lock"
   - ".skogai/src/cli"
+  - ".skogai/src/config"
+  - ".skogai/knowledge/decisions/let-steer-install-its-own-herdr-mods.md"
+  - ".skogai/src/herdr"
+  - ".skogai/tests/skogai-herdr.test.sh"
+  - config/commands/herdr/README.md
 ---
 
 ## Decided
@@ -28,12 +33,19 @@ touches:
 - The dashboard link opens Claude Code with the hc launch command filled in, instead of opening the crew member directly. A session opened straight from a link runs outside hc, so the dashboard would never see it.
 - Launch commands name the captain as parent, so a crew member started from anywhere shows up as live.
 - All seats use one folder, because subfolders that do not exist make the launch fail.
+- All 17 crew members have a standing pane, but asleep. The machine had under 3 GB of memory free and its swap nearly full, so 17 running agents would not fit.
+- A message to the pane wakes it, so a captain uses the same command whether the crew member sleeps or runs.
+- The pane stays when its agent ends. Codex and pi both failed at start from their own settings, and with the terminal gone the reason was gone too.
+- The dashboard finds the crew by seat name as well as by parent, because standing panes have no parent and the captain gets a new address on restart.
 
 ## Tried and ruled out
 - Putting the terminal name in the log rows: hc exports only the address to a program.
 - Quoting the description as YAML: hc prints the quotes and escapes as they stand.
 - Testing with a separate config folder: the hc server reads only its own one.
 - Opening the link through xdg-open on Hyprland: it reads the quotes around the program path as part of the name, finds nothing and starts a browser. An unquoted copy of the handler opened Claude correctly.
+- Bash's line editor for reading the task: it stopped at the first line of a pasted text. A plain terminal read is cut at 4096 characters. The pane reads key by key instead.
+- Replacing the waiting script with the agent: the terminal then ends with the agent and takes the error along.
+- Reports with an empty status or the word none to clear hc's status: ignored. Only the word clear works.
 
 ## Watch out
 - A live terminal with no status is a bare shell, not an idle agent. After a reboot the orchestrator can sit at an SSH key passphrase prompt while hc still lists it as live.
@@ -51,3 +63,9 @@ In the code: `.skogai/docs/hc.md`; `.skogai/src/skogfleet/scripts/crew-templates
 - Before moving a submodule pointer, look at local branches in that checkout. The hub pointer was moved off an unpushed commit this way; nothing was lost.
 
 In the code: `.skogai/src/skogfleet/src/utils/hcCommands.ts` (`buildClaudeLink`), `.skogai/docs/hc.md`; `~/.local/share/applications/claude-code-url-handler.desktop`.
+- hc keeps the last status an agent reported while a wrapper script lives on, so the wrapper must clear it or the pane looks busy.
+- Bash's single-key read turns the final carriage return into a newline; accept both.
+- A message to a sleeping pane does not say who sent it. The task must name who to report to.
+- Bash reads a script while it runs, so a waiting script must be loaded whole before it waits, or an update breaks it.
+
+In the code: `config/commands/herdr/asleep`, `config/commands/skogai-herdr`, `config/commands/herdr/panes.json`; `ESC ]7501;state=clear`; `src/live/terminals.ts` in skogai2/skogfleet.

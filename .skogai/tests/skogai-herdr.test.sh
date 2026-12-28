@@ -15,6 +15,7 @@ case "$1 $2" in
 "get alive") echo '{"address":"t1","state":"live","status":{"app":"claude-code","state":"idle"}}' ;;
 "get shell") echo '{"address":"t2","state":"live","status":null,"foreground":{"name":"atuin","argv":["atuin","pty-proxy","--shell","/usr/bin/zsh"]}}' ;;
 "get other") echo '{"address":"t3","state":"live","status":null,"foreground":{"name":"vim","argv":["vim","x"]}}' ;;
+"get dozing") echo '{"address":"t5","state":"live","status":null,"foreground":{"name":"bash","argv":["bash","/x/herdr/asleep","dozing","role"]}}' ;;
 "get "*) exit 3 ;;
 "run "*) echo '{"address":"t4"}' ;;
 esac
@@ -44,8 +45,32 @@ check() {
 check "live agent is left alone" alive 0 '!run|send'
 check "bare shell gets its agent back" shell 0 'send t2 agent'
 check "another program is left alone" other 1 '!run|send'
-check "missing pane is started" gone 0 "run --bg --json --keep --no-parent --name gone --cwd $HOME/x -- agent"
+check "missing pane is started" gone 0 "run --bg --json --no-parent --name gone --cwd $HOME/x --keep -- agent"
 check "unknown pane is refused" nope 2 '!run|send'
+
+# A pane with a template starts asleep, and is not kept over a reboot
+jq '.panes += [("dozing","new")|{name:.,cwd:"~/x",template:"role"}]' "$SKOGAI_HERDR_PANES" >"$tmp/p" && mv "$tmp/p" "$SKOGAI_HERDR_PANES"
+check "a sleeping pane is left alone" dozing 0 '!run|send'
+check "a pane with a template starts asleep" new 0 "run --bg --json --no-parent --name new --cwd $HOME/x -- ${cmd%/*}/herdr/asleep new role"
+
+# asleep_check <what> <keys typed> <expected last argument of the agent>
+mkdir "$tmp/templates"
+printf -- '---\nname: role\ndescription: d: e\ncommand: %s --flag\n---\n\nBody\n---\nmore\n' "$tmp/bin/agent" >"$tmp/templates/role.md"
+# shellcheck disable=SC2016 # meant literally
+printf '#!/usr/bin/env bash\nprintf "%%s|" "$@" >"$LOG"\n' >"$tmp/bin/agent"
+chmod +x "$tmp/bin/agent"
+asleep_check() {
+  local got
+  printf '%b' "$2" | HERDR_CORE_CONFIG=$tmp "${cmd%/*}/herdr/asleep" dozing role >/dev/null 2>&1
+  got=$(<"$LOG")
+  if [[ $got == "--flag|"*"Body"$'\n---\nmore\n\n'"$3|" ]]; then echo "ok   $1"; else
+    echo "FAIL $1: agent got: $got"
+    fail=1
+  fi
+}
+# shellcheck disable=SC2016 # meant literally
+asleep_check "a pasted task keeps its lines" '\e[200~one\ntwo "$(x)"\e[201~\r' $'one\ntwo "$(x)"'
+asleep_check "enter alone wakes it without a task" '\r' 'You have no task yet. For this first message, answer only: ready.'
 
 # With a window open that lacks the pane's own space, up makes it; ~/ in argv is the home folder
 cp "$tmp/bin/herdr-app" "$tmp/no-window"
@@ -60,7 +85,7 @@ S
 chmod +x "$tmp/bin/herdr-app"
 jq '.panes += [{name:"far",space:"own",cwd:"~/y",argv:["agent","~/z"]}]' "$SKOGAI_HERDR_PANES" >"$tmp/p" && mv "$tmp/p" "$SKOGAI_HERDR_PANES"
 check "a missing space is made" far 0 "app do space.new --name own --folder $HOME/y --focus false"
-check "a home path in argv is expanded" far 0 "run --bg --json --keep --no-parent --name far --cwd $HOME/y -- agent $HOME/z"
+check "a home path in argv is expanded" far 0 "run --bg --json --no-parent --name far --cwd $HOME/y --keep -- agent $HOME/z"
 check "an existing space is reused" far 0 '!app do space.new'
 mv "$tmp/no-window" "$tmp/bin/herdr-app"
 
