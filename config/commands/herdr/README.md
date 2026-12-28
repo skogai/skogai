@@ -35,5 +35,9 @@ systemctl --user enable --now ~/skogai/config/commands/herdr/units/skogai-herdr-
 systemctl --user link ~/skogai/config/commands/herdr/units/skogai-herdr-up.service
 ```
 
+`orchestrator.md` also tells the orchestrator to hand work for another repo to a
+temporary worker there. A running orchestrator keeps the instructions it started
+with; send it the changed file, or restart it.
+
 Neither agent is started with `--continue`: that would resume whichever session
 was last used in `~/skogai`, not the agent's own.
