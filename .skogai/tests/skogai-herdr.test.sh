@@ -46,4 +46,28 @@ check "bare shell gets its agent back" shell 0 'send t2 agent'
 check "another program is left alone" other 1 '!run|send'
 check "missing pane is started" gone 0 "run --bg --json --keep --no-parent --name gone --cwd $HOME/x -- agent"
 check "unknown pane is refused" nope 2 '!run|send'
+
+# install starts the agents only where the timer is enabled, and never fails because of them
+cat >"$tmp/bin/mise" <<'S'
+#!/usr/bin/env bash
+echo "mise $*" >>"$LOG"
+S
+cat >"$tmp/bin/systemctl" <<'S'
+#!/usr/bin/env bash
+[[ $2 != is-enabled || -n ${TIMER_ON:-} ]]
+S
+chmod +x "$tmp/bin/"*
+# install_check <what> <TIMER_ON value> <0 when hc must start "gone", else 1>
+install_check() {
+  local rc=0 ran=0
+  : >"$LOG"
+  TIMER_ON=$2 "$cmd" install >/dev/null 2>&1 || rc=$?
+  grep -q '^run .*--name gone' "$LOG" || ran=1
+  if [[ $rc == 0 && $ran == "$3" ]] && grep -q '^mise ' "$LOG"; then echo "ok   $1"; else
+    echo "FAIL $1: exit $rc, hc got: $(tr '\n' ';' <"$LOG")"
+    fail=1
+  fi
+}
+install_check "install without the timer starts no agents" "" 1
+install_check "install with the timer starts them, and a stuck pane does not fail it" 1 0
 exit "$fail"
