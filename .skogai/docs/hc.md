@@ -60,6 +60,10 @@ Check `hc templates` first. Current templates in `~/.config/herdr-core/templates
 | `reviewer` | codex | Reviews a given change and verifies it independently. |
 | `example` | claude | Placeholder. |
 
+The skogfleet crew (`recce-marine`, `sapper`, `navigation-officer`, ...) are templates too, made from
+`.skogai/src/skogfleet/crew/` by `npm run crew:install` there. Use the `--name` in the template's
+description, because the fleet dashboard finds them by it.
+
 A template's body is joined with your task into the agent's first message. Templates expect a
 task that states: **working directory, allowed paths, goal, checks, absolute report path, and
 your address**.
