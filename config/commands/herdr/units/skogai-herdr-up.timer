@@ -1,9 +1,11 @@
 [Unit]
-Description=Bring back the named agent terminals after login or boot
+Description=Bring back the named agent terminals after login, and within 5 minutes when one closes
 
 [Timer]
 # hc restores its kept terminals first; starting at once would race it.
 OnStartupSec=2min
+# Steer gives up on a message after about 15 minutes without its terminal.
+OnUnitInactiveSec=5min
 
 [Install]
 WantedBy=timers.target

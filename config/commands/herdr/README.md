@@ -6,7 +6,7 @@ Named agent terminals in Herdr, and the Herdr App mod package from the `.skogai/
 |---|---|
 | `skogai herdr up [NAME...]` | start the agents in `panes.json` that are missing, and show each as a named tab |
 | `skogai herdr panes` | is each named agent up; exits 1 if not |
-| `skogai herdr install` | run the submodule's `mise run install` into `$HERDR_APP_HOME` (default `~/.config/herdr-app`) |
+| `skogai herdr install` | run the submodule's `mise run install` into `$HERDR_APP_HOME` (default `~/.config/herdr-app`), then `up` where the timer below is enabled; `skogai update` runs this |
 | `skogai herdr check` | run the submodule's `mise run check` (`herdr-app check` on the prefix mod) |
 
 The installer is idempotent and refuses to overwrite different files or
@@ -24,7 +24,11 @@ named `skogai`; closing a tab ends its agent. With no window open the agents
 still start; run `up` again to show them.
 
 `units/skogai-herdr-up.timer` runs it two minutes after login or boot, once `hc`
-has restored its own terminals. Install it with:
+has restored its own terminals, and then every 5 minutes, so a closed agent comes
+back before Steer gives up on a message (about 15 minutes). To keep one closed,
+stop the timer first: `systemctl --user stop skogai-herdr-up.timer`.
+
+Enable it only on the machine whose Steer uses these names. Install it with:
 
 ```sh
 systemctl --user enable --now ~/skogai/config/commands/herdr/units/skogai-herdr-up.timer
