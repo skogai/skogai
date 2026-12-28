@@ -12,6 +12,13 @@
       "cwd": "~/skogai",
       "argv": ["agy"],
       "labels": ["role=recovery"]
+    },
+    {
+      "name": "infra-orchestrator",
+      "space": "infra",
+      "cwd": "~/.config/containers/systemd",
+      "argv": ["claude", "--add-dir", "~/skogai/.skogai/src/cloudflare", "--strict-mcp-config"],
+      "task": "infra-orchestrator.md"
     }
   ]
 }

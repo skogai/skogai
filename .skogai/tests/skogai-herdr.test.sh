@@ -47,6 +47,23 @@ check "another program is left alone" other 1 '!run|send'
 check "missing pane is started" gone 0 "run --bg --json --keep --no-parent --name gone --cwd $HOME/x -- agent"
 check "unknown pane is refused" nope 2 '!run|send'
 
+# With a window open that lacks the pane's own space, up makes it; ~/ in argv is the home folder
+cp "$tmp/bin/herdr-app" "$tmp/no-window"
+cat >"$tmp/bin/herdr-app" <<'S'
+#!/usr/bin/env bash
+echo "app $*" >>"$LOG"
+[[ "$1 $2" != "do space.new" ]] || touch "$LOG.space"
+[[ $1 == ls ]] || exit 0
+[[ -e $LOG.space ]] && s='{"id":"sp9","name":"own","machine":null,"tabs":[{"id":"tb1","terminals":[{"terminal":"t4","pane":"p1"}]}]}'
+echo "{\"spaces\":[${s:-}]}"
+S
+chmod +x "$tmp/bin/herdr-app"
+jq '.panes += [{name:"far",space:"own",cwd:"~/y",argv:["agent","~/z"]}]' "$SKOGAI_HERDR_PANES" >"$tmp/p" && mv "$tmp/p" "$SKOGAI_HERDR_PANES"
+check "a missing space is made" far 0 "app do space.new --name own --folder $HOME/y --focus false"
+check "a home path in argv is expanded" far 0 "run --bg --json --keep --no-parent --name far --cwd $HOME/y -- agent $HOME/z"
+check "an existing space is reused" far 0 '!app do space.new'
+mv "$tmp/no-window" "$tmp/bin/herdr-app"
+
 # install starts the agents only where the timer is enabled, and never fails because of them
 cat >"$tmp/bin/mise" <<'S'
 #!/usr/bin/env bash
