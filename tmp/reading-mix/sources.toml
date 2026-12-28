@@ -1,0 +1,9 @@
+[pinned]
+simonwillison = { url = "https://simonwillison.net/atom/everything/", label = "Simon Willison", tags = ["ai", "tools"] }
+lwn = { url = "https://lwn.net/headlines/rss", label = "LWN.net", tags = ["linux"] }
+archnews = { url = "https://archlinux.org/feeds/news/", label = "Arch Linux News", tags = ["linux", "arch"] }
+jvns = { url = "https://jvns.ca/atom.xml", label = "Julia Evans", tags = ["linux", "terminal"] }
+
+[discovery]
+lobsters = { url = "https://lobste.rs/rss", label = "Lobsters", tags = ["programming"] }
+hn = { url = "https://hnrss.org/frontpage?points=250", label = "Hacker News 250+", tags = ["tech"] }
