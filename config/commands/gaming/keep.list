@@ -1,0 +1,3 @@
+# Container services skogai gaming on leaves running, as globs.
+# The skognet ones keep remote access (tailscale, cloudflare, pangolin) up while you play.
+skognet-*.service

@@ -1,0 +1,5 @@
+# Process names (exact, as pgrep -x sees them) that skogai gaming on closes.
+chrome
+ChatGPT
+t3
+t3code

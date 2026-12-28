@@ -1,1 +1,0 @@
-/home/skogix/.config/skillshare/extras/rules/agents-md.md

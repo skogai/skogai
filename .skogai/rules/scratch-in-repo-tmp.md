@@ -1,1 +1,0 @@
-/home/skogix/.config/skillshare/extras/rules/scratch-in-repo-tmp.md

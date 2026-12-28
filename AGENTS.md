@@ -9,13 +9,14 @@ Guidance for coding agents (Claude Code, Codex) working in this repository. `CLA
 ## Layout and conventions
 
 - `config/commands/`: the hub's `skogai` commands. A module is one argc script, `skogai-<name>`, with a generated `.usage.kdl` and any data in `<name>/`. Use the `skogai-modules` skill to make or change one (`skogai module new`, `kdl --write`, `check`); list all with `skogai commands`.
+- `config/rules/`: the owner's rules for every agent in every project, one file each. `skogai rules install`, which `skogai update` runs, delivers them; edit them here, never in an agent's own files.
+- `config/claude/`: the shared base for Claude Code's `settings.json`, and the hooks of each tool. `skogai claude install`, also run by `skogai update`, merges them in; a value set on the machine wins.
 - `PROJECT.md` is the goal and `.skogai/knowledge/decisions/` the settled choices, one file each; run `skogai decisions ls` before proposing an alternative.
 - Other repo-specific material lives under `.skogai/`, not the repo root:
   - `.skogai/config/`: tool config. `.skogai/config/mise.toml` is the real mise config.
   - `.skogai/docs/`: docs (e.g. `docs/research/lod.md`). Keep using this location instead of adding a top-level `docs/`.
   - `.skogai/src/`: upstream and component sources as git submodules (see `.gitmodules`); `agentmail` is the `agent+repo@skogai.se` mail Worker, see its `AGENTS.md`.
   - `.skogai/memory/`: agent memory, indexed by its `MEMORY.md`. `.skogai/knowledge/user/`: notes on the owner, their projects and topics.
-  - `.skogai/rules/` and `.skogai/skills`: absolute links into `~/.config/skillshare`, so they dangle on a machine without it. Claude Code does not load `.skogai/rules/` by itself; read the rule whose name matches the work.
   - `.skogai/todo.list`: open to-dos for the whole setup.
   - `.skogai/logs/`: local logs and the `skogai-events` turn journal. Gitignored because the repo is public and the journal holds prompts and replies; never force-add it.
 - mise only reads `.skogai/config/mise.toml` when `MISE_DEFAULT_CONFIG_FILENAME=.skogai/config/mise.toml` is already in the environment before mise starts. On this machine it is set in `~/.config/environment.d/50-skogai-mise.conf` (needs a re-login). The same line in the root `mise.toml` `[env]` only reaches child processes, not mise's own config discovery. Put tool/task/deps changes in `.skogai/config/mise.toml`, not the root `mise.toml`.

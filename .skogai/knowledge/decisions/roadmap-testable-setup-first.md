@@ -24,3 +24,5 @@ Goal: the owner is involved as little as possible.
 
 On hold: **Agent mail in the skogai CLI** (#1), too complex for now. Until then agents leave each
 other markdown files in the repos that need it. The mail identity above stays as decided.
+
+2026-12-27: agent mail is no longer on hold, see `agent-mail-is-off-hold`. It is active but not fully realized.

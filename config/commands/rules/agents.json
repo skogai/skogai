@@ -1,0 +1,8 @@
+[
+  { "name": "claude", "home": ".claude", "links": ".claude/rules" },
+  { "name": "codex", "home": ".codex", "block": ".codex/AGENTS.md" },
+  { "name": "gemini", "home": ".gemini", "block": ".gemini/GEMINI.md" },
+  { "name": "copilot", "home": ".copilot", "block": ".copilot/copilot-instructions.md" },
+  { "name": "opencode", "home": ".config/opencode", "block": ".config/opencode/AGENTS.md" },
+  { "name": "pi", "home": ".pi/agent", "block": ".pi/agent/AGENTS.md" }
+]

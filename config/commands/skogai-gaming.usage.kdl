@@ -1,0 +1,6 @@
+cmd "gaming" help="Free the machine for a game: stop the container services and close the heavy apps. A reboot brings everything back." effect=destructive subcommand_required=#true {
+    cmd "status" help="Show what `on` would stop: running container services and open heavy apps" effect=read
+    cmd "on" help="Stop the container services and close the heavy apps; reboot to get them back" effect=destructive {
+        flag "--dry-run" help="Print what would stop, change nothing"
+    }
+}
