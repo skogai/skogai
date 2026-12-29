@@ -5,3 +5,5 @@
 /graft/.cache/trail-branches.json
 /.envrc
 /tmp
+/.skogai/logs/log.jsonl
+/.trail
