@@ -3,7 +3,7 @@ title: Fleet dashboard follows the captain by name and never saves live data
 author: Emil
 date: 2026-12-28
 branch: master
-cost: { minutes: 38, tokens: 497495 }
+cost: { minutes: 39, tokens: 499899 }
 id: l-9bb88723
 scope: repo
 status: active
@@ -37,6 +37,8 @@ touches:
 - A message to the pane wakes it, so a captain uses the same command whether the crew member sleeps or runs.
 - The pane stays when its agent ends. Codex and pi both failed at start from their own settings, and with the terminal gone the reason was gone too.
 - The dashboard finds the crew by seat name as well as by parent, because standing panes have no parent and the captain gets a new address on restart.
+- The Codex crew runs with network access in its sandbox, because without it the sandbox blocks hc and they cannot report. Skogix accepted that hc can start programs outside the sandbox; the crew moves to separate users later.
+- Skogix wants the global Codex config small. Add only what is needed, never merge the old one back.
 
 ## Tried and ruled out
 - Putting the terminal name in the log rows: hc exports only the address to a program.
@@ -69,3 +71,6 @@ In the code: `.skogai/src/skogfleet/src/utils/hcCommands.ts` (`buildClaudeLink`)
 - Bash reads a script while it runs, so a waiting script must be loaded whole before it waits, or an update breaks it.
 
 In the code: `config/commands/herdr/asleep`, `config/commands/skogai-herdr`, `config/commands/herdr/panes.json`; `ESC ]7501;state=clear`; `src/live/terminals.ts` in skogai2/skogfleet.
+- A disabled MCP server entry without a command stops every Codex start. Remove the entry instead of disabling it.
+
+In the code: `config/commands/herdr/panes.json`, `config/commands/herdr/asleep`; `sandbox_workspace_write.network_access=true` in `src/utils/crewTemplate.ts` in skogai2/skogfleet; `~/.codex/config.toml`.
