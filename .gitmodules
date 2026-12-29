@@ -29,6 +29,7 @@
 [submodule ".skogai/src/claude-home"]
 	path = .skogai/src/claude-home
 	url = https://github.com/skogai/claude-home.git
+	branch = master
 [submodule ".skogai/src/herdr"]
 	path = .skogai/src/herdr
 	url = https://github.com/skogai/herdr.git
@@ -36,3 +37,4 @@
 [submodule ".skogai/src/skogfleet"]
 	path = .skogai/src/skogfleet
 	url = https://github.com/skogai2/skogfleet.git
+	branch = master
