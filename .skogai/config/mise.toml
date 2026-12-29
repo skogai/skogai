@@ -7,7 +7,6 @@ experimental = true # mise secrets is experimental
 minimum_release_age_excludes = ["packslip:github.com/skogai/cli"]
 
 [tools]
-# "packslip:github.com/skogai/cli" = "latest"
 fnox = "latest"
 hk = "latest"
 
