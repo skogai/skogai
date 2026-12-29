@@ -3,7 +3,7 @@ title: Fleet dashboard follows the captain by name and never saves live data
 author: Emil
 date: 2026-12-28
 branch: master
-cost: { minutes: 39, tokens: 499899 }
+cost: { minutes: 44, tokens: 530210 }
 id: l-9bb88723
 scope: repo
 status: active
@@ -39,6 +39,8 @@ touches:
 - The dashboard finds the crew by seat name as well as by parent, because standing panes have no parent and the captain gets a new address on restart.
 - The Codex crew runs with network access in its sandbox, because without it the sandbox blocks hc and they cannot report. Skogix accepted that hc can start programs outside the sandbox; the crew moves to separate users later.
 - Skogix wants the global Codex config small. Add only what is needed, never merge the old one back.
+- The crew panes are opened and closed on request. Skogix did not want 17 standing tabs, and the restart timer kept bringing them back.
+- The pi crew runs without extensions.
 
 ## Tried and ruled out
 - Putting the terminal name in the log rows: hc exports only the address to a program.
@@ -48,6 +50,7 @@ touches:
 - Bash's line editor for reading the task: it stopped at the first line of a pasted text. A plain terminal read is cut at 4096 characters. The pane reads key by key instead.
 - Replacing the waiting script with the agent: the terminal then ends with the agent and takes the error along.
 - Reports with an empty status or the word none to clear hc's status: ignored. Only the word clear works.
+- Standing sleeping panes: after a reboot the start job took a pane that was still starting for an empty shell and typed the launch command into it. The pane took that as a task, so all 17 agents woke at once.
 
 ## Watch out
 - A live terminal with no status is a bare shell, not an idle agent. After a reboot the orchestrator can sit at an SSH key passphrase prompt while hc still lists it as live.
@@ -74,3 +77,7 @@ In the code: `config/commands/herdr/asleep`, `config/commands/skogai-herdr`, `co
 - A disabled MCP server entry without a command stops every Codex start. Remove the entry instead of disabling it.
 
 In the code: `config/commands/herdr/panes.json`, `config/commands/herdr/asleep`; `sandbox_workspace_write.network_access=true` in `src/utils/crewTemplate.ts` in skogai2/skogfleet; `~/.codex/config.toml`.
+- Trail's pi extension starts its hook with the running program, which is pi itself. Every hook then starts another agent, which starts more, also after the pane is closed. The load passed 120. Any pi session with that extension can do this; the extension itself was not changed.
+- To stop it, end the whole process group; single processes are replaced faster than they are stopped.
+
+In the code: `config/commands/skogai-herdr` (`up`, `crew`), `config/commands/herdr/asleep`; `process.execPath` in `~/.pi/agent/extensions/trail-hooks.ts`; `pi -ne` in `src/utils/crewTemplate.ts` in skogai2/skogfleet.
