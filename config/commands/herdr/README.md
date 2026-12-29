@@ -33,7 +33,7 @@ each Steer workspace sends its card replies to one orchestrator, and
 | `infra` | `infra-orchestrator` | `skogai/podman` and `skogai/cloudflare` |
 
 A pane's `space` overrides the file's. To add a workspace, add its pane here and
-run `steer init --workspace <id>:<Label>:<id>-orchestrator`. One earns its place
+run `steer init --workspace <id>:<Label>:<id>-orchestrator`. The other tabs of its space are in `../workspace/<id>.json`. One earns its place
 by needing its own credentials or priorities; a repo alone does not.
 `infra-orchestrator` starts with no MCP servers, to save memory.
 

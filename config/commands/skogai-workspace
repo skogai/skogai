@@ -1,0 +1,187 @@
+#!/usr/bin/env bash
+# @describe Workspaces in the Herdr window, each from one file, like a tmux session script
+#
+# A session is a space, a window is a tab, a pane is a split. workspace/README.md has the format.
+# @meta version 0.1.0
+# @meta binname skogai workspace
+# @meta require-tools argc,jq
+# @env SKOGAI_WORKSPACE_DIR    Another folder with workspace files
+
+# shellcheck disable=SC2154 # argc_* are assigned by --argc-eval
+set -euo pipefail
+
+die() {
+    echo "skogai workspace: $2" >&2
+    exit "$1"
+}
+
+# @cmd List the workspaces and whether each is open in the window
+# @meta effect read
+ls() {
+    local n open state
+    open=$(herdr-app ls 2>/dev/null | jq -r '.spaces[] | select(.machine == null) | .name' || true)
+    while read -r n; do
+        state=closed
+        ! grep -qxF -- "$n" <<<"$open" || state=open
+        printf '%-16s %-7s %s\n' "$n" "$state" "$(jq -r '.about // ""' "$(dir)/$n.json")"
+    done < <(_choice_workspace)
+}
+
+# @cmd Open a workspace: its space, its standing agents, then its tabs and splits
+#
+# Safe to run again: a tab that is there, by name, is left as it is, and only missing ones are made.
+# The shown space stays shown unless --show. Exit: 0 all up, 1 something failed, 2 usage.
+# @meta effect write
+# @meta require-tools herdr-app,hc
+# @flag --show    Show the workspace when it is up
+# @arg name![`_choice_workspace`]    Workspace to open
+up() {
+    local ws sid tab name rc=0 agents made term pane split
+    ws=$(load "$argc_name")
+    window >/dev/null || die 1 "the Herdr window is not open"
+    sid=$(space_id "$argc_name")
+    while read -r tab; do
+        name=$(jq -r .name <<<"$tab")
+        if [[ $sid && $(tab_id "$sid" "$name") ]]; then
+            echo "$name: already there"
+            continue
+        fi
+        # The first tab comes with the space, so no spare shell tab is left over.
+        if [[ -z $sid ]]; then
+            made=$(app space.new "$(jq -c --arg s "$argc_name" '{name: $s, tab: .name, folder, focus: false} + (if .argv then {argv} else {} end)' <<<"$tab")")
+            sid=$(jq -r .space <<<"$made")
+        else
+            made=$(app tab.new "$(jq -c --arg s "$sid" '{name, space: $s, folder, focus: false} + (if .argv then {argv} else {} end)' <<<"$tab")")
+        fi
+        term=$(jq -r .terminal <<<"$made")
+        echo "$name: opened ($term)"
+        while read -r split; do
+            pane=$(pane_of "$term")
+            if [[ -z $pane ]] || ! app pane.split "$(jq -c --arg p "$pane" '. + {pane: $p}' <<<"$split")" >/dev/null; then
+                echo "$name: could not split it" >&2
+                rc=1
+                break
+            fi
+        done < <(jq -c '.split[]' <<<"$tab")
+    done < <(jq -c '.tabs[]' <<<"$ws")
+
+    mapfile -t agents < <(agents "$argc_name")
+    ((${#agents[@]} == 0)) || "$(here)/skogai-herdr" up "${agents[@]}" || rc=1
+    [[ -z ${argc_show:-} ]] || app space.select "$(jq -nc --arg id "$sid" '{id: $id}')" >/dev/null
+    exit "$rc"
+}
+
+# @cmd Close the tabs of a workspace and end what runs in them
+#
+# Only the tabs its file names. Standing agents stay, and so do tabs you made yourself and a tab
+# with an agent that is working (--force closes that one too).
+# @meta effect destructive
+# @meta require-tools herdr-app
+# @flag --force    Also close tabs with a working agent
+# @arg name![`_choice_workspace`]    Workspace to close
+down() {
+    local ws sid name id
+    ws=$(load "$argc_name")
+    window >/dev/null || die 1 "the Herdr window is not open"
+    sid=$(space_id "$argc_name")
+    [[ $sid ]] || {
+        echo "$argc_name: not open"; return 0
+    }
+    while read -r name; do
+        id=$(tab_id "$sid" "$name")
+        [[ $id ]] || continue
+        if [[ -z ${argc_force:-} ]] && window | jq -e --arg id "$id" 'any(.spaces[].tabs[] | select(.id == $id) | .terminals[]; .status == "working")' >/dev/null; then
+            echo "$name: an agent is working there, left open"
+            continue
+        fi
+        app tab.close "$(jq -nc --arg id "$id" '{id: $id, confirmed: true}')" >/dev/null
+        echo "$name: closed"
+    done < <(jq -r '.tabs[].name' <<<"$ws")
+}
+
+# @cmd Write a new workspace file with a shell tab and a git tab, to edit from there
+# @meta effect write
+# @option --cwd!      Folder its tabs start in
+# @option --about=""  What it is for, in one line
+# @arg name!          Lowercase letters, digits and hyphens; also the name of its space
+new() {
+    local file cwd
+    [[ $argc_name =~ ^[a-z0-9][a-z0-9-]{0,18}$ ]] || die 2 "bad name \"$argc_name\": lowercase letters, digits and hyphens, at most 19"
+    file=$(dir)/$argc_name.json
+    [[ ! -e $file ]] || die 1 "$file already exists"
+    cwd=${argc_cwd/#\~/$HOME}
+    [[ -d $cwd ]] || die 2 "no folder $cwd"
+    cwd=$(realpath -s "$cwd")
+    jq -n --arg about "$argc_about" --arg cwd "${cwd/#$HOME/\~}" \
+        '{about: $about, cwd: $cwd, tabs: [{name: "shell"}, {name: "git", run: "lazygit"}]}' >"$file"
+    echo "$file"
+}
+
+_choice_workspace() {
+    find "$(dir)" -maxdepth 1 -name '*.json' -printf '%f\n' | sed 's/\.json$//' | sort
+}
+
+# --- helpers -----------------------------------------------------------------
+
+# This script's folder, also when it is run through a link.
+here() { dirname "$(readlink -f "${BASH_SOURCE[0]}")"; }
+
+dir() { echo "${SKOGAI_WORKSPACE_DIR:-$(here)/workspace}"; }
+
+window() { herdr-app ls 2>/dev/null; }
+
+app() { herdr-app "do" "$1" "$2"; }
+
+# load <name>: the file, checked, with ~ expanded, folders filled in and each `run` made into an argv
+# that leaves a shell behind when the command ends.
+load() {
+    local ws taken
+    ws=$(jq -ce --arg home "$HOME" --arg sh "${SHELL:-/bin/bash}" '
+        def path: sub("^~(?=/|$)"; $home);
+        def cmd: if .run then {argv: [$sh, "-ic", "\(.run); exec \($sh)"]} else {} end;
+        def need(ok; $m): if ok then . else error($m) end;
+        need(.cwd | type == "string"; "cwd is missing")
+        | need((.tabs | type == "array") and (.tabs | length > 0); "tabs is missing or empty")
+        | need(all(.tabs[]; .name | type == "string"); "a tab has no name")
+        | need((.tabs | map(.name) | unique | length) == (.tabs | length); "two tabs have the same name")
+        | need(all(.tabs[].split[]?; .dir == "right" or .dir == "down"); "the dir of a split is right or down")
+        | .cwd as $cwd
+        | .tabs |= map({name, folder: ((.cwd // $cwd) | path), split: [.split[]? | {direction: .dir} + cmd]} + cmd)
+    ' "$(dir)/$1.json" 2>&1) || die 1 "$1.json: ${ws#jq: error*: }"
+    taken=$(jq -r '.tabs[].name' <<<"$ws" | grep -xF -f <(jq -r '.panes[].name' "$(panes)") || true)
+    [[ -z $taken ]] || die 1 "$1.json: ${taken//$'\n'/, } is a named agent; it belongs in herdr/panes.json only"
+    echo "$ws"
+}
+
+panes() { echo "${SKOGAI_HERDR_PANES:-$(here)/herdr/panes.json}"; }
+
+# The standing agents whose space is $1, from the herdr module's panes.json.
+agents() { jq -r --arg s "$1" '.space as $d | .panes[] | select(.template | not) | select((.space // $d) == $s) | .name' "$(panes)"; }
+
+space_id() {
+    window | jq -r --arg s "$1" 'first(.spaces[] | select(.name == $s and .machine == null) | .id) // empty'
+}
+
+# tab_id <space id> <tab name>
+tab_id() {
+    window | jq -r --arg s "$1" --arg t "$2" 'first(.spaces[] | select(.id == $s) | .tabs[] | select(.name == $t) | .id) // empty'
+}
+
+# The pane of terminal $1, once the window shows it.
+pane_of() {
+    local pane _
+    for _ in {1..20}; do
+        pane=$(window | jq -r --arg t "$1" 'first(.spaces[].tabs[].terminals[] | select(.terminal == $t) | .pane) // empty')
+        [[ -z $pane ]] || break
+        sleep 0.25
+    done
+    echo "$pane"
+}
+
+command -v argc >/dev/null || die 1 "argc not found on PATH (mise use -g argc)"
+# argc exits 1 when it rejects a command line; skogai's contract says 2.
+argc_code=$(argc --argc-eval "$0" "$@") || exit
+[[ $argc_code != "command cat >&2"*$'\nexit 1' ]] || argc_code=${argc_code%1}2
+# Without a command argc prints the help and exits 0; that is a usage error too.
+[ $# -gt 0 ] || argc_code="{ ${argc_code%exit 0}} >&2; exit 2"
+eval "$argc_code"

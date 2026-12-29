@@ -1,0 +1,33 @@
+cmd "workspace" help="Workspaces in the Herdr window, each from one file, like a tmux session script" effect=destructive subcommand_required=#true {
+    long_help "Workspaces in the Herdr window, each from one file, like a tmux session script\n\nA session is a space, a window is a tab, a pane is a split. workspace/README.md has the format."
+    cmd "ls" help="List the workspaces and whether each is open in the window" effect=read
+    cmd "up" help="Open a workspace: its space, its standing agents, then its tabs and splits" effect=write {
+        long_help "Open a workspace: its space, its standing agents, then its tabs and splits\n\nSafe to run again: a tab that is there, by name, is left as it is, and only missing ones are made.\nThe shown space stays shown unless --show. Exit: 0 all up, 1 something failed, 2 usage."
+        flag "--show" help="Show the workspace when it is up"
+        arg "<name>" help="Workspace to open" {
+            complete run="skogai __complete argc --module workspace -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "down" help="Close the tabs of a workspace and end what runs in them" effect=destructive {
+        long_help "Close the tabs of a workspace and end what runs in them\n\nOnly the tabs its file names. Standing agents stay, and so do tabs you made yourself and a tab\nwith an agent that is working (--force closes that one too)."
+        flag "--force" help="Also close tabs with a working agent"
+        arg "<name>" help="Workspace to close" {
+            complete run="skogai __complete argc --module workspace -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "new" help="Write a new workspace file with a shell tab and a git tab, to edit from there" effect=write {
+        flag "--cwd" required=#true help="Folder its tabs start in" {
+            arg "<cwd>" {
+                complete type="none"
+            }
+        }
+        flag "--about" help="What it is for, in one line" {
+            arg "<about>" {
+                complete type="none"
+            }
+        }
+        arg "<name>" help="Lowercase letters, digits and hyphens; also the name of its space" {
+            complete type="none"
+        }
+    }
+}
