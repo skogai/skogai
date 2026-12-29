@@ -95,7 +95,7 @@ c install >/dev/null
 is "a linked file stays a link" "$(readlink "$settings"),$(jq -r .theme "$work/linked.json")" "$work/linked.json,new"
 rm -r "$work/home/.claude"
 c install >/dev/null 2>&1
-is "no Claude Code here is fine" "$?,$(ls "$work/home")" "0,"
+is "no Claude Code here is fine" "$?,$([[ -e $work/home/.claude ]] && echo made)" "0,"
 
 # Other agents: a file whose values, not only hooks, belong to a tool.
 cursor=$work/home/.cursor/mcp.json

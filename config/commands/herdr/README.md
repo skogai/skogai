@@ -4,7 +4,8 @@ Named agent terminals in Herdr, and the Herdr App mod package from the `.skogai/
 
 | verb | what |
 |---|---|
-| `skogai herdr up [NAME...]` | start the agents in `panes.json` that are missing, and show each as a named tab |
+| `skogai herdr up [NAME...]` | start the agents in `panes.json` that are missing, and show each as a named tab; without names, all but the crew |
+| `skogai herdr crew on\|off` | open or close the sleeping crew panes; off by default |
 | `skogai herdr panes` | is each named agent up or asleep; exits 1 if not |
 | `skogai herdr install` | run the submodule's `mise run install` into `$HERDR_APP_HOME` (default `~/.config/herdr-app`), then `steer init --herdr-mods` where Steer is installed, then `up` where the timer below is enabled; `skogai update` runs this |
 | `skogai herdr check` | run the submodule's `mise run check` (`herdr-app check` on the prefix mod) |
@@ -43,7 +44,9 @@ still start; run `up` again to show them.
 
 ### The fleet crew
 
-The 17 skogfleet crew members have a pane each in the `fleet` space, in `~/dev/fleet`. A pane with a
+The 17 skogfleet crew members can have a pane each in the `fleet` space, in `~/dev/fleet`. They are **off**
+until you ask: `skogai herdr crew on` for all, `skogai herdr up rm-recce` for one, `skogai herdr crew off`
+to close the sleeping ones. The timer and `skogai update` never open them. A pane with a
 `template` starts **asleep** (the `asleep` script): a small prompt that holds the name and uses almost
 no memory. Running agents for all of them would not fit on this machine, so wake only the ones you need.
 
@@ -52,7 +55,7 @@ no memory. Running agents for all of them would not fit on this machine, so wake
 - **Back to sleep:** end the agent (`hc send rm-recce /exit`, or `/quit` in Codex and pi). An agent that
   fails to start also falls back asleep, with its error still on the screen.
 - `hc run --name rm-recce` is refused, because the pane holds the name.
-- After a reboot everyone is asleep.
+- After a reboot the crew is off.
 
 The templates come from `npm run crew:install` in `.skogai/src/skogfleet`; a pane reads its template
 when it wakes, so a changed one needs no restart.
