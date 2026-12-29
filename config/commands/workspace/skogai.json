@@ -1,0 +1,8 @@
+{
+  "about": "The hub and its orchestrator, which opens the other workspaces",
+  "cwd": "~/skogai",
+  "tabs": [
+    { "name": "hub", "run": "skogai workspace ls" },
+    { "name": "git", "run": "lazygit" }
+  ]
+}
