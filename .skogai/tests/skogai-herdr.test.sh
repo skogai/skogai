@@ -16,6 +16,8 @@ case "$1 $2" in
 "get shell") echo '{"address":"t2","state":"live","status":null,"foreground":{"name":"atuin","argv":["atuin","pty-proxy","--shell","/usr/bin/zsh"]}}' ;;
 "get other") echo '{"address":"t3","state":"live","status":null,"foreground":{"name":"vim","argv":["vim","x"]}}' ;;
 "get dozing") echo '{"address":"t5","state":"live","status":null,"foreground":{"name":"bash","argv":["bash","/x/herdr/asleep","dozing","role"]}}' ;;
+"get booting") echo '{"address":"t6","state":"live","status":null,"foreground":{"name":"bash","argv":["bash"]}}' ;;
+"get roused") echo '{"address":"t7","state":"live","status":{"app":"claude-code","state":"done"}}' ;;
 "get "*) exit 3 ;;
 "run "*) echo '{"address":"t4"}' ;;
 esac
@@ -49,9 +51,23 @@ check "missing pane is started" gone 0 "run --bg --json --no-parent --name gone 
 check "unknown pane is refused" nope 2 '!run|send'
 
 # A pane with a template starts asleep, and is not kept over a reboot
-jq '.panes += [("dozing","new")|{name:.,cwd:"~/x",template:"role"}]' "$SKOGAI_HERDR_PANES" >"$tmp/p" && mv "$tmp/p" "$SKOGAI_HERDR_PANES"
+jq '.panes += [("dozing","new","booting","roused")|{name:.,cwd:"~/x",template:"role"}]' "$SKOGAI_HERDR_PANES" >"$tmp/p" && mv "$tmp/p" "$SKOGAI_HERDR_PANES"
 check "a sleeping pane is left alone" dozing 0 '!run|send'
 check "a pane with a template starts asleep" new 0 "run --bg --json --no-parent --name new --cwd $HOME/x -- ${cmd%/*}/herdr/asleep new role"
+
+check "a crew pane that is still starting is never typed into" booting 0 '!run|send'
+: >"$LOG"
+"$cmd" up >/dev/null 2>&1
+if ! grep -qE '(get|--name) (dozing|new|booting|roused)' "$LOG"; then echo "ok   up alone leaves the crew out"; else
+  echo "FAIL up alone leaves the crew out: hc got: $(tr '\n' ';' <"$LOG")"
+  fail=1
+fi
+: >"$LOG"
+"$cmd" crew off >/dev/null 2>&1
+if [[ $(grep '^kill' "$LOG") == "kill dozing" ]]; then echo "ok   crew off closes only sleeping panes"; else
+  echo "FAIL crew off closes only sleeping panes: hc got: $(tr '\n' ';' <"$LOG")"
+  fail=1
+fi
 
 # asleep_check <what> <keys typed> <expected last argument of the agent>
 mkdir "$tmp/templates"

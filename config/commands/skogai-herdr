@@ -2,7 +2,7 @@
 # @describe Named agent terminals in Herdr, and the Herdr App mod package from the .skogai/src/herdr submodule
 #
 # herdr/panes.json lists the terminals; herdr/README.md says why their names matter.
-# @meta version 0.6.0
+# @meta version 0.7.0
 # @meta binname skogai herdr
 # @meta require-tools argc,jq
 # @env SKOGAI_HERDR_PANES    Another panes.json; task files are read beside it
@@ -23,12 +23,12 @@ die() {
 # agent on Enter or on `hc send NAME "task"`. Exit: 0 all up, 1 one or more failed, 2 usage.
 # @meta effect write
 # @meta require-tools hc
-# @arg names*[`_choice_pane`]    Panes to start (default: every pane in panes.json)
+# @arg names*[`_choice_pane`]    Panes to start (default: every pane in panes.json without a `template`)
 up() {
     local conf names n sid rc p cwd cmd task got addr fg line args l template
     conf=$(conf)
     names=("${argc_names[@]}")
-    ((${#names[@]})) || mapfile -t names < <(_choice_pane)
+    ((${#names[@]})) || mapfile -t names < <(standing)
 
     rc=0
     for n in "${names[@]}"; do
@@ -52,7 +52,8 @@ up() {
             else
                 # A terminal that has only just started has no foreground yet.
                 fg=$(jq -r '(.foreground // {argv}) | [.name, (.argv // [] | .[])] | join(" ")' <<<"$got")
-                if [[ $template && $fg == */herdr/asleep* ]]; then
+                if [[ $template ]]; then
+                    # Never type here: asleep would take it as a task and wake the agent.
                     echo "$n: asleep ($addr)"
                 elif [[ $fg =~ (^|[/ ])(zsh|bash|fish|sh)$ ]]; then
                     printf -v line '%q ' "${cmd[@]}"
@@ -82,6 +83,29 @@ up() {
     exit "$rc"
 }
 
+# @cmd Switch the sleeping crew panes on or off; a crew member who is awake is left alone
+#
+# Off is the normal state: nothing starts them by itself. `up NAME` opens a single one.
+# @meta effect write
+# @meta require-tools hc
+# @arg state![on|off]
+crew() {
+    local n got names
+    if [[ $argc_state == on ]]; then
+        mapfile -t names < <(crew_names)
+        exec "${BASH_SOURCE[0]}" up "${names[@]}"
+    fi
+    while read -r n; do
+        got=$(hc get "$n" 2>/dev/null) || continue
+        if is_asleep "$got"; then
+            hc kill "$n" >/dev/null
+            echo "$n: closed"
+        elif [[ $(jq -r .state <<<"$got") == live ]]; then
+            echo "$n: awake, left alone"
+        fi
+    done < <(crew_names)
+}
+
 # @cmd Show whether each named agent terminal is up or asleep; exit 1 if one is neither
 # @meta effect read
 # @meta require-tools hc
@@ -91,9 +115,11 @@ panes() {
     rc=0
     while read -r n; do
         if ! got=$(hc get "$n" 2>/dev/null) || [[ $(jq -r .state <<<"$got") != live ]]; then
+            # The crew is off unless asked for, so a missing one is not a fault.
+            grep -qxF "$n" < <(crew_names) && continue
             state=missing rc=1
         elif [[ -z $(jq -r '.status.app // empty' <<<"$got") ]]; then
-            if [[ $(jq -r '.foreground.argv // .argv // [] | join(" ")' <<<"$got") == */herdr/asleep* ]]; then
+            if is_asleep "$got"; then
                 state="asleep $(jq -r .address <<<"$got")"
             else
                 state="no agent" rc=1
@@ -139,11 +165,20 @@ check() {
     exec mise -C "$src" run check
 }
 
+# The panes that are always up; the crew, which has templates, is only there when asked for.
+standing() { jq -r '.panes[] | select(.template | not) | .name' "$(conf)"; }
+crew_names() { jq -r '.panes[] | select(.template) | .name' "$(conf)"; }
+
 _choice_pane() { jq -r '.panes[].name' "$(conf)"; }
 
 TIMER=skogai-herdr-up.timer
 
 # --- helpers -----------------------------------------------------------------
+
+# is_asleep <hc get output>: a live pane waiting in herdr/asleep, with no agent in it.
+is_asleep() {
+    jq -e '.state == "live" and (.status.app | not) and (.foreground.argv // .argv // [] | join(" ") | test("/herdr/asleep"))' <<<"$1" >/dev/null
+}
 
 # This script's folder, also when it is run through a link.
 here() { dirname "$(readlink -f "${BASH_SOURCE[0]}")"; }
