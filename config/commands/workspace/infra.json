@@ -1,0 +1,9 @@
+{
+  "about": "Containers, Cloudflare and everything that serves",
+  "cwd": "~/.config/containers/systemd",
+  "tabs": [
+    { "name": "podman", "run": "bin/quadlet-health", "split": [{ "dir": "right", "run": "podman ps" }] },
+    { "name": "cloudflare", "cwd": "~/skogai/.skogai/src/cloudflare", "run": "mise tasks" },
+    { "name": "git", "run": "lazygit" }
+  ]
+}
