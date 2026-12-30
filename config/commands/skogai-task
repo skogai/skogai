@@ -63,18 +63,18 @@ ls_() {
         all+=$(jq -c --arg p "$p" "$state_of"'.[] | select(.pull_request | not) | state_of as $s | select($s)
             | {project: $p, number, state: $s, title, url: .html_url}' <<<"$got")$'\n'
     done <<<"$names"
-    if [[ ${argc_json:-${SKOGAI_JSON:-}} ]]; then
-        jq -c . <<<"$all"
-    else
-        jq -r '[.state, "\(.project)#\(.number)", .title] | @tsv' <<<"$all" | column -t -s $'\t'
-    fi
+    # argc 1.25 does not apply a flag's $SKOGAI_JSON binding, so read the variable here too.
+    case ${argc_json:-${SKOGAI_JSON:-}} in
+    1 | true | yes) jq -c . <<<"$all" ;;
+    *) jq -r '[.state, "\(.project)#\(.number)", .title] | @tsv' <<<"$all" | column -t -s $'\t' ;;
+    esac
     return "$rc"
 }
 
 # @cmd Start a worker on an approved task, in its own worktree
 #
 # Refused when the task is not ready-for-agent, someone has it already, a stranger wrote it, or enough
-# workers run. Exit: 0 started, 1 something failed, 2 usage, 3 refused.
+# workers run. Exit: 0 started, 1 something failed or the worker waits for a person, 2 usage, 3 refused.
 # @meta effect write
 # @meta require-tools hc,git
 # @arg ref!    The task, as <project>#<number>
@@ -123,6 +123,7 @@ start() {
     echo "$name: started ($addr) in $tree"
     [[ $(jq -r '.first_message.sent' <<<"$got") != false ]] ||
         die 1 "the task did not reach $name; look with: hc read $name"
+    at_work "$name"
 }
 
 # @cmd Hand a task back: comment on the issue, mark it for a person and tell the orchestrator
@@ -200,6 +201,22 @@ L
 }
 
 live() { command -v hc >/dev/null && [[ $(hc get "$1" 2>/dev/null | jq -r .state) == live ]]; }
+
+# at_work <name>: wait until a new worker works. One that stands at a question, such as whether to trust
+# the folder, counts as sent by hc but does nothing until a person answers.
+at_work() {
+    local got _
+    for _ in {1..30}; do
+        got=$(hc get "$1" 2>/dev/null) || die 1 "$1 is gone; the task is still claimed"
+        [[ $(jq -r .state <<<"$got") == live ]] || die 1 "$1 ended at once; look with: hc read $1"
+        case $(jq -r '.status.state // empty' <<<"$got") in
+        blocked) die 1 "$1 waits for a person ($(jq -r '.status.message // "no reason given"' <<<"$got")); answer it with: hc attach $1" ;;
+        working | done) return 0 ;;
+        esac
+        sleep 0.5
+    done
+    echo "skogai task: $1 has not said that it is working; look with: hc read $1" >&2
+}
 
 # How many task workers run, over all projects. A worker is named after its worktree.
 workers() {

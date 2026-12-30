@@ -28,4 +28,5 @@ A task is a GitHub issue in the project's repo. Its label and assignee are its w
 - **`ready-for-agent` is Skogix's approval to start.** An agent sets it, or uses `skogai task new --ready`, only when Skogix asked for that task.
 - `start` refuses an issue written by anyone but the account `gh` is signed in to, because anyone can open an issue on a public repo. `SKOGAI_TASK_AUTHORS` adds more accounts.
 - A worker gets its own git worktree, `tmp/task-<n>` in the checkout, on the branch `task/<n>`, and an `hc` terminal named `<project>-<n>`. At most two task workers run at once.
+- `start` exits 1 when the worker waits at a question, such as whether to trust the folder. The task stays claimed; a person answers with `hc attach <project>-<n>`. Claude Code can ask about trust the first time in a project, and for a submodule it asks about the git folder under `.git/modules/`.
 - `report` comments on the issue, hands it back and tells `skogai-orchestrator`. Whoever gets the report checks the result before merging, then removes the worktree with `git worktree remove`.
