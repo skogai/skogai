@@ -1,0 +1,12 @@
+cmd "project" help="The projects Skogix works on, each from one file" effect=read subcommand_required=#true {
+    long_help "The projects Skogix works on, each from one file\n\nPublic ones are in config/projects/, private ones in ~/.config/skogai/projects/. The README there has\nthe format."
+    cmd "ls" help="List the projects with their open tasks and running workers" effect=read {
+        long_help "List the projects with their open tasks and running workers\n\nExit: 0 ok, 1 when the tasks of a project could not be read (its counts are then missing)."
+        flag "--names" help="Only the names, without asking GitHub"
+    }
+    cmd "show" help="Print one project as JSON, checked and with its folder expanded" effect=read {
+        arg "<name>" help="Project to print" {
+            complete run="skogai __complete argc --module project -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+}

@@ -10,6 +10,7 @@ Guidance for coding agents (Claude Code, Codex) working in this repository. `CLA
 
 - `config/commands/`: the hub's `skogai` commands. A module is one argc script, `skogai-<name>`, with a generated `.usage.kdl` and any data in `<name>/`. Use the `skogai-modules` skill to make or change one (`skogai module new`, `kdl --write`, `check`); list all with `skogai commands`.
 - `config/commands/workspace/`: one JSON file per workspace (a Herdr space with its tabs), opened with `skogai workspace up <name>`; its README has the format.
+- `config/projects/`: one JSON file per public project; private ones are in `~/.config/skogai/projects/`, never here. `skogai project ls` lists them, `skogai task` creates a task (a GitHub issue in the project's repo), starts a worker on it and hands it back. The README has the format and the task states.
 - `config/rules/`: the owner's rules for every agent in every project, one file each. `skogai rules install`, which `skogai update` runs, delivers them; edit them here, never in an agent's own files.
 - `config/settings/`: the JSON settings of Claude Code, opencode and Cursor, in each agent's own format: `<agent>/base.json`, and `<agent>/<tool>.json` for machines that pass the tool's test in `tools.json`. `skogai settings install`, also run by `skogai update`, merges them in; a value set on the machine wins.
 - `PROJECT.md` is the goal and `.skogai/knowledge/decisions/` the settled choices, one file each; run `skogai decisions ls` before proposing an alternative.

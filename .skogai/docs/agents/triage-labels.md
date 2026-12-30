@@ -15,3 +15,5 @@ The skills speak in terms of seven canonical triage roles: two category roles an
 When a skill mentions a role (e.g. "apply the `ready-for-agent` triage label"), use the corresponding label string from this table.
 
 Edit the right-hand column to match whatever vocabulary you actually use.
+
+`skogai task` uses `needs-triage`, `ready-for-agent` and `ready-for-human` as the states of a task, and creates them in a repo that lacks them. It also sets `ready-for-human` when a worker hands a task back; see `config/projects/README.md`.

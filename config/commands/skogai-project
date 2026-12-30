@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# @describe The projects Skogix works on, each from one file
+#
+# Public ones are in config/projects/, private ones in ~/.config/skogai/projects/. The README there has
+# the format.
+# @meta version 0.1.0
+# @meta binname skogai project
+# @meta require-tools argc,jq
+# @env SKOGAI_PROJECT_DIRS    Other folders with project files, separated by colons; the last one wins
+
+# shellcheck disable=SC2154 # argc_* are assigned by --argc-eval
+set -euo pipefail
+
+die() {
+    echo "skogai project: $2" >&2
+    exit "$1"
+}
+
+# @cmd List the projects with their open tasks and running workers
+#
+# Exit: 0 ok, 1 when the tasks of a project could not be read (its counts are then missing).
+# @meta effect read
+# @flag --names    Only the names, without asking GitHub
+ls_() {
+    local n tasks rc=0
+    if [[ ${argc_names:-} ]]; then
+        _choice_project
+        return
+    fi
+    tasks=$("$(here)/skogai-task" ls --json) || rc=1
+    while read -r n; do
+        load "$n" | jq -r --arg n "$n" --slurpfile t <(printf '%s\n' "$tasks") '
+            [$t[] | select(.project == $n)] as $mine
+            | def count(s): [$mine[] | select(.state == s)] | length;
+              [$n, .repo, "\(count("triage")) triage, \(count("ready")) ready, \(count("working")) working, \(count("human")) for you", .about // ""] | @tsv'
+    done < <(_choice_project) | column -t -s $'\t'
+    return "$rc"
+}
+
+# @cmd Print one project as JSON, checked and with its folder expanded
+# @meta effect read
+# @arg name![`_choice_project`]    Project to print
+show() { load "$argc_name"; }
+
+_choice_project() {
+    local d
+    while read -r d; do
+        [[ ! -d $d ]] || find "$d" -maxdepth 1 -name '*.json' -printf '%f\n'
+    done < <(dirs_) | sed 's/\.json$//' | sort -u
+}
+
+# --- helpers -----------------------------------------------------------------
+
+# This script's folder, also when it is run through a link.
+here() { dirname "$(readlink -f "${BASH_SOURCE[0]}")"; }
+
+dirs_() {
+    tr ':' '\n' <<<"${SKOGAI_PROJECT_DIRS:-$(here)/../projects:${XDG_CONFIG_HOME:-$HOME/.config}/skogai/projects}"
+}
+
+# load <name>: the file from the last folder that has it.
+load() {
+    local d file='' out
+    while read -r d; do
+        [[ ! -f $d/$1.json ]] || file=$d/$1.json
+    done < <(dirs_)
+    [[ $file ]] || die 2 "no project $1"
+    out=$(jq -ce --arg name "$1" --arg home "$HOME" '
+        def need(ok; $m): if ok then . else error($m) end;
+        need($name | test("^[a-z0-9][a-z0-9-]{0,23}$"); "the file name is lowercase letters, digits and hyphens, at most 24")
+        | need(.repo | type == "string" and test("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"); "repo is owner/name")
+        | need(.cwd | type == "string"; "cwd is missing")
+        | need(.agent | type == "array" and length > 0 and all(.[]; type == "string"); "agent is a list: the command and its arguments")
+        | {name: $name, about, repo, cwd: (.cwd | sub("^~(?=/|$)"; $home)), agent}
+    ' "$file" 2>&1) || die 1 "$file: ${out#jq: error*: }"
+    echo "$out"
+}
+
+command -v argc >/dev/null || die 1 "argc not found on PATH (mise use -g argc)"
+# argc exits 1 when it rejects a command line; skogai's contract says 2.
+argc_code=$(argc --argc-eval "$0" "$@") || exit
+[[ $argc_code != "command cat >&2"*$'\nexit 1' ]] || argc_code=${argc_code%1}2
+# Without a command argc prints the help and exits 0; that is a usage error too.
+[ $# -gt 0 ] || argc_code="{ ${argc_code%exit 0}} >&2; exit 2"
+eval "$argc_code"
