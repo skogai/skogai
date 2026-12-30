@@ -39,7 +39,7 @@ cmd "task" help="Tasks for agents: GitHub issues in the repo that owns the work"
         }
     }
     cmd "start" help="Start a worker on an approved task, in its own worktree" effect=write {
-        long_help "Start a worker on an approved task, in its own worktree\n\nRefused when the task is not ready-for-agent, someone has it already, a stranger wrote it, or enough\nworkers run. Exit: 0 started, 1 something failed, 2 usage, 3 refused."
+        long_help "Start a worker on an approved task, in its own worktree\n\nRefused when the task is not ready-for-agent, someone has it already, a stranger wrote it, or enough\nworkers run. Exit: 0 started, 1 something failed or the worker waits for a person, 2 usage, 3 refused."
         arg "<ref>" help="The task, as <project>#<number>" {
             complete type="none"
         }

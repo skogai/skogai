@@ -54,7 +54,7 @@ cat >"$tmp/bin/hc" <<'S'
 #!/usr/bin/env bash
 printf 'hc %s\n' "$*" >>"$LOG"
 case $1 in
-get) [[ -e $LIVE/$2 ]] && echo '{"state":"live"}' ;;
+get) [[ -e $LIVE/$2 ]] && echo "{\"state\":\"live\",\"status\":{\"state\":\"${HC_STATE:-working}\",\"message\":\"trust this folder\"}}" ;;
 run)
   [[ -z ${HC_FAIL:-} ]] || exit 1
   while [[ $1 != --name ]]; do shift; done
@@ -70,6 +70,7 @@ g() { git -c user.name=t -c user.email=t@t -c init.defaultBranch=main "$@"; }
 g init -q "$tmp/up" && g -C "$tmp/up" commit -q --allow-empty -m one && g clone -q "$tmp/up" "$tmp/co"
 jq -n --arg cwd "$tmp/co" '{repo: "o/r", cwd: $cwd, agent: ["claude", "-x"]}' >"$tmp/p/pr.json"
 
+unset SKOGAI_JSON SKOGAI_TASK_AUTHORS SKOGAI_TASK_WORKERS SKOGAI_TASK_REPORT_TO
 fail=0
 ok() { # ok <what> <command...>
   local what=$1
@@ -100,6 +101,8 @@ check "new without a check is refused" 2 check new pr --title t --why w --done d
 check "start refuses a task in triage" 3 'is triage, not ready' start pr#1
 new "new --ready" 2 --ready
 check "ls shows both" 0 '^ready +pr#2 +new --ready' ls
+SKOGAI_JSON=false check "SKOGAI_JSON=false prints text" 0 '^ready +pr#2' ls
+SKOGAI_JSON=true check "SKOGAI_JSON=true prints JSON" 0 '"number":2' ls
 check "a bad reference is a usage error" 2 'bad task' start pr2
 check "an unknown project is a usage error" 2 'no project' start nope#1
 
@@ -117,6 +120,11 @@ SKOGAI_TASK_WORKERS=1 check "start stops at the limit" 3 '1 task workers are run
 jq '.issues[2].user.login = "stranger"' "$DB" >"$tmp/x" && mv "$tmp/x" "$DB"
 check "a stranger's issue is refused" 3 'written by stranger' start pr#3
 SKOGAI_TASK_AUTHORS="other, Stranger" HC_SENT=false check "a named author is allowed, a lost first message is reported" 1 'did not reach pr-3' start pr#3
+
+rm "${LIVE:?}"/*
+new "a fourth task" 4 --ready
+HC_STATE=blocked check "a worker at a question is reported" 1 'pr-4 waits for a person \(trust this folder\)' start pr#4
+ok "it stays claimed" db '.issues[3].assignees | length' 1
 
 touch "$LIVE/skogai-orchestrator"
 check "report" 0 '^u#c$' report "done" pr#2 --summary "It works" --pr link --check "make test: passed"
