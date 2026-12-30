@@ -8,6 +8,7 @@
 # @meta version 0.1.0
 # @meta binname skogai rules
 # @meta require-tools argc,jq,yq
+# @meta check check --strict
 # @meta inherit-flag-options
 # @flag --json $SKOGAI_JSON    Structured output
 

@@ -7,6 +7,7 @@
 # @meta version 0.2.0
 # @meta binname skogai repos
 # @meta require-tools argc,mise,jq
+# @meta check check
 
 # shellcheck disable=SC2154 # argc_* are assigned by --argc-eval
 set -euo pipefail

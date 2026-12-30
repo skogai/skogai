@@ -10,6 +10,7 @@
 # @meta version 0.1.0
 # @meta binname skogai mail
 # @meta require-tools argc,jq,curl,git
+# @meta check inbox
 # @env AGENTMAIL_URL=https://agentmail.skogai.se   The agentmail server
 
 # shellcheck disable=SC2154 # argc_* are assigned by --argc-eval
