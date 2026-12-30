@@ -20,9 +20,16 @@ cp -R "$hub/config/commands/"{rules,skogai-rules,skogai-rules.usage.kdl} "$fixtu
 git init -q "$work/project"
 cd "$work/project"
 
+# Tools may be mise shims, which look for their config in the real home.
+# Put the real binaries first. node is here because codex can be a node script.
+tool_path=$PATH
+for t in node codex skogai argc jq yq; do
+  if bin=$(mise which "$t" 2>/dev/null); then tool_path=$(dirname "$bin"):$tool_path; fi
+done
+
 # Keep only tool lookup paths. HOME and TMPDIR are private sibling directories.
 # The fixture explicitly models a Codex agent launched with this hub's config.
-env -i PATH="$PATH" HOME="$work/home" TMPDIR="$work/temp" \
+env -i PATH="$tool_path" HOME="$work/home" TMPDIR="$work/temp" \
   SKOGAI_CONFIG_DIR="$fixture" SKOGAI_AGENT=codex \
   bash -euo pipefail -s -- "${1:-}" <<'CHECK'
 umask 077

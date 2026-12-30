@@ -1,0 +1,6 @@
+{
+  "about": "The hub: config, docs, agent context and the skogai modules",
+  "repo": "skogai/skogai",
+  "cwd": "~/skogai",
+  "agent": ["claude"]
+}

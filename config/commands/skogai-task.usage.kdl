@@ -1,0 +1,75 @@
+cmd "task" help="Tasks for agents: GitHub issues in the repo that owns the work" effect=write subcommand_required=#true {
+    long_help "Tasks for agents: GitHub issues in the repo that owns the work\n\nnew writes one, start gives it to a worker, report hands it back. The state is the issue's label and\nassignee; config/projects/README.md has the table."
+    cmd "new" help="Create a task that an agent can do without asking anything" effect=write {
+        flag "--title" required=#true help="What will be true when it is done, in one line" {
+            arg "<title>" {
+                complete type="none"
+            }
+        }
+        flag "--why" required=#true help="The reason for it and what the agent has to know" {
+            arg "<why>" {
+                complete type="none"
+            }
+        }
+        flag "--done" required=#true help="What exists when it is done" {
+            arg "<done>" {
+                complete type="none"
+            }
+        }
+        flag "--check" required=#true var=#true help="A command that must pass, or something to look at; repeat it" {
+            arg "<check>" {
+                complete type="none"
+            }
+        }
+        flag "--avoid" var=#true help="What not to touch or do; repeat it" {
+            arg "<avoid>" {
+                complete type="none"
+            }
+        }
+        flag "--ready" help="Skogix has approved it, so an agent may start; otherwise it waits in triage"
+        arg "<project>" help="Project that owns the work" {
+            complete run="skogai __complete argc --module task -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "ls" help="List the open tasks" effect=read {
+        long_help "List the open tasks\n\nExit: 0 ok, 1 when the issues of a project could not be read."
+        flag "--json" env="SKOGAI_JSON" help="One JSON object per task"
+        arg "[project]" help="Only this project" {
+            complete run="skogai __complete argc --module task -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "start" help="Start a worker on an approved task, in its own worktree" effect=write {
+        long_help "Start a worker on an approved task, in its own worktree\n\nRefused when the task is not ready-for-agent, someone has it already, a stranger wrote it, or enough\nworkers run. Exit: 0 started, 1 something failed, 2 usage, 3 refused."
+        arg "<ref>" help="The task, as <project>#<number>" {
+            complete type="none"
+        }
+    }
+    cmd "report" help="Hand a task back: comment on the issue, mark it for a person and tell the orchestrator" effect=write {
+        flag "--summary" required=#true help="The result, or the question that blocks it" {
+            arg "<summary>" {
+                complete type="none"
+            }
+        }
+        flag "--pr" help="Link to the pull request" {
+            arg "<pr>" {
+                complete type="none"
+            }
+        }
+        flag "--check" var=#true help="A check that was run and how it went; repeat it" {
+            arg "<check>" {
+                complete type="none"
+            }
+        }
+        flag "--left" var=#true help="Something left open; repeat it" {
+            arg "<left>" {
+                complete type="none"
+            }
+        }
+        arg "<outcome>" {
+            choices "done" "blocked"
+        }
+        arg "<ref>" help="The task, as <project>#<number>" {
+            complete type="none"
+        }
+    }
+}

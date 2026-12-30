@@ -1,0 +1,6 @@
+{
+  "about": "The skogai program",
+  "repo": "skogai/cli",
+  "cwd": "~/skogai/.skogai/src/cli",
+  "agent": ["claude"]
+}
