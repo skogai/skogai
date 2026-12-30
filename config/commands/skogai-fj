@@ -13,6 +13,8 @@
 # Completion: skogai-fj.usage.kdl and skogai-fj.usage.d/, generated from fj's
 # help by skogai-fj.usage.py; run it after an fj upgrade. Live values come from
 # `skogai fj __complete` below.
+#
+# @meta check whoami
 set -euo pipefail
 
 host=git.skogai.se

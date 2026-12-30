@@ -5,6 +5,7 @@
 # @meta version 0.1.0
 # @meta binname skogai workspace
 # @meta require-tools argc,jq
+# @meta check ls
 # @env SKOGAI_WORKSPACE_DIR    Another folder with workspace files
 
 # shellcheck disable=SC2154 # argc_* are assigned by --argc-eval

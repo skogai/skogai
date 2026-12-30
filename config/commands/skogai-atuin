@@ -6,6 +6,7 @@
 # @meta version 0.2.0
 # @meta binname skogai atuin
 # @meta require-tools argc
+# @meta check health
 # @env ATUIN_SYNC_MAX_AGE_HOURS=24   Hours since the last sync before health fails
 
 # shellcheck disable=SC2154 # argc_* are assigned by --argc-eval

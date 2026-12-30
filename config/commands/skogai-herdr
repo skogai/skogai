@@ -5,6 +5,7 @@
 # @meta version 0.7.0
 # @meta binname skogai herdr
 # @meta require-tools argc,jq
+# @meta check panes
 # @env SKOGAI_HERDR_PANES    Another panes.json; task files are read beside it
 
 # shellcheck disable=SC2154 # argc_* are assigned by --argc-eval

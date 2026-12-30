@@ -3,6 +3,7 @@
 # @meta version 0.1.0
 # @meta binname skogai gaming
 # @meta require-tools argc,systemctl,pgrep,pkill
+# @meta check on --dry-run
 
 # shellcheck disable=SC2154 # argc_* are assigned by --argc-eval
 set -euo pipefail
