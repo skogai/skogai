@@ -246,6 +246,9 @@ def main():
         sys.exit(__doc__)
     else:
         PARTS.mkdir(exist_ok=True)
+        # A command that fj dropped leaves its part behind, and --check would fail on it.
+        for path in set(PARTS.glob("*.kdl")) - set(files):
+            path.unlink()
         for path, text in files.items():
             path.write_text(text)
 

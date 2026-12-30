@@ -105,6 +105,26 @@ if command -v usage >/dev/null; then
   out=$(usage complete-word -f "$work/issue.kdl" -- fj issue edit 1 labels --a 2>"$work/err")
   check "flags complete after a value" [ "${out%%[[:space:]]*}" = --add ]
 fi
+# The generator writes beside itself, so run a copy, with a stub fj that only has help.
+mkdir -p "$work/gen/skogai-fj.usage.d" "$work/help-bin"
+cp "$hub/config/commands/skogai-fj.usage.py" "$work/gen/"
+cat >"$work/help-bin/fj" <<'STUB'
+#!/usr/bin/env bash
+case "$*" in
+-h) printf '%s\n' 'Usage: fj [OPTIONS] <COMMAND>' '' 'Commands:' '  wiki    Wiki pages' '  whoami  Show the user' '' \
+  'Options:' '  -H, --host <HOST>  The host' '  -h, --help  Print help' ;;
+"wiki -h") printf '%s\n' 'Usage: fj wiki <COMMAND>' '' 'Commands:' '  view  View a page' ;;
+*) printf '%s\n' "Usage: fj ${*% -h}" ;;
+esac
+STUB
+chmod +x "$work/help-bin/fj"
+generate() { PATH=$work/help-bin:$real_path "$work/gen/skogai-fj.usage.py" "$@"; }
+echo old >"$work/gen/skogai-fj.usage.d/old.kdl"
+check "the generator runs" generate
+check "a leftover part file is removed" [ ! -e "$work/gen/skogai-fj.usage.d/old.kdl" ]
+check "a current part file is written" grep -q '^cmd "view"' "$work/gen/skogai-fj.usage.d/wiki.kdl"
+check "--check passes after the generator" generate --check
+
 if PATH=$real_path command -v fj >/dev/null; then
   check "the sidecar matches the installed fj" env PATH="$real_path" "$hub/config/commands/skogai-fj.usage.py" --check
 fi

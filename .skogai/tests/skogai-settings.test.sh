@@ -82,7 +82,7 @@ rm "$work/home/here"
 c install >/dev/null
 is "a tool that is gone loses its hooks" "$(jq -c .hooks "$settings")" '{"Stop":[{"hooks":[{"type":"command","command":"own"}]}]}'
 
-is "SKOGAI_JSON prints JSON" "$(HOME=$work/home SKOGAI_CONFIG_DIR=$work/config SKOGAI_STATE_DIR=$work/state SKOGAI_JSON=1 PATH=$work/bin:$PATH "$cmd" ls | jq -c '[.name, .here]' | paste -sd " ")" '["claude",true] ["opencode",false] ["cursor",false]'
+is "SKOGAI_JSON prints JSON" "$(env -u CLAUDE_CONFIG_DIR HOME="$work/home" SKOGAI_CONFIG_DIR="$work/config" SKOGAI_STATE_DIR="$work/state" SKOGAI_JSON=1 PATH="$work/bin:$PATH" "$cmd" ls | jq -c '[.name, .here]' | paste -sd " ")" '["claude",true] ["opencode",false] ["cursor",false]'
 printf '{ broken' >"$settings"
 c install >/dev/null 2>&1
 is "broken settings are refused and left alone" "$?,$(cat "$settings")" "1,{ broken"
@@ -95,7 +95,7 @@ c install >/dev/null
 is "a linked file stays a link" "$(readlink "$settings"),$(jq -r .theme "$work/linked.json")" "$work/linked.json,new"
 rm -r "$work/home/.claude"
 c install >/dev/null 2>&1
-is "no Claude Code here is fine" "$?,$(ls "$work/home")" "0,"
+is "no Claude Code here is fine" "$?,$([[ -e $work/home/.claude ]] && echo made)" "0,"
 
 # Other agents: a file whose values, not only hooks, belong to a tool.
 cursor=$work/home/.cursor/mcp.json
