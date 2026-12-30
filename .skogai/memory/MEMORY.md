@@ -2,4 +2,5 @@
 - [Spirit, not template](skogai-spirit-not-template.md) — old routing/runner docs give the why; never port their mechanisms
 - [Owner mail must arrive](owner-mail-must-arrive.md) — personal skogsund.se mail to Gmail outranks all other mail goals; count by messageId, not log rows
 - [Always commit](always-commit.md) — commit, merge to master and release finished work without asking; machine changes go through the skogai CLI
+- [No Anthropic API key](no-anthropic-api-key.md) — never suggest or configure one, in LiteLLM or elsewhere
 - [Use cf for Cloudflare](use-cf-cli-for-cloudflare.md) — change Cloudflare with the `cf` CLI, never dashboard steps
