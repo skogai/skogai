@@ -29,5 +29,6 @@ esac
 case ${1:-status} in
 token) exec podman exec "$c" cat /data/secret.token ;;
 mcp) exec podman exec -i "$c" node --no-warnings mcp-stdio.mjs "${@:2}" ;;
+cli) exec podman exec -i "$c" node --no-warnings cli.mjs "${@:2}" ;;
 *) hub "${@:-status}" ;;
 esac
