@@ -4,7 +4,7 @@ Guidance for coding agents (Claude Code, Codex) working in this repository. `CLA
 
 ## What this repo is
 
-`skogai/skogai` is the root/hub repo for the SkogAI setup (`$SKOGAI` = `/home/skogix/skogai`). It holds config, docs, agent context and the hub's own `skogai` commands; larger code lives in the submodules under `.skogai/src/`. It is being rebuilt from a minimal base, so treat everything as early-stage and add things only when asked. The repo is public.
+`skogai/skogai` is the hub of the SkogAI setup (`$SKOGAI` = `/home/skogix/skogai`). It holds config, docs, agent context and the hub's own `skogai` commands; larger code lives in the submodules under `.skogai/src/`. It is being rebuilt from a minimal base, so treat everything as early-stage and add things only when asked. The repo is public.
 
 ## Layout and conventions
 
