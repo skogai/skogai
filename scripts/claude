@@ -1,0 +1,38 @@
+#!/bin/bash
+
+# So for minimal settings with only their own plugins:
+# [$skogix]
+# --setting-sources "" or just omit specific sources to load none
+# --tools "" actually works for setting no tools
+# --plugin-dir needs to be the actual plugins dir and not the marketplace
+# [/$skogix]
+
+# Set config dir BEFORE launching claude (env vars in settings.json are too late)
+export CLAUDE_CONFIG_DIR="/skogai/config/claude"
+# export LETTA_BASE_URL="http://localhost:8283"
+# export LETTA_HOME=/home/skogix
+export LETTA_API_KEY="sk-let-ODA5YTk4ZDEtOTUxNi00ODJjLThhYjUtYjQyZGJkMzRmNjAwOjJhNDk2OTlmLTEzMmMtNDQ0OS04ZDI1LWRhNDdiYjc1NGJhNA=="
+export LETTA_AGENT_ID="agent-99637f77-c9f3-4f88-b8d4-3a989086b6a0"
+export LETTA_HOME="/skogai"
+export LETTA_MODE="whisper"
+export TMPDIR="/skogai/tmp"
+
+export CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1
+export CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1
+export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1
+export CLAUDE_CODE_TASK_LIST_ID="SkogTask"
+export CLAUDE_CODE_TEAM_NAME="SkogAI"
+export CLAUDE_CODE_TMPDIR="/home/skogix/tmp"
+export CLAUDE_CODE_PLAN_MODE_REQUIRED=true
+export CLAUDE_CODE_SHELL="/usr/bin/zsh"
+# export ENABLE_TOOL_SEARCH=true
+export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 # Force off
+export ENABLE_EXPERIMENTAL_MCP_CLI=true
+
+# Pattern Matches
+# **/*.ts All TypeScript files in any directory
+# src/**/* All files under src/ directory
+# *.md Markdown files in the project root
+# src/components/*.tsx React components in a specific directory
+source /home/skogix/.envrc
+claude --strict-mcp-config --mcp-config "/skogai/config/mcp.json" --setting-sources "project" --settings "/skogai/config/claude-settings.json" --no-chrome --dangerously-skip-permissions "$@"

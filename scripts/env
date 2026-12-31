@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+
+env | grep CLAUDE >tmp/context-env
+env | grep SKOGAI >>tmp/context-env

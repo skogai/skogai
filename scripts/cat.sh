@@ -1,3 +1,2 @@
 #!/usr/bin/env bash
-# Custom script for SkogCLI
-cat "$(cat "$@")"
+cat "$1"
