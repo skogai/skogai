@@ -197,8 +197,7 @@ def command(path, about=""):
     if subs and "Arguments" in sections:
         body += after_value(path, subs, sections.get("Options", []))
     # Many of fj's groups carry no description; say what is in them.
-    about = about or (own if not own.startswith("Usage") else "")
-    about = about or ", ".join(name for name, _ in subs)
+    about = about or own or ", ".join(name for name, _ in subs)
     head = f"cmd {quote(path[-1])}{describe(about)}"
     below = [line for name, text in subs for line in block(*command([*path, name], text))]
     return head, effect(path, usage), body, below
