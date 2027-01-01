@@ -29,6 +29,12 @@ with that `mise x ... --` when they are not installed machine-wide. It names the
 
 `-g` writes to `~/.config/mise/config.toml`. To leave that file alone, skip the line and prefix each
 driver call with `mise x argc jq yq usage --`.
+git submodule update --init .skogai/src/herdr                 # only skogai-herdr.test.sh needs it
+mise x argc jq yq usage -- .claude/skills/run-skogai/driver.sh smoke
+```
+
+The hub's mise config does not declare `argc`, `jq`, `yq` or `usage`, so prefix each driver call
+with that `mise x ... --` when they are not installed machine-wide.
 
 ## Run (agent path)
 
@@ -79,5 +85,6 @@ on a machine without herdr-core.
 - **`driver: argc not found`**: run `mise use -g argc jq yq usage`.
 - **`mise use -g` ends with `sudo requires a password` or `failed to rebuild system shims`**: the
   machine's `/etc/mise` already has `jq` and `yq`. The tools work anyway; go on.
+- **`driver: argc not found`**: use the `mise x argc jq yq usage --` prefix from Setup.
 - **`skogai-herdr.test.sh` fails with `hc got:` and nothing after it**: the herdr submodule is not
   checked out; see Setup.

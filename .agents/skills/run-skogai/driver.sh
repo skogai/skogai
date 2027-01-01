@@ -7,6 +7,7 @@
 #   driver.sh reset                     empty the sandbox
 #
 # The sandbox is tmp/run-skogai/{home,state,repo}. Needs skogai, argc, jq, yq and usage.
+# The sandbox is tmp/run-skogai/{home,state,repo}. Needs skogai, argc, jq and yq.
 set -uo pipefail
 
 hub=$(cd "$(dirname "${BASH_SOURCE[0]}")" && git rev-parse --show-toplevel)
@@ -25,6 +26,7 @@ make_box() {
   mkdir -p "$box/bin" "$box/state" "$box/repo" "$box/home/.claude" "$box/home/.codex" "$box/home/.gemini"
   [[ -d $box/repo/.git ]] || git init -q "$box/repo"
   for t in skogai argc jq yq usage; do
+  for t in skogai argc jq yq; do
     path=$(tool "$t") || exit 1
     ln -sfn "$path" "$box/bin/$t"
   done
@@ -113,6 +115,7 @@ tests() {
   export -f one_test
   # `mise use -g` only reaches PATH in a shell with mise activated, which an agent's often is not.
   export PATH=$box/bin:$PATH
+  export -f one_test
   printf '%s\0' "${files[@]}" | xargs -0 -P "$(nproc)" -I{} bash -c 'one_test "$1"' _ {}
 }
 
