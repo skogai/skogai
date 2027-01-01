@@ -113,7 +113,7 @@
       }
     },
     "meta": {
-      "last_updated": 1798750328.4175026,
+      "last_updated": 1798793662.0004034,
       "version": 2
     },
     "chattest": {
@@ -183,12 +183,12 @@
     "int": "$ json.int",
     "string": "$ json.string",
     "null": "$ string",
-    "bool": "$ json.bool",
-    "false": "$ json.false",
-    "true": "$ json.true",
+    "bool": "[$ true * $ false]",
+    "false": "$ binary.false",
+    "true": "$ binary.true",
     "void": "$ json._",
     "increment": "[$ json.int.zero * $ json.int.one]",
-    "datetime": "[@date:unix]",
+    "datetime": "[@date:now]",
     "list": "the ordering of something",
     "eid": "[$ entity.id * $ entity.gen]",
     "entity": {
@@ -231,9 +231,60 @@
       "history": "claude-history --show-dir --last --show-thinking --show-path --show-id --debug info --local --no-pager"
     },
     "skogix": {
-      "notation": "[@file:\"/home/skogix/dot-skogai/ skogix/notation.md\"]",
+      "notation": "[@file:\"/home/skogix/docs/skogix/notation.md\"]",
       "readme": "[@file:\"/home/skogix/dot-skogai/personal/skogix/user.md\"]"
-    }
+    },
+    "five": "[{\"test\": [2,$ json.true]},{\"mynamedthing\": [[$ json.false, false, \"$ json.false\"] ,true,5,\"5\",5]}]",
+    "truefive": [
+      true,
+      5
+    ],
+    "foo": "[$ json.int.zero, [@type:datetime:\"mystring\":\"$.foo\":\"true\":\"json.int.zero\"],$ datetime,452,$json.bool,\"$json.int.zero\"]",
+    "binary": {
+      "false": 0,
+      "true": 1,
+      "bool": {
+        "true": "$ binary.true",
+        "false": "$ binary.false"
+      }
+    },
+    "one": 1,
+    "two": 2,
+    "1": 2,
+    "2": 2,
+    "ERROR": {
+      "number": "$ int",
+      "description": "$ string"
+    },
+    "a": {
+      "b": "$ b"
+    },
+    "b": "huhu",
+    "claudespecial": "[basecase, 5]",
+    "basecase": "basecase"
   },
-  "credentials": {}
+  "credentials": {},
+  "$datetime": "[@date:now]",
+  "": 5,
+  "[$": {
+    "five]": 5
+  },
+  "$binary": {
+    "true": 1,
+    "false": 0
+  },
+  "$swedish": {
+    "true": "\\\"Sant\\\"",
+    "bool": "[$ swedish.true * $ swedish.false]"
+  },
+  "$ERROR": "[$ ERROR.description * $ ERROR.number]",
+  "$a": "a",
+  "basecase": "[$int,$string,$list]",
+  "$claudespecial": {
+    "basecase": [
+      52,
+      "mystring",
+      []
+    ]
+  }
 }
