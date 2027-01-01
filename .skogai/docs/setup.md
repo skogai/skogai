@@ -166,8 +166,9 @@ skogai doctor --strict   # exits 0 (not built yet: #8–#12)
 - **Bitwarden secrets:** `export BW_SESSION="$(bw unlock --raw)"` in the shell
   that runs mise. Only needed for secrets with `provider = "bitwarden"`. See
   `research/fnox-secrets.md`.
-- **Agent identity:** `SKOGAI_AGENT=skogix` in the global mise config `[env]`
-  (decision `agent-mail-identity`). Not needed for bootstrap.
+- **Agent identity:** `SKOGAI_AGENT = { default = "skogix" }` in the global mise config
+  `[env]`. It has to be a default: a plain value replaces the name an agent starts with, such as
+  Claude Code's `claude` from `config/settings/claude/base.json` (decision `agent-mail-identity`). Not needed for bootstrap.
 
 ## Open questions
 
