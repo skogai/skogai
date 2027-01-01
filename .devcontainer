@@ -14,5 +14,6 @@
   "mounts": [],
   "containerEnv": {},
   "remoteEnv": {},
-  "postCreateCommand": "mise install"
+  "postCreateCommand": "mise install && mise use -g argc jq yq usage",
+  "waitFor": "postCreateCommand"
 }
