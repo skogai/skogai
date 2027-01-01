@@ -22,6 +22,7 @@ You need git and mise, version `2026.10.4` or newer, activated in your shell.
 git clone https://github.com/skogai/skogai.git
 cd skogai
 mise install
+mise use -g argc jq yq usage   # the hub's commands need these
 skogai --help
 ```
 

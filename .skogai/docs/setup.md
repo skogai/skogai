@@ -78,6 +78,7 @@ container without systemd (#13), may not get it; there the fallback is
 cd ~/skogai
 mise trust          # (guess) needed once for a config outside mise's trusted paths
 mise install
+mise use -g argc jq yq usage  # the hub's commands need these; its mise config does not declare them
 ```
 
 **Why:** installs everything in `[tools]`: the `skogai` program through the

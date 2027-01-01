@@ -16,6 +16,7 @@ On skogix's machines everything is already on PATH. In a fresh clone, with mise 
 export MISE_DEFAULT_CONFIG_FILENAME=.skogai/config/mise.toml  # where this repo keeps its mise config
 export MISE_TRUSTED_CONFIG_PATHS=$PWD                         # trust this clone's mise files
 mise install
+mise use -g argc jq yq usage                                   # the hub's mise config does not declare them
 git submodule update --init .skogai/src/herdr                 # only skogai-herdr.test.sh needs it
 mise x packslip:github.com/skogai/cli argc jq yq usage -- .claude/skills/run-skogai/driver.sh smoke
 ```
@@ -23,6 +24,11 @@ mise x packslip:github.com/skogai/cli argc jq yq usage -- .claude/skills/run-sko
 The hub's mise config does not declare `argc`, `jq`, `yq` or `usage`, so prefix each driver call
 with that `mise x ... --` when they are not installed machine-wide. It names the CLI too, because
 `mise x` with a tool list does not install the other tools in the config.
+.claude/skills/run-skogai/driver.sh smoke
+```
+
+`-g` writes to `~/.config/mise/config.toml`. To leave that file alone, skip the line and prefix each
+driver call with `mise x argc jq yq usage --`.
 
 ## Run (agent path)
 
@@ -70,5 +76,8 @@ on a machine without herdr-core.
 ## Troubleshooting
 
 - **`driver: argc not found`**: use the `mise x packslip:github.com/skogai/cli argc jq yq usage --` prefix from Setup.
+- **`driver: argc not found`**: run `mise use -g argc jq yq usage`.
+- **`mise use -g` ends with `sudo requires a password` or `failed to rebuild system shims`**: the
+  machine's `/etc/mise` already has `jq` and `yq`. The tools work anyway; go on.
 - **`skogai-herdr.test.sh` fails with `hc got:` and nothing after it**: the herdr submodule is not
   checked out; see Setup.
