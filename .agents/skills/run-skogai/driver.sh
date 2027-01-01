@@ -26,7 +26,6 @@ make_box() {
   mkdir -p "$box/bin" "$box/state" "$box/repo" "$box/home/.claude" "$box/home/.codex" "$box/home/.gemini"
   [[ -d $box/repo/.git ]] || git init -q "$box/repo"
   for t in skogai argc jq yq usage; do
-  for t in skogai argc jq yq; do
     path=$(tool "$t") || exit 1
     ln -sfn "$path" "$box/bin/$t"
   done

@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# @describe See what this machine's services use, and start, stop or keep them off. Covers the quadlet containers and the units in ~/.config/systemd/user.
+# @meta version 0.1.0
+# @meta binname skogai service
+# @meta require-tools argc,systemctl,journalctl,awk
+# @meta check ls --help
+
+# shellcheck disable=SC2154 # argc_* are assigned by --argc-eval
+set -euo pipefail
+
+# @cmd List services with their state, CPU, memory and swap, biggest first
+#
+# CPU is measured over one second; 100% is one core. STATE says "off" for a
+# service that `off` keeps down.
+# @meta effect read
+# @flag -a --all    Also list services that are not running
+ls_() {
+    local -a units
+    mapfile -t units < <(unit_names)
+    [[ ${#units[@]} -gt 0 ]] || return 0
+    {
+        usage_of "${units[@]}"
+        sleep "${SKOGAI_SERVICE_SAMPLE:-1}"
+        echo "second-sample"
+        usage_of "${units[@]}"
+    } | awk -v all="${argc_all:-}" -v dropin="$DROPIN" '
+        function num(v) { return v ~ /^[0-9]+$/ && length(v) < 19 ? v : 0 }
+        function flush(   name) {
+            name = p["Id"]; sub(/\.service$/, "", name)
+            if (name != "" && !second) { cpu[name] = num(p["CPUUsageNSec"]); at[name] = p["now"] }
+            else if (name != "") {
+                off = index(p["DropInPaths"], dropin) > 0
+                if (all || off || p["ActiveState"] != "inactive") {
+                    dt = p["now"] - at[name]
+                    pct = dt > 0 ? (num(p["CPUUsageNSec"]) - cpu[name]) / dt / 1e7 : 0
+                    if (pct < 0) pct = 0
+                    mem = num(p["MemoryCurrent"]) / 1048576; swap = num(p["MemorySwapCurrent"]) / 1048576
+                    state = p["ActiveState"]
+                    if (off) state = state == "inactive" ? "off" : state "+off"
+                    printf "%d\t%-32s %-12s %5d%% %7d %7d %8d\n", mem + swap, name, state, pct, mem, swap, p["NRestarts"]
+                }
+            }
+            delete p
+        }
+        /^second-sample$/ { flush(); second = 1; next }
+        /^now=/ { now = substr($0, 5); next }
+        /^$/ { flush(); next }
+        { i = index($0, "="); p[substr($0, 1, i - 1)] = substr($0, i + 1); p["now"] = now }
+        END { flush() }
+    ' | sort -rn | cut -f2- | {
+        printf '%-32s %-12s %6s %7s %7s %8s\n' SERVICE STATE CPU MEM_MB SWAP_MB RESTARTS
+        cat
+    }
+}
+
+# @cmd Start services
+# @meta effect write
+# @arg service+[`_choice_service`]
+start() {
+    local s
+    for s in "${argc_service[@]}"; do
+        if [[ -e $(dropin_path "$s") ]]; then
+            echo "$s is off; use: skogai service on $s" >&2
+            return 3
+        fi
+    done
+    control start
+}
+
+# @cmd Stop services until the next boot, or until something starts them
+# @meta effect destructive
+# @arg service+[`_choice_service`]
+stop() { control stop; }
+
+# @cmd Restart services
+# @meta effect destructive
+# @arg service+[`_choice_service`]
+restart() { control restart; }
+
+# @cmd Stop services and keep them off, also after a reboot, until `on`
+# @meta effect destructive
+# @arg service+[`_choice_service`]
+off() {
+    local s f
+    for s in "${argc_service[@]}"; do
+        f=$(dropin_path "$s")
+        mkdir -p "${f%/*}" || return 4
+        # A condition that is never true: systemd skips the start without an error.
+        printf '%s\n' '# Written by: skogai service off' '[Unit]' \
+            'ConditionPathExists=/nonexistent/skogai-service-off' >"$f" || return 4
+    done
+    systemctl --user daemon-reload
+    control stop
+}
+
+# @cmd Undo `off` and start the services
+# @meta effect write
+# @arg service+[`_choice_service`]
+on() {
+    local s f
+    for s in "${argc_service[@]}"; do
+        f=$(dropin_path "$s")
+        rm -f "$f" || return 4
+        rmdir "${f%/*}" 2>/dev/null || true
+    done
+    systemctl --user daemon-reload
+    control start
+}
+
+# @cmd Print a service's latest log lines
+# @meta effect read
+# @arg service![`_choice_service`]
+# @option -n --lines=50    How many lines
+logs() {
+    journalctl --user -u "$argc_service.service" -n "$argc_lines" --no-pager
+}
+
+DROPIN=90-skogai-off.conf
+
+user_units() { echo "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"; }
+
+dropin_path() { echo "$(user_units)/$1.service.d/$DROPIN"; }
+
+# control <verb>: run it on the chosen services and print the state they end in.
+control() {
+    local s rc=0
+    systemctl --user "$1" "${argc_service[@]/%/.service}" || rc=1
+    for s in "${argc_service[@]}"; do
+        echo "$s: $(systemctl --user is-active "$s.service" || true)"
+    done
+    return "$rc"
+}
+
+# The state and counters of every unit, one block each, after the time in seconds.
+usage_of() {
+    echo "now=$(awk '{print $1}' /proc/uptime)"
+    systemctl --user show "$@" -p Id,ActiveState,MemoryCurrent,MemorySwapCurrent,CPUUsageNSec,NRestarts,DropInPaths
+}
+
+# Unit names: every quadlet container, and every service file of the user's own.
+unit_names() {
+    local quadlets=${SKOGAI_SERVICE_QUADLETS:-$HOME/.config/containers/systemd}
+    {
+        find "$quadlets" -name '*.container' -not -path '*/.git/*' -printf '%f\n' 2>/dev/null |
+            sed 's/\.container$/.service/'
+        find "$(user_units)" -maxdepth 1 -name '*.service' -not -name '*@.service' -printf '%f\n' 2>/dev/null
+    } | sort -u
+}
+
+_choice_service() { unit_names | sed 's/\.service$//'; }
+
+# argc exits 1 when it rejects a command line; skogai's contract says 2.
+argc_code=$(argc --argc-eval "$0" "$@") || exit
+[[ $argc_code != "command cat >&2"*$'\nexit 1' ]] || argc_code=${argc_code%1}2
+# Without a command argc prints the help and exits 0; that is a usage error too.
+[ $# -gt 0 ] || argc_code="{ ${argc_code%exit 0}} >&2; exit 2"
+eval "$argc_code"

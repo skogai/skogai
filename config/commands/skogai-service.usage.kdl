@@ -1,0 +1,41 @@
+cmd "service" help="See what this machine's services use, and start, stop or keep them off. Covers the quadlet containers and the units in ~/.config/systemd/user." effect=destructive subcommand_required=#true {
+    cmd "ls" help="List services with their state, CPU, memory and swap, biggest first" effect=read {
+        long_help "List services with their state, CPU, memory and swap, biggest first\n\nCPU is measured over one second; 100% is one core. STATE says \"off\" for a\nservice that `off` keeps down."
+        flag "-a --all" help="Also list services that are not running"
+    }
+    cmd "start" help="Start services" effect=write {
+        arg "<service>" var=#true {
+            complete run="skogai __complete argc --module service -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "stop" help="Stop services until the next boot, or until something starts them" effect=destructive {
+        arg "<service>" var=#true {
+            complete run="skogai __complete argc --module service -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "restart" help="Restart services" effect=destructive {
+        arg "<service>" var=#true {
+            complete run="skogai __complete argc --module service -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "off" help="Stop services and keep them off, also after a reboot, until `on`" effect=destructive {
+        arg "<service>" var=#true {
+            complete run="skogai __complete argc --module service -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "on" help="Undo `off` and start the services" effect=write {
+        arg "<service>" var=#true {
+            complete run="skogai __complete argc --module service -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "logs" help="Print a service's latest log lines" effect=read {
+        flag "-n --lines" default="50" help="How many lines" {
+            arg "<lines>" {
+                complete type="none"
+            }
+        }
+        arg "<service>" {
+            complete run="skogai __complete argc --module service -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+}
