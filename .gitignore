@@ -7,3 +7,7 @@
 /tmp
 /.skogai/logs/log.jsonl
 /.trail
+
+# Old settings file and its backups: they hold credentials and came back twice (2027-01-01)
+/config/config.json
+/config/backups/
