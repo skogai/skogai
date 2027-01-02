@@ -1,0 +1,14 @@
+# expect: FAIL dot-unsaved
+# expect: FAIL coverage
+Starting health checkup...
+agents ok core: ~/.local/bin/core
+machine ok failed-units: ignored stack-health.service
+tools ok doctor
+tools FAIL dot-unsaved: changed since last save: ~/.config/monitor.conf, ~/.config/keys.json
+tools ok dot-links
+tools FAIL coverage: 2 undecided, 0 conflicts: paint, widgets
+secrets ok age-keys: 1 keys
+shell ok history-sync: 0h ago
+2 of 8 checks failed
+health.service: Main process exited, code=exited, status=1/FAILURE
+health.service: Failed with result 'exit-code'.

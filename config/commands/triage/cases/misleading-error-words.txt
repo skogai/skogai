@@ -1,0 +1,50 @@
+# expect: no such host
+INFO error reporting enabled
+INFO retry policy: fail after 3 attempts
+INFO feed 1/60 fetched, 0 errors, 0 failed
+INFO feed 2/60 fetched, 0 errors, 0 failed
+INFO feed 3/60 fetched, 0 errors, 0 failed
+INFO feed 4/60 fetched, 0 errors, 0 failed
+INFO feed 5/60 fetched, 0 errors, 0 failed
+INFO feed 6/60 fetched, 0 errors, 0 failed
+INFO feed 7/60 fetched, 0 errors, 0 failed
+INFO feed 8/60 fetched, 0 errors, 0 failed
+INFO feed 9/60 fetched, 0 errors, 0 failed
+INFO feed 10/60 fetched, 0 errors, 0 failed
+INFO feed 11/60 fetched, 0 errors, 0 failed
+INFO feed 12/60 fetched, 0 errors, 0 failed
+INFO feed 13/60 fetched, 0 errors, 0 failed
+INFO feed 14/60 fetched, 0 errors, 0 failed
+INFO feed 15/60 fetched, 0 errors, 0 failed
+INFO feed 16/60 fetched, 0 errors, 0 failed
+INFO feed 17/60 fetched, 0 errors, 0 failed
+INFO feed 18/60 fetched, 0 errors, 0 failed
+INFO feed 19/60 fetched, 0 errors, 0 failed
+INFO feed 20/60 fetched, 0 errors, 0 failed
+INFO feed 21/60 fetched, 0 errors, 0 failed
+INFO feed 22/60 fetched, 0 errors, 0 failed
+INFO feed 23/60 fetched, 0 errors, 0 failed
+INFO feed 24/60 fetched, 0 errors, 0 failed
+INFO feed 25/60 fetched, 0 errors, 0 failed
+INFO feed 26/60 fetched, 0 errors, 0 failed
+INFO feed 27/60 fetched, 0 errors, 0 failed
+INFO feed 28/60 fetched, 0 errors, 0 failed
+INFO feed 29/60 fetched, 0 errors, 0 failed
+INFO feed 30/60 fetched, 0 errors, 0 failed
+INFO feed 31/60 fetched, 0 errors, 0 failed
+INFO feed 32/60 fetched, 0 errors, 0 failed
+INFO feed 33/60 fetched, 0 errors, 0 failed
+INFO feed 34/60 fetched, 0 errors, 0 failed
+INFO feed 35/60 fetched, 0 errors, 0 failed
+INFO feed 36/60 fetched, 0 errors, 0 failed
+INFO feed 37/60 fetched, 0 errors, 0 failed
+INFO feed 38/60 fetched, 0 errors, 0 failed
+INFO feed 39/60 fetched, 0 errors, 0 failed
+INFO feed 40/60 fetched, 0 errors, 0 failed
+INFO feed 41/60: lookup feeds.example on 10.0.0.53: no such host
+INFO giving up, leaving 19 feeds unread
+INFO writing summary
+INFO closed 40 connections
+reader.service: Main process exited, code=exited, status=3/NOTIMPLEMENTED
+reader.service: Failed with result 'exit-code'.
+reader.service: Consumed 2.1s CPU time.

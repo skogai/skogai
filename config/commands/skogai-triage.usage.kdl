@@ -1,0 +1,16 @@
+cmd "triage" help="Explain failed services with a small local model: what broke, and the log lines that show it" effect=read subcommand_required=#true {
+    long_help "Explain failed services with a small local model: what broke, and the log lines that show it\n\nThe model only reads. It gets numbered log lines and answers with line numbers, and the lines shown\nare printed from the log itself, so it can misjudge a log but not invent one. Logs go to\nSKOGAI_TRIAGE_URL and nowhere else."
+    cmd "ls" help="List the failed units, the user's and the system's" effect=read
+    cmd "run" help="Explain why units failed, from the log of their last run" effect=read {
+        long_help "Explain why units failed, from the log of their last run\n\nExit: 0 every unit was explained, 1 a log could not be read or the model gave no usable answer."
+        arg "[unit]" var=#true help="Only these; otherwise every failed unit" {
+            complete run="skogai __complete argc --module triage -- {{ words | shell_join }}" descriptions=#true
+        }
+    }
+    cmd "eval" help="Score models on logs with a known cause" effect=read {
+        long_help "Score models on logs with a known cause\n\nA case passes when the cited lines cover every cause and at most three other lines. The wording of the\nsummary is not scored. Exit: 0 all passed, 1 a case failed."
+        arg "[model]" var=#true help="Models to compare; otherwise SKOGAI_TRIAGE_MODEL" {
+            complete type="none"
+        }
+    }
+}

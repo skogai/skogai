@@ -1,0 +1,11 @@
+# expect: wiki\.example.*FAIL
+bridge: proxy -> wiki                  ok (probe) 10.0.0.4
+bridge: proxy -> forge                 ok (probe) 10.0.0.5
+tunnel: edge                           ok 4 connections
+hostname: forge.example                ok 200
+hostname: wiki.example                 FAIL login ok, origin http://wiki:8080: no answer
+hostname: chat.example                 ok 200
+secrets: WIKI_PASSWORD                 ok
+stack-health.service: Main process exited, code=exited, status=1/FAILURE
+stack-health.service: Failed with result 'exit-code'.
+Failed to start Health check for the stack.

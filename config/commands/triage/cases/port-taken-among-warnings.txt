@@ -1,0 +1,11 @@
+# expect: address already in use
+WARN deprecated option "log_format" will be removed in 3.0
+WARN no TLS certificate configured, serving plain HTTP
+INFO loading 14 plugins
+WARN plugin "metrics" is disabled
+INFO connecting to cache at 127.0.0.1:6379: ok
+ERROR listen tcp 0.0.0.0:8080: bind: address already in use
+INFO shutting down
+INFO closing cache connection
+web.service: Main process exited, code=exited, status=1/FAILURE
+web.service: Failed with result 'exit-code'.

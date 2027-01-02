@@ -1,0 +1,8 @@
+# expect: OOM|oom-kill
+index: 10000 documents
+index: 20000 documents
+index: 30000 documents
+indexer.service: A process of this unit has been killed by the OOM killer.
+indexer.service: Main process exited, code=killed, status=9/KILL
+indexer.service: Failed with result 'oom-kill'.
+indexer.service: Consumed 4min 2.120s CPU time, 7.8G memory peak.

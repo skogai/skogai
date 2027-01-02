@@ -1,0 +1,78 @@
+# expect: photos\.example.*FAIL
+UNIT                     FILE                  KIND   STATE     ACTIVE    RESULT
+wiki.service             wiki.container        app    enabled   active    ok
+wiki-data.service        wiki-data.volume      dep    generated inactive  ok
+wiki-net.service         wiki-net.network      dep    generated active    ok
+forge.service            forge.container       app    enabled   active    ok
+forge-data.service       forge-data.volume     dep    generated inactive  ok
+forge-net.service        forge-net.network     dep    generated active    ok
+chat.service             chat.container        app    enabled   active    ok
+chat-data.service        chat-data.volume      dep    generated inactive  ok
+chat-net.service         chat-net.network      dep    generated active    ok
+proxy.service            proxy.container       app    enabled   active    ok
+proxy-data.service       proxy-data.volume     dep    generated inactive  ok
+proxy-net.service        proxy-net.network     dep    generated active    ok
+edge.service             edge.container        app    enabled   active    ok
+edge-data.service        edge-data.volume      dep    generated inactive  ok
+edge-net.service         edge-net.network      dep    generated active    ok
+mail.service             mail.container        app    enabled   active    ok
+mail-data.service        mail-data.volume      dep    generated inactive  ok
+mail-net.service         mail-net.network      dep    generated active    ok
+music.service            music.container       app    enabled   active    ok
+music-data.service       music-data.volume     dep    generated inactive  ok
+music-net.service        music-net.network     dep    generated active    ok
+photos.service           photos.container      app    enabled   active    ok
+photos-data.service      photos-data.volume    dep    generated inactive  ok
+photos-net.service       photos-net.network    dep    generated active    ok
+notes.service            notes.container       app    enabled   active    ok
+notes-data.service       notes-data.volume     dep    generated inactive  ok
+notes-net.service        notes-net.network     dep    generated active    ok
+search.service           search.container      app    enabled   active    ok
+search-data.service      search-data.volume    dep    generated inactive  ok
+search-net.service       search-net.network    dep    generated active    ok
+cache.service            cache.container       app    enabled   active    ok
+cache-data.service       cache-data.volume     dep    generated inactive  ok
+cache-net.service        cache-net.network     dep    generated active    ok
+queue.service            queue.container       app    enabled   active    ok
+queue-data.service       queue-data.volume     dep    generated inactive  ok
+queue-net.service        queue-net.network     dep    generated active    ok
+bridge: proxy -> wiki                   ok (probe) 10.0.0.4
+bridge: proxy -> forge                  ok (probe) 10.0.0.5
+bridge: proxy -> chat                   ok (probe) 10.0.0.6
+bridge: proxy -> proxy                  ok (probe) 10.0.0.7
+bridge: proxy -> edge                   ok (probe) 10.0.0.8
+bridge: proxy -> mail                   ok (probe) 10.0.0.9
+bridge: proxy -> music                  ok (probe) 10.0.0.10
+bridge: proxy -> photos                 ok (probe) 10.0.0.11
+bridge: proxy -> notes                  ok (probe) 10.0.0.12
+bridge: proxy -> search                 ok (probe) 10.0.0.13
+bridge: proxy -> cache                  ok (probe) 10.0.0.14
+bridge: proxy -> queue                  ok (probe) 10.0.0.15
+hostname: wiki.example                  ok 200
+hostname: forge.example                 ok 200
+hostname: chat.example                  ok 200
+hostname: proxy.example                 ok 200
+hostname: edge.example                  ok 200
+hostname: mail.example                  ok 200
+hostname: music.example                 ok 200
+hostname: photos.example                FAIL login ok, origin http://photos:2283: no answer
+hostname: notes.example                 ok 200
+hostname: search.example                ok 200
+hostname: cache.example                 ok 200
+hostname: queue.example                 ok 200
+secrets: WIKI_PASSWORD                  ok
+secrets: FORGE_PASSWORD                 ok
+secrets: CHAT_PASSWORD                  ok
+secrets: PROXY_PASSWORD                 ok
+secrets: EDGE_PASSWORD                  ok
+secrets: MAIL_PASSWORD                  ok
+secrets: MUSIC_PASSWORD                 ok
+secrets: PHOTOS_PASSWORD                ok
+secrets: NOTES_PASSWORD                 ok
+secrets: SEARCH_PASSWORD                ok
+secrets: CACHE_PASSWORD                 ok
+secrets: QUEUE_PASSWORD                 ok
+stack-health.service: Main process exited, code=exited, status=1/FAILURE
+stack-health.service: Failed with result 'exit-code'.
+Failed to start Health check for the stack.
+stack-health.service: Consumed 9.4s CPU time over 1min 1s wall clock time, 224M memory peak.

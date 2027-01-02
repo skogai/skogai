@@ -1,0 +1,12 @@
+# expect: No space left on device
+LOG:  starting PostgreSQL 17.2 on x86_64-pc-linux-gnu
+LOG:  listening on IPv4 address "0.0.0.0", port 5432
+LOG:  database system was shut down at 2026-12-01 02:00:11 UTC
+PANIC:  could not write to file "pg_wal/xlogtemp.29": No space left on device
+LOG:  startup process (PID 29) was terminated by signal 6: Aborted
+LOG:  aborting startup due to startup process failure
+LOG:  database system is shut down
+db.service: Main process exited, code=exited, status=1/FAILURE
+db.service: Scheduled restart job, restart counter is at 5.
+db.service: Start request repeated too quickly.
+db.service: Failed with result 'exit-code'.
