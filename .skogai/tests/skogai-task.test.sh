@@ -42,6 +42,7 @@ case "$method $path" in
 "POST repos/o/r/labels") edit '.labels += [$b]' ;;
 "GET repos/o/r/issues") out "$(jq -c .issues "$DB")" ;;
 "POST repos/o/r/issues") edit '.issues += [$b + {number: (.issues | length + 1), html_url: "u", state: "open", user: {login: "me"}, assignees: [], labels: [$b.labels[] | {name: .}]}]' && out "$(jq -c '.issues[-1]' "$DB")" ;;
+"GET repos/o/r/issues/"*/comments) out "$(jq -c --argjson n "$n" '[.issues[] | select(.number == $n and .comment) | {user: {login: "me"}, created_at: "now", body: .comment}]' "$DB")" ;;
 "GET repos/o/r/issues/"*) out "$(jq -ce --argjson n "$n" '.issues[] | select(.number == $n)' "$DB")" ;;
 "POST repos/o/r/issues/"*/assignees) edit '(.issues[] | select(.number == $n)).assignees = [$b.assignees[] | {login: .}]' ;;
 "DELETE repos/o/r/issues/"*/assignees) edit '(.issues[] | select(.number == $n)).assignees = []' ;;
@@ -54,7 +55,9 @@ cat >"$tmp/bin/hc" <<'S'
 #!/usr/bin/env bash
 printf 'hc %s\n' "$*" >>"$LOG"
 case $1 in
-get) [[ -e $LIVE/$2 ]] && echo "{\"state\":\"live\",\"status\":{\"state\":\"${HC_STATE:-working}\",\"message\":\"trust this folder\"}}" ;;
+ls) echo "{\"terminals\":[{\"address\":\"t9\",\"name\":\"other\"}${HC_REMOTE:+,{\"address\":\"far/t4\",\"name\":\"skogai-orchestrator\"\}}]}" ;;
+send) [[ -z ${HC_SEND_FAIL:-} ]] ;;
+get) [[ -e "$LIVE/$2" ]] && echo "{\"state\":\"live\",\"status\":{\"state\":\"${HC_STATE:-working}\",\"message\":\"trust this folder\"}}" ;;
 run)
   [[ -z ${HC_FAIL:-} ]] || exit 1
   while [[ $1 != --name ]]; do shift; done
@@ -132,4 +135,12 @@ ok "the comment has the report" db '.issues[1].comment' $'**Done**: It works\n\n
 ok "it is handed back" db '.issues[1] | "\(.assignees | length) \([.labels[].name] | join(","))"' "0 ready-for-human"
 ok "the orchestrator hears of it" grep -qxF 'hc send skogai-orchestrator Task pr#2 is done: u#c' "$LOG"
 check "ls shows it for a person" 0 '^human +pr#2' ls
+check "show prints the state" 0 '^human  u$' show pr#2
+check "show prints the report" 0 '^\*\*Done\*\*: It works' show pr#2
+check "report says who was told" 0 'told skogai-orchestrator$' report "done" pr#2 --summary "It works"
+HC_SEND_FAIL=1 check "a message that fails is said" 0 'did not get the message' report "done" pr#2 --summary "It works"
+rm "$LIVE/skogai-orchestrator"
+check "nobody to tell is said" 0 'nobody was told' report "done" pr#2 --summary "It works"
+HC_REMOTE=1 check "an orchestrator on another machine is found" 0 'told far/t4$' report blocked pr#2 --summary "Which?"
+ok "it hears of it there" grep -qxF 'hc send far/t4 Task pr#2 is blocked: u#c' "$LOG"
 exit "$fail"

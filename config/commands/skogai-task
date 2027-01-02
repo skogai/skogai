@@ -3,12 +3,12 @@
 #
 # new writes one, start gives it to a worker, report hands it back. The state is the issue's label and
 # assignee; config/projects/README.md has the table.
-# @meta version 0.1.0
+# @meta version 0.2.0
 # @meta binname skogai task
 # @meta require-tools argc,jq,gh
 # @env SKOGAI_TASK_AUTHORS=                          More GitHub accounts whose issues may be started, separated by commas
 # @env SKOGAI_TASK_WORKERS=2                         How many task workers may run at once
-# @env SKOGAI_TASK_REPORT_TO=skogai-orchestrator     The hc terminal that hears about a report
+# @env SKOGAI_TASK_REPORT_TO=skogai-orchestrator     The hc terminal that hears about a report, on this machine or another
 
 # shellcheck disable=SC2154 # argc_* are assigned by --argc-eval
 set -euo pipefail
@@ -71,6 +71,19 @@ ls_() {
     return "$rc"
 }
 
+# @cmd Print a task with its state and every comment, so also its reports
+# @meta effect read
+# @arg ref!    The task, as <project>#<number>
+show() {
+    local p n repo issue
+    ref "$argc_ref"
+    repo=$(project "$p" .repo)
+    issue=$(gh api "repos/$repo/issues/$n") || die 1 "could not read $argc_ref"
+    jq -r --arg ref "$argc_ref" "$state_of"'"\($ref)  \(.title)\n\(if .state == "closed" then "closed" else state_of // "not a task" end)  \(.html_url)\n\n\(.body // "")"' <<<"$issue"
+    gh api --paginate "repos/$repo/issues/$n/comments" --jq '.[] | "\n--- \(.user.login), \(.created_at)\n\n\(.body)"' ||
+        die 1 "could not read the comments of $argc_ref"
+}
+
 # @cmd Start a worker on an approved task, in its own worktree
 #
 # Refused when the task is not ready-for-agent, someone has it already, a stranger wrote it, or enough
@@ -127,6 +140,9 @@ start() {
 }
 
 # @cmd Hand a task back: comment on the issue, mark it for a person and tell the orchestrator
+#
+# The issue holds the report. When the orchestrator could not be told, stderr says so and the exit is
+# still 0: read the report with show.
 # @meta effect write
 # @option --summary!    The result, or the question that blocks it
 # @option --pr          Link to the pull request
@@ -156,10 +172,12 @@ report() {
     gh api "repos/$repo/issues/$n" | jq '{assignees: [], labels: ([.labels[].name] - ["needs-triage", "ready-for-agent"] + ["ready-for-human"] | unique)}' |
         gh api -X PATCH "repos/$repo/issues/$n" --input - --silent || die 1 "commented, but could not relabel $argc_ref"
     echo "$url"
-    who=$SKOGAI_TASK_REPORT_TO
-    if live "$who"; then
-        hc send "$who" "Task $argc_ref is $argc_outcome: $url" >/dev/null ||
-            echo "skogai task: $who did not get the message; the issue has the report" >&2
+    if ! who=$(receiver "$SKOGAI_TASK_REPORT_TO"); then
+        echo "skogai task: nobody was told, no live terminal $SKOGAI_TASK_REPORT_TO on any machine; the issue has the report" >&2
+    elif hc send "$who" "Task $argc_ref is $argc_outcome: $url" >/dev/null; then
+        echo "skogai task: told $who" >&2
+    else
+        echo "skogai task: $who did not get the message; the issue has the report" >&2
     fi
 }
 
@@ -201,6 +219,18 @@ L
 }
 
 live() { command -v hc >/dev/null && [[ $(hc get "$1" 2>/dev/null | jq -r .state) == live ]]; }
+
+# receiver <name>: what hc calls the live terminal with that name, here or else on another machine.
+receiver() {
+    local got
+    if live "$1"; then
+        echo "$1"
+        return
+    fi
+    command -v hc >/dev/null || return 1
+    got=$(hc ls --json 2>/dev/null | jq -r --arg name "$1" '[.terminals[]? | select(.name == $name and (.address | contains("/"))) | .address][0] // empty') || return 1
+    [[ $got ]] && echo "$got"
+}
 
 # at_work <name>: wait until a new worker works. One that stands at a question, such as whether to trust
 # the folder, counts as sent by hc but does nothing until a person answers.
