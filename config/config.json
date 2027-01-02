@@ -113,7 +113,7 @@
       }
     },
     "meta": {
-      "last_updated": 1798793662.0004034,
+      "last_updated": 1798906140.9169967,
       "version": 2
     },
     "chattest": {
@@ -286,5 +286,11 @@
       "mystring",
       []
     ]
+  },
+  "workstation": {
+    "env": {
+      "MISE_VERBOSE": 1,
+      "SKOGAI_MACHINE": "workstation"
+    }
   }
 }
